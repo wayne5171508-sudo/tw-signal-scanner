@@ -1,7 +1,7 @@
 {
- "date": "2026-11-30",
- "fetched_at": "2026-11-30T00:55:57",
- "daytrade_list_date": "2026-11-30",
+ "date": "2026-12-01",
+ "fetched_at": "2026-12-01T00:55:49",
+ "daytrade_list_date": "2026-12-01",
  "status": {
   "twse_daytrade": "ok",
   "tpex_daytrade": "ok",
@@ -34,12 +34,7 @@
    "daytrade": true
   },
   "8021": {
-   "daytrade": false,
-   "disposal": {
-    "start": "2026-11-24",
-    "end": "2026-11-30",
-    "measure": "每2分鐘撮合・預收款券"
-   }
+   "daytrade": true
   },
   "8039": {
    "daytrade": true
@@ -54,7 +49,11 @@
    "daytrade": true
   },
   "3105": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-11-30",
+    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達65.18%，當日之前一個營業日當日沖銷成交量占總成交量達75.89%（第十三款)"
+   }
   },
   "6173": {
    "daytrade": true
@@ -66,12 +65,7 @@
    "daytrade": true
   },
   "8042": {
-   "daytrade": false,
-   "disposal": {
-    "start": "2026-11-24",
-    "end": "2026-11-30",
-    "measure": "每2分鐘撮合・預收款券"
-   }
+   "daytrade": false
   },
   "3027": {
    "daytrade": true
@@ -227,8 +221,7 @@
    "daytrade": true
   },
   "3706": {
-   "daytrade": true,
-   "no_sell_first": true
+   "daytrade": true
   },
   "2365": {
    "daytrade": true
