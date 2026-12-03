@@ -1,17 +1,17 @@
 {
- "as_of": "2026-12-02T17:02:10+08:00",
+ "as_of": "2026-12-03T13:38:25+08:00",
  "window": [
-  "2025-11-17",
-  "2026-12-02"
+  "2025-11-18",
+  "2026-12-03"
  ],
  "trade_days": 253,
  "codes_total": 227,
- "codes_done_now": 0,
- "codes_already": 227,
- "stock_days_now": 0,
- "files_saved": 0,
+ "codes_done_now": 227,
+ "codes_already": 0,
+ "stock_days_now": 227,
+ "files_saved": 7,
  "stopped": null,
- "remaining_mb": 391.9,
+ "remaining_mb": 399.8,
  "limit_mb": 524.3,
- "seconds": 18
+ "seconds": 186
 }
