@@ -1,7 +1,7 @@
 {
- "date": "2026-12-02",
- "fetched_at": "2026-12-02T00:55:55",
- "daytrade_list_date": "2026-12-02",
+ "date": "2026-12-03",
+ "fetched_at": "2026-12-03T00:55:52",
+ "daytrade_list_date": "2026-12-03",
  "status": {
   "twse_daytrade": "ok",
   "tpex_daytrade": "ok",
@@ -45,11 +45,7 @@
    "daytrade": true
   },
   "3105": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-11-30",
-    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達65.18%，當日之前一個營業日當日沖銷成交量占總成交量達75.89%（第十三款)"
-   }
+   "daytrade": true
   },
   "6173": {
    "daytrade": true
@@ -85,7 +81,8 @@
    "daytrade": true
   },
   "2313": {
-   "daytrade": true
+   "daytrade": true,
+   "near_disposal": "115年12月1日至115年12月2日連續二次"
   },
   "4919": {
    "daytrade": true
@@ -175,11 +172,7 @@
    "daytrade": true
   },
   "3624": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-11-30",
-    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達68.2%，當日之前一個營業日當日沖銷成交量占總成交量達76.19%（第十三款)"
-   }
+   "daytrade": true
   },
   "3605": {
    "daytrade": true
@@ -203,7 +196,11 @@
    "daytrade": true
   },
   "6140": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-02",
+    "reason": "最近六個營業日(含當日)累積之最後成交價漲幅達27.18%，當日之成交量較最近六十個營業日日平均成交量放大6.86倍(第三款)當日週轉率達23.54%(第四款)"
+   }
   },
   "1316": {
    "daytrade": true
