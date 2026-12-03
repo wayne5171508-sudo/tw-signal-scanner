@@ -1,13 +1,13 @@
 {
-  "checked_at": "2026-12-03T10:25:35+08:00",
+  "checked_at": "2026-12-03T10:27:35+08:00",
   "trade_date": "2026-12-03",
-  "ok": false,
+  "ok": true,
   "items": [
     {
       "key": "quotes",
       "name": "盤中報價",
-      "ok": false,
-      "detail": "最後報價 10:10,距今 15 分鐘(超過15分鐘沒更新)"
+      "ok": true,
+      "detail": "最後報價 10:13,距今 14 分鐘"
     },
     {
       "key": "bars",
@@ -31,7 +31,7 @@
       "key": "bias",
       "name": "多空判斷",
       "ok": true,
-      "detail": "10:25 更新,規則站得住 0 條"
+      "detail": "10:27 更新,規則站得住 0 條"
     },
     {
       "key": "scan",
