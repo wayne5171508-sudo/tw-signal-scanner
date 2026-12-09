@@ -1,10 +1,10 @@
 {
  "date": "2026-12-09",
- "fetched_at": "2026-12-09T00:56:12",
+ "fetched_at": "2026-12-09T01:26:07",
  "daytrade_list_date": "2026-12-09",
  "status": {
   "twse_daytrade": "ok",
-  "tpex_daytrade": "fail",
+  "tpex_daytrade": "ok",
   "twse_punish": "ok",
   "tpex_punish": "ok",
   "twse_notice": "ok",
@@ -17,10 +17,16 @@
   "2455": {
    "daytrade": true
   },
+  "3374": {
+   "daytrade": true
+  },
   "2408": {
    "daytrade": true
   },
   "2344": {
+   "daytrade": true
+  },
+  "6147": {
    "daytrade": true
   },
   "8021": {
@@ -29,19 +35,28 @@
   "8039": {
    "daytrade": true
   },
+  "8358": {
+   "daytrade": true
+  },
+  "3264": {
+   "daytrade": true
+  },
   "4979": {
+   "daytrade": true,
    "notice": {
     "date": "2026-12-07",
     "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達61.67%，當日之前一個營業日當日沖銷成交量占總成交量達68.93%（第十三款)"
    }
   },
   "3105": {
+   "daytrade": true,
    "notice": {
     "date": "2026-12-08",
     "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達60.97%，當日之前一個營業日當日沖銷成交量占總成交量達60.92%（第十三款)"
    }
   },
   "6173": {
+   "daytrade": true,
    "notice": {
     "date": "2026-12-07",
     "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達60.21%，當日之前一個營業日當日沖銷成交量占總成交量達64.21%（第十三款)"
@@ -53,7 +68,19 @@
   "1727": {
    "daytrade": true
   },
+  "8042": {
+   "daytrade": true
+  },
   "3027": {
+   "daytrade": true
+  },
+  "4303": {
+   "daytrade": true
+  },
+  "8111": {
+   "daytrade": true
+  },
+  "1815": {
    "daytrade": true
   },
   "2630": {
@@ -66,6 +93,7 @@
    "daytrade": true
   },
   "2313": {
+   "daytrade": false,
    "disposal": {
     "start": "2026-12-04",
     "end": "2026-12-10",
@@ -73,6 +101,9 @@
    }
   },
   "4919": {
+   "daytrade": true
+  },
+  "6217": {
    "daytrade": true
   },
   "1303": {
@@ -105,10 +136,22 @@
   "3231": {
    "daytrade": true
   },
+  "3707": {
+   "daytrade": true
+  },
+  "5425": {
+   "daytrade": true
+  },
   "2481": {
    "daytrade": true
   },
   "3588": {
+   "daytrade": true
+  },
+  "5347": {
+   "daytrade": true
+  },
+  "6182": {
    "daytrade": true
   },
   "2351": {
@@ -129,6 +172,12 @@
   "3037": {
    "daytrade": true
   },
+  "6488": {
+   "daytrade": true
+  },
+  "3490": {
+   "daytrade": true
+  },
   "2409": {
    "daytrade": true
   },
@@ -138,6 +187,9 @@
   "2327": {
    "daytrade": true
   },
+  "3624": {
+   "daytrade": true
+  },
   "3605": {
    "daytrade": true
   },
@@ -145,6 +197,9 @@
    "daytrade": true
   },
   "2492": {
+   "daytrade": true
+  },
+  "4991": {
    "daytrade": true
   },
   "6278": {
@@ -157,6 +212,7 @@
    "daytrade": true
   },
   "6140": {
+   "daytrade": true,
    "notice": {
     "date": "2026-12-08",
     "reason": "最近六十個營業日(含當日)起迄兩個營業日之最後成交價漲幅達156.17%(第二款)最近九十個營業日(含當日)起迄兩個營業日之最後成交價漲幅達161%(第二款)最"
@@ -173,6 +229,9 @@
   },
   "2365": {
    "daytrade": true
+  },
+  "7781": {
+   "daytrade": false
   },
   "2887": {
    "daytrade": true
@@ -214,6 +273,5 @@
    "daytrade": true
   }
  },
- "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。",
- "retry_at": "2026-12-09T09:25:00.357760+08:00"
+ "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。"
 }
