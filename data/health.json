@@ -1,19 +1,19 @@
 {
-  "checked_at": "2026-12-11T09:04:35+08:00",
+  "checked_at": "2026-12-11T09:05:35+08:00",
   "trade_date": "2026-12-11",
-  "ok": false,
+  "ok": true,
   "items": [
     {
       "key": "quotes",
       "name": "盤中報價",
       "ok": true,
-      "detail": "2026-12-11 最後一輪 09:04,有報價 79/79 檔"
+      "detail": "最後報價 09:05,距今 0 分鐘"
     },
     {
       "key": "bars",
       "name": "日K資料",
-      "ok": false,
-      "detail": "partial 76/79(來源無日K:7781)"
+      "ok": true,
+      "detail": "ok 79/79(來源無日K:7781)"
     },
     {
       "key": "market",
