@@ -1,17 +1,17 @@
 {
- "as_of": "2026-12-12T12:13:03+08:00",
+ "as_of": "2026-12-13T00:43:31+08:00",
  "window": [
-  "2025-11-27",
+  "2025-11-28",
   "2026-12-11"
  ],
- "trade_days": 252,
+ "trade_days": 251,
  "codes_total": 222,
  "codes_done_now": 0,
  "codes_already": 222,
  "stock_days_now": 0,
  "files_saved": 0,
  "stopped": null,
- "remaining_mb": 520.3,
+ "remaining_mb": 516.4,
  "limit_mb": 524.3,
- "seconds": 20
+ "seconds": 21
 }
