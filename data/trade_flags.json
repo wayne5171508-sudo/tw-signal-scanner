@@ -1,7 +1,7 @@
 {
- "date": "2026-12-14",
- "fetched_at": "2026-12-14T00:56:03",
- "daytrade_list_date": "2026-12-14",
+ "date": "2026-12-15",
+ "fetched_at": "2026-12-15T00:55:52",
+ "daytrade_list_date": "2026-12-15",
  "status": {
   "twse_daytrade": "ok",
   "tpex_daytrade": "ok",
@@ -259,7 +259,8 @@
    "daytrade": true
   },
   "6209": {
-   "daytrade": true
+   "daytrade": true,
+   "near_disposal": "115年12月11日至115年12月14日連續二次"
   }
  },
  "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。"
