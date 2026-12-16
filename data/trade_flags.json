@@ -1,7 +1,7 @@
 {
- "date": "2026-12-15",
- "fetched_at": "2026-12-15T00:55:52",
- "daytrade_list_date": "2026-12-15",
+ "date": "2026-12-16",
+ "fetched_at": "2026-12-16T00:55:50",
+ "daytrade_list_date": "2026-12-16",
  "status": {
   "twse_daytrade": "ok",
   "tpex_daytrade": "ok",
@@ -18,7 +18,11 @@
    "daytrade": true
   },
   "3374": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-15",
+    "reason": "最近六個營業日(含當日)累積之最後成交價跌幅達27%且最近六個營業日(含當日)起迄兩個營業日之最後成交價價差達新臺幣71元(第一款)"
+   }
   },
   "2408": {
    "daytrade": true
@@ -42,7 +46,11 @@
    "daytrade": true
   },
   "4979": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-15",
+    "reason": "最近六個營業日(含當日)累積之最後成交價跌幅達24.41%且最近六個營業日(含當日)起迄兩個營業日之最後成交價價差達新臺幣74元(第一款)"
+   }
   },
   "3105": {
    "daytrade": true
@@ -69,11 +77,7 @@
    "daytrade": true
   },
   "1815": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-12-11",
-    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達68.37%，當日之前一個營業日當日沖銷成交量占總成交量達79.14%（第十三款)"
-   }
+   "daytrade": true
   },
   "2630": {
    "daytrade": true
@@ -159,7 +163,8 @@
    "daytrade": true
   },
   "4958": {
-   "daytrade": true
+   "daytrade": true,
+   "near_disposal": "115年12月14日至115年12月15日連續二次"
   },
   "3037": {
    "daytrade": true
@@ -259,8 +264,7 @@
    "daytrade": true
   },
   "6209": {
-   "daytrade": true,
-   "near_disposal": "115年12月11日至115年12月14日連續二次"
+   "daytrade": true
   }
  },
  "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。"
