@@ -1,63 +1,62 @@
 {
  "date": "2026-12-17",
- "fetched_at": "2026-12-17T00:56:50",
- "daytrade_list_date": "2026-12-17",
+ "fetched_at": "2026-12-17T01:25:53",
+ "daytrade_list_date": "2026-12-16",
  "status": {
-  "twse_daytrade": "ok",
-  "tpex_daytrade": "fail",
+  "twse_daytrade": "fail",
+  "tpex_daytrade": "ok",
   "twse_punish": "ok",
-  "tpex_punish": "fail",
+  "tpex_punish": "ok",
   "twse_notice": "ok",
-  "tpex_notice": "fail",
+  "tpex_notice": "ok",
   "twse_accum": "ok",
   "tpex_accum": "ok",
   "twse_change": "ok"
  },
  "flags": {
-  "2455": {
+  "3374": {
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-15",
+    "reason": "最近六個營業日(含當日)累積之最後成交價跌幅達27%且最近六個營業日(含當日)起迄兩個營業日之最後成交價價差達新臺幣71元(第一款)"
+   }
+  },
+  "6147": {
    "daytrade": true
   },
-  "2408": {
+  "8358": {
    "daytrade": true
   },
-  "2344": {
-   "daytrade": true
-  },
-  "8021": {
-   "daytrade": true
-  },
-  "8039": {
+  "3264": {
    "daytrade": true
   },
   "4979": {
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-15",
+    "reason": "最近六個營業日(含當日)累積之最後成交價跌幅達24.41%且最近六個營業日(含當日)起迄兩個營業日之最後成交價價差達新臺幣74元(第一款)"
+   },
    "near_disposal": "115年12月15日至115年12月16日連續二次"
   },
-  "3016": {
+  "3105": {
    "daytrade": true
   },
-  "1727": {
-   "daytrade": true,
-   "no_sell_first": true
-  },
-  "3027": {
+  "6173": {
    "daytrade": true
   },
-  "2630": {
+  "8042": {
    "daytrade": true
   },
-  "2883": {
+  "4303": {
    "daytrade": true
   },
-  "2881": {
+  "8111": {
    "daytrade": true
   },
-  "2313": {
+  "1815": {
    "daytrade": true
   },
-  "4919": {
-   "daytrade": true
-  },
-  "1303": {
+  "6217": {
    "daytrade": true
   },
   "3051": {
@@ -67,134 +66,38 @@
     "measure": "每2分鐘撮合・預收款券"
    }
   },
-  "6937": {
+  "3707": {
    "daytrade": true
   },
-  "2337": {
+  "5425": {
    "daytrade": true
   },
-  "6257": {
+  "5347": {
    "daytrade": true
   },
-  "3090": {
+  "6182": {
    "daytrade": true
   },
-  "2303": {
+  "6488": {
    "daytrade": true
   },
-  "2379": {
+  "3490": {
    "daytrade": true
   },
-  "2609": {
+  "3624": {
    "daytrade": true
   },
-  "3231": {
+  "4991": {
    "daytrade": true
   },
-  "2481": {
-   "daytrade": true
-  },
-  "3588": {
-   "daytrade": true
-  },
-  "2351": {
-   "daytrade": true
-  },
-  "2449": {
-   "daytrade": true
-  },
-  "6239": {
-   "daytrade": true
-  },
-  "8150": {
-   "daytrade": true
-  },
-  "4958": {
-   "daytrade": true
-  },
-  "3037": {
-   "daytrade": true
-  },
-  "2409": {
-   "daytrade": true
-  },
-  "2882": {
-   "daytrade": true
-  },
-  "2327": {
-   "daytrade": true
-  },
-  "3605": {
-   "daytrade": true
-  },
-  "6456": {
-   "daytrade": true
-  },
-  "2492": {
-   "daytrade": true
-  },
-  "6278": {
-   "daytrade": true
-  },
-  "3042": {
-   "daytrade": true
-  },
-  "2606": {
-   "daytrade": true
-  },
-  "1316": {
-   "daytrade": true
-  },
-  "1802": {
-   "daytrade": true
-  },
-  "3706": {
-   "daytrade": true
-  },
-  "2365": {
-   "daytrade": true
-  },
-  "2887": {
-   "daytrade": true
-  },
-  "2049": {
-   "daytrade": true
-  },
-  "4576": {
-   "daytrade": true
-  },
-  "2359": {
-   "daytrade": true
-  },
-  "0050": {
-   "daytrade": true
-  },
-  "009816": {
-   "daytrade": true
-  },
-  "00981A": {
+  "6140": {
    "daytrade": true,
-   "no_sell_first": true
-  },
-  "00685L": {
-   "daytrade": true
-  },
-  "00631L": {
-   "daytrade": true
-  },
-  "8033": {
-   "daytrade": true
-  },
-  "6505": {
-   "daytrade": true
-  },
-  "2368": {
-   "daytrade": true
-  },
-  "6209": {
-   "daytrade": true
+   "notice": {
+    "date": "2026-12-16",
+    "reason": "最近六個營業日(含當日)之累積週轉率為240.18%，當日週轉率達18.99%(第十款)"
+   }
   }
  },
  "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。",
- "retry_at": "2026-12-17T09:25:00.400476+08:00"
+ "retry_at": "2026-12-17T09:55:35.266888+08:00"
 }
