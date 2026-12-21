@@ -238,7 +238,7 @@ td.why{color:var(--muted);font-size:12.5px;min-width:240px;max-width:520px;white
 </div>
 <script>
 // ---------- 資料 ----------
-let BACKFILL = null, INTRA = null, LOG = null, DT = null, TIDX = null, TDAY = {}, PDATE = null, RADAR = null, MIDX = null, MDAY = {}, JOURNAL = null, SIM = null, TSRC = null, VIEW = 'radar', PDATE_MANUAL = false, LOADING = false, HIST_LOADING = false, HIST_TRIES = {}, TAB = 'card', FILTER = 'all', SHOW = 30;
+let BACKFILL = null, INTRA = null, LOG = null, DT = null, TIDX = null, TDAY = {}, PDATE = null, RADAR = null, MIDX = null, MDAY = {}, JOURNAL = null, SIM = null, SIM2 = null, SIMK = 'base', TSRC = null, VIEW = 'radar', PDATE_MANUAL = false, LOADING = false, HIST_LOADING = false, HIST_TRIES = {}, TAB = 'card', FILTER = 'all', SHOW = 30;
 const RULE_TYPE = { score: '多空分數', pb: '拉回均價線', fade: '超漲超跌反向' };
 const EXIT = { stop: '停損', target: '停利', close: '收盤出場' };
 const AMT_KEY = 'aitrader.amount', TH_KEY = 'aitrader.theme';
@@ -255,7 +255,7 @@ async function loadAllInner(opts){
   // 全部同時抓(以前 7 個檔一個接一個,手機 4G 要多 1~2 秒);當天全市場紀錄要先知道日期,用今天猜,猜錯再補
   const guess = (RADAR && RADAR.date) || tpeToday();
   const want = { INTRA: 'data/intraday_latest.json', LOG: 'data/bias_log.json', DT: 'data/daytrade.json', TIDX: 'data/team/index.json',
-    RADAR: 'data/market_radar.json', MIDX: 'data/market/index.json', JOURNAL: 'data/journal.json', BACKFILL: 'data/backfill_status.json', SIM: 'data/papertrade.json',
+    RADAR: 'data/market_radar.json', MIDX: 'data/market/index.json', JOURNAL: 'data/journal.json', BACKFILL: 'data/backfill_status.json', SIM: 'data/papertrade.json', SIM2: 'data/papertrade_rules.json',
     MDAY_G: `data/market/${guess}.json` };
   const keys = Object.keys(want), got = await Promise.allSettled(keys.map(k => getJson(want[k])));
   const v = Object.fromEntries(keys.map((k, i) => [k, got[i].status === 'fulfilled' ? got[i].value : undefined]));
@@ -265,6 +265,7 @@ async function loadAllInner(opts){
   if(v.RADAR) RADAR = v.RADAR;
   if(v.BACKFILL) BACKFILL = v.BACKFILL;
   if(v.SIM) SIM = v.SIM;
+  if(v.SIM2) SIM2 = v.SIM2;
   TIDX = v.TIDX || TIDX || {days: {}};
   MIDX = v.MIDX || MIDX || {days: {}};
   JOURNAL = v.JOURNAL || JOURNAL || {trades: []};
@@ -721,8 +722,11 @@ function viewTeam(){
 
 // 模擬帳戶(papertrade.py 收盤後產生):本金 10 萬、當沖額度 90 萬,照推薦機械式做,看累積賺賠
 function viewSim(){
-  const r = SIM;
-  if(!r || !(r.days || []).length) return `<div class="card"><div class="empty">還沒有模擬結果(每天收盤後計算)</div></div>`;
+  const rules = SIMK === 'rules', r = rules ? SIM2 : SIM;
+  const sw = `<div class="tabs">${[['base', '現行帳戶(對照組)'], ['rules', '規則組(12/22 起驗證)']].map(([k, l]) => `<button data-sim="${k}" class="${SIMK === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const rnote = `<p class="note">規則組:只做「第一次推薦時就有回測規則觸發」的那一輪(有硬限制才不做),額度、出場、成本跟現行帳戶完全一樣。
+    12/21 盤點前 27 天時,這個做法明顯比現行好,但那是看過同一批資料才挑出來的,所以從 12/22 起只用新資料重新驗證,至少跑 20 個交易日再下結論。</p>`;
+  if(!r || !(r.days || []).length) return `${sw}<div class="card"><div class="empty">${rules ? '規則組從 12/22 起開始累積(每天收盤後計算)' : '還沒有模擬結果(每天收盤後計算)'}</div></div>${rules ? rnote : ''}`;
   const days = r.days, all = days.flatMap(d => d.trades), pts = [r.capital, ...days.map(d => d.equity)];
   const W = 600, H = 120, lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
   const x = i => i / (pts.length - 1) * W, y = v => H - 6 - (v - lo) / span * (H - 12);
@@ -735,13 +739,14 @@ function viewSim(){
   const dayRow = d => `<details class="fold" data-k="sim-${d.date}"><summary><span class="mono">${esc(d.date)}</span>・${d.trades.length} 筆・用額度 ${d.used.toLocaleString()}・
       <b class="num ${cls(d.net)}">${money(d.net)}</b>・帳戶 <span class="num">${d.equity.toLocaleString()}</span></summary>
     <div class="scroll"><table><thead><tr><th>代號</th><th>方向</th><th class="r">進場</th><th class="r">停損 / 停利</th><th class="r">張數</th><th class="r">出場</th><th class="r">費稅</th><th class="r">淨損益</th></tr></thead><tbody>
-    ${d.trades.map(t => `<tr><td>${esc(t.code)} ${esc(t.name)}</td><td>${t.side > 0 ? '做多' : '做空'}</td><td class="r num">${esc(t.t)} ${fmt(t.entry)}</td>
+    ${d.trades.map(t => `<tr><td>${esc(t.code)} ${esc(t.name)}${t.rule ? `<br><small class="mut">${esc(t.rule)}</small>` : ''}</td><td>${t.side > 0 ? '做多' : '做空'}</td><td class="r num">${esc(t.t)} ${fmt(t.entry)}</td>
       <td class="r num">${fmt(t.stop)} / ${isNum(t.target) ? fmt(t.target) : '—'}</td><td class="r num">${t.lots}</td>
       <td class="r num">${esc(t.exit_t)} ${fmt(t.exit)} <span class="${why[t.why] || ''}">${esc(t.why)}</span></td><td class="r num">${t.fee.toLocaleString()}</td>
       <td class="r num ${cls(t.net)}">${money(t.net)}</td></tr>`).join('')}</tbody></table></div></details>`;
   const n = r.trades, cnt = k => all.filter(t => t.why === k).length;
   return `
-  <div class="head"><div><div class="eyebrow">PAPER TRADING</div><h1>模擬帳戶</h1>
+  ${sw}
+  <div class="head"><div><div class="eyebrow">PAPER TRADING</div><h1>模擬帳戶${rules ? '・規則組' : ''}</h1>
     <p class="sub">假裝本金 ${(r.capital / 1e4).toFixed(0)} 萬、當沖額度 ${(r.limit / 1e4).toFixed(0)} 萬,從 ${esc(mmdd(r.start))} 起每天照自選股推薦機械式做一遍(不下單),看累積是賺是賠。</p></div></div>
   <div class="card"><div class="kpis">
     ${kpi('wallet', '帳戶餘額', `<span class="${cls(r.net)}">${r.equity.toLocaleString()}</span>`, `累積 ${money(r.net)}(${(r.net / r.capital * 100).toFixed(1)}%)`)}
@@ -751,7 +756,7 @@ function viewSim(){
   </div></div>
   <div class="card"><h3>帳戶走勢 <small>每天收盤結算</small></h3><div style="padding:0 18px 14px">${chart}</div></div>
   <div class="card"><h3>每天明細 <small>點開看每一筆</small></h3><div style="padding:0 18px 10px">${days.slice().reverse().map(dayRow).join('')}</div></div>
-  <p class="note">規則:每檔取第一次「沒有警示」的推薦(有警示、硬限制的不做),依時間先到先做,每筆最多 ${(r.per_trade / 1e4).toFixed(0)} 萬(至少 1 張),當天進場合計不超過額度;
+  ${rules ? rnote : ''}<p class="note">${rules ? '共同規則:' : '規則:每檔取第一次「沒有警示」的推薦(有警示、硬限制的不做),'}依時間先到先做,每筆最多 ${(r.per_trade / 1e4).toFixed(0)} 萬(至少 1 張),當天進場合計不超過額度;
     出場照系統當時給的停損、停利,5 分K 同一根兩個都碰到算停損,都沒碰到就收盤出場;扣手續費 2.8 折與當沖稅。碰到停損就用停損價成交,沒算急漲急跌的滑價和漲跌停買不到,實際會更差。</p>`;
 }
 
@@ -828,6 +833,7 @@ function viewRules(){
 
 function bind(){
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; SHOW = 30; render(); });
+  document.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => { SIMK = b.dataset.sim; render(); });
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; SHOW = 30; render(); });
   document.querySelectorAll('[data-act="reload"]').forEach(b => b.onclick = async () => {
     if(LOADING) return; b.disabled = true; b.textContent = '更新中…';

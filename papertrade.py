@@ -10,6 +10,10 @@
 - 損益用 journal.costs(手續費 2.8 折、無條件捨去、當沖稅 0.15%)。
 資料:data/team/日期.json(推薦)、data/bars5m(_top)/日期.json.gz(永豐 5 分K)。輸出 data/papertrade.json。
 
+第二個帳戶「規則組」(data/papertrade_rules.json,2026-12-22 起只往前跑,不回補):
+  2026-12-21 盤點前 27 天發現,只做「第一次推薦時就有回測規則觸發」的那一輪(有硬限制 bad 才不做)明顯比現行好,
+  但那是看過同一批資料挑出來的,所以另開帳戶從新資料驗證,現行帳戶保留當對照組。其他規則(額度、出場、成本)完全一樣。
+
 用法: python papertrade.py
 """
 
@@ -24,7 +28,9 @@ START = "2026-11-13"
 CAPITAL = 100_000
 LIMIT = 900_000
 PER_TRADE = 300_000
+RULES_START = "2026-12-22"
 OUT = os.path.join("data", "papertrade.json")
+RULES_OUT = os.path.join("data", "papertrade_rules.json")
 
 
 def _mins(t):
@@ -42,15 +48,18 @@ def _bars(day):
     return out
 
 
-def candidates(picks):
-    """每檔第一個可做的輪次,依時間排序。"""
+def candidates(picks, rules=False):
+    """每檔第一個可做的輪次,依時間排序。rules=True:只看第一輪(first 和 hist[0] 同一輪),要有 rule 觸發、不是 bad。"""
     out = []
     for code, p in picks.items():
-        for h in p.get("hist") or [p["first"]]:
+        rounds = [p["first"]] if rules else (p.get("hist") or [p["first"]])
+        for h in rounds:
             pl = h.get("plan") or {}
-            if h.get("vc") in ("ok", "na") and h.get("side") in (1, -1) and pl.get("stop"):
+            good = (p["first"].get("rule") and h.get("vc") != "bad") if rules else h.get("vc") in ("ok", "na")
+            if good and h.get("side") in (1, -1) and pl.get("stop"):
                 out.append({"code": code, "name": p.get("name", ""), "t": h["t"], "side": h["side"],
-                            "entry": h["price"], "stop": pl["stop"], "target": pl.get("target")})
+                            "entry": h["price"], "stop": pl["stop"], "target": pl.get("target"),
+                            "rule": p["first"].get("rule") if rules else None})
                 break
     return sorted(out, key=lambda c: (c["t"], c["code"]))
 
@@ -78,9 +87,9 @@ def simulate(c, bars):
     return after[-1][4], after[-1][0], "收盤"
 
 
-def run_day(day, picks, bars):
+def run_day(day, picks, bars, rules=False):
     used, trades, seen = 0, [], set()
-    for c in candidates(picks):
+    for c in candidates(picks, rules):
         code = c["code"].split("#")[0]
         if code in seen or code not in bars:
             continue
@@ -100,32 +109,35 @@ def run_day(day, picks, bars):
     return {"date": day, "used": round(used), "trades": trades, "net": sum(t["net"] for t in trades)}
 
 
-def build():
+def build(rules=False):
+    start = RULES_START if rules else START
     days, equity = [], CAPITAL
     for f in sorted(glob.glob(os.path.join("data", "team", "20*-*-*.json"))):
         day = os.path.basename(f)[:10]
         with open(f, encoding="utf-8") as fh:
             team = json.load(fh)
-        if day < START or not team.get("closed"):
+        if day < start or not team.get("closed"):
             continue
         bars = _bars(day)
         if not bars:
             continue
-        d = run_day(day, team.get("picks") or {}, bars)
+        d = run_day(day, team.get("picks") or {}, bars, rules)
         equity += d["net"]
         d["equity"] = equity
         days.append(d)
     n = [t for d in days for t in d["trades"]]
-    return {"capital": CAPITAL, "limit": LIMIT, "per_trade": PER_TRADE, "start": START, "equity": equity,
+    return {"capital": CAPITAL, "limit": LIMIT, "per_trade": PER_TRADE, "start": start, "kind": "rules" if rules else "base", "equity": equity,
             "net": equity - CAPITAL, "trades": len(n), "wins": sum(t["net"] > 0 for t in n), "days": days}
 
 
 if __name__ == "__main__":
-    r = build()
-    tmp = OUT + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(r, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, OUT)
-    for d in r["days"]:
-        print(f"{d['date']} 筆數 {len(d['trades']):2d} 用額度 {d['used']:>7,} 損益 {d['net']:>+8,} 帳戶 {d['equity']:>9,}")
-    print(f"合計 {r['trades']} 筆,賺 {r['wins']} 筆,累積 {r['net']:+,} 元")
+    for rules, out in ((False, OUT), (True, RULES_OUT)):
+        r = build(rules)
+        tmp = out + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(r, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, out)
+        print("== 規則組" if rules else "== 現行")
+        for d in r["days"]:
+            print(f"{d['date']} 筆數 {len(d['trades']):2d} 用額度 {d['used']:>7,} 損益 {d['net']:>+8,} 帳戶 {d['equity']:>9,}")
+        print(f"合計 {r['trades']} 筆,賺 {r['wins']} 筆,累積 {r['net']:+,} 元")

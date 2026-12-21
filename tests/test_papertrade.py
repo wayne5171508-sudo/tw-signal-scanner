@@ -21,3 +21,14 @@ def test_run_day_respects_limit_and_one_per_code():
     d = P.run_day("x", picks, {k: BARS for k in picks})
     assert [t["code"] for t in d["trades"]] == ["A", "B", "D"]   # C 會讓額度超過 90 萬就跳過,D 剛好補滿
     assert d["used"] <= P.LIMIT and d["trades"][0]["lots"] == 3
+
+
+def test_rules_account_only_first_round_with_rule():
+    plan = {"stop": 99, "target": 103}
+    picks = {"A": {"first": {"t": "09:20", "vc": "warn", "side": -1, "price": 100, "plan": plan, "rule": "多空分數放空"},
+                   "hist": [{"t": "09:20", "vc": "warn", "side": -1, "price": 100, "plan": plan}]},
+             "B": {"first": {"t": "09:01", "vc": "na", "side": 1, "price": 100, "plan": plan, "rule": None},   # 現行會做,規則組不做
+                   "hist": [{"t": "09:01", "vc": "na", "side": 1, "price": 100, "plan": plan}]},
+             "C": {"first": {"t": "09:21", "vc": "bad", "side": 1, "price": 100, "plan": plan, "rule": "多空分數做多"}, "hist": []}}
+    assert [c["code"] for c in P.candidates(picks, rules=True)] == ["A"]
+    assert [c["code"] for c in P.candidates(picks)] == ["B"]
