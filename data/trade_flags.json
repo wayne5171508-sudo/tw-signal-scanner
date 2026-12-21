@@ -1,7 +1,7 @@
 {
- "date": "2026-12-18",
- "fetched_at": "2026-12-18T02:58:14",
- "daytrade_list_date": "2026-12-18",
+ "date": "2026-12-21",
+ "fetched_at": "2026-12-21T00:56:04",
+ "daytrade_list_date": "2026-12-21",
  "status": {
   "twse_daytrade": "ok",
   "tpex_daytrade": "ok",
@@ -18,11 +18,7 @@
    "daytrade": true
   },
   "3374": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-12-17",
-    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達61.04%，當日之前一個營業日當日沖銷成交量占總成交量達62.38%（第十三款)"
-   }
+   "daytrade": true
   },
   "2408": {
    "daytrade": true
@@ -40,20 +36,24 @@
    "daytrade": true
   },
   "8358": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-18",
+    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達65.46%，當日之前一個營業日當日沖銷成交量占總成交量達70.27%（第十三款)"
+   }
   },
   "3264": {
    "daytrade": true
   },
   "4979": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-12-16",
-    "reason": "最近六個營業日(含當日)累積之最後成交價跌幅達25.08%且最近六個營業日(含當日)起迄兩個營業日之最後成交價價差達新臺幣98元(第一款)"
-   }
+   "daytrade": true
   },
   "3105": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-18",
+    "reason": "最近六個營業日(含當日)之累積週轉率為52.23%，當日週轉率達15.21%(第十款)"
+   }
   },
   "6173": {
    "daytrade": true
@@ -102,12 +102,7 @@
    "daytrade": true
   },
   "3051": {
-   "daytrade": false,
-   "disposal": {
-    "start": "2026-12-14",
-    "end": "2026-12-18",
-    "measure": "每2分鐘撮合・預收款券"
-   }
+   "daytrade": true
   },
   "6937": {
    "daytrade": true
@@ -209,11 +204,7 @@
    "daytrade": true
   },
   "6140": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-12-16",
-    "reason": "最近六個營業日(含當日)之累積週轉率為240.18%，當日週轉率達18.99%(第十款)"
-   }
+   "daytrade": true
   },
   "1316": {
    "daytrade": true
