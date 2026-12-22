@@ -14,9 +14,11 @@
 """
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 import requests
+
+import tradingday
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; personal-trading-dashboard/1.0)", "Accept": "application/json"}
 TIMEOUT = 20
@@ -123,11 +125,12 @@ def build_flags(raw, codes, today):
                 measure = summarize_measure(" ".join(str(r.get(x) or "") for x in mks))
                 flags[c]["disposal"] = {"start": start, "end": end, "measure": measure}
 
-    # 注意股:公布日期要是最近一個交易日(證交所欄位 Date、櫃買 Date)
+    # 注意股:公布日期要是最近一個交易日(證交所欄位 Date、櫃買 Date);清單沒更新時會留著好幾天前的,略過
+    notice_from = tradingday.previous_trading_day(date.fromisoformat(today)).isoformat()
     for k, ck, rk in (("twse_notice", "Code", "TradingInfoForAttention"), ("tpex_notice", "SecuritiesCompanyCode", "TradingInformation")):
         for r in raw.get(k) or []:
             c = _code(r, ck)
-            if c in flags:
+            if c in flags and (roc_to_iso(r.get("Date")) or notice_from) >= notice_from:
                 flags[c]["notice"] = {"date": roc_to_iso(r.get("Date")), "reason": str(r.get(rk) or "").strip()[:80]}
 
     # 注意累計次數可能達處置標準

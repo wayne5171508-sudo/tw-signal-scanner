@@ -556,8 +556,9 @@ def compute_track_record(today_iso, month_first):
             with open(TRACK_RECORD_FILE, encoding="utf-8") as fh:
                 history = json.load(fh)
         except Exception as e:  # noqa: BLE001
-            diag.warn(f"讀取track_record.json失敗,視為空歷史: {e}")
-            history = []
+            # 不能當成空歷史:接著寫回去會把累積的戰績整份洗掉
+            diag.warn(f"讀取track_record.json失敗,這次不更新戰績: {e}")
+            return [], track_stats([])
 
     # v11.4:同一個訊號只驗證一次(排程重跑、或延遲造成同一天跑兩次,都不會重複計入)
     seen = {(h.get("signal_date"), h.get("code")) for h in history}
@@ -565,8 +566,10 @@ def compute_track_record(today_iso, month_first):
     history.extend(new_records)
 
     os.makedirs(DATA_DIR, exist_ok=True)
-    with open(TRACK_RECORD_FILE, "w", encoding="utf-8") as fh:
+    tmp = TRACK_RECORD_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(history, fh, ensure_ascii=False, indent=2)
+    os.replace(tmp, TRACK_RECORD_FILE)
 
     return new_records, track_stats(history)
 

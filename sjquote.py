@@ -392,11 +392,12 @@ def tick_flow(codes, day, state, now_hms, budget=20.0):
                 break
             continue
         _ok_call()
+        since = st["ts"]      # 和上次抓到的時間比,同一時間戳的多筆才不會只算到第一筆
         for ts, px, v, tt in zip(tk.ts, tk.close, tk.volume, tk.tick_type):
-            if ts <= st["ts"] or tt not in (1, 2):
+            if ts <= since or tt not in (1, 2):
                 st["ts"] = max(st["ts"], ts)
                 continue
-            st["ts"] = ts
+            st["ts"] = max(st["ts"], ts)
             side = "out" if tt == 1 else "in"
             st[side] += v
             if px * v * 1000 >= BIG_AMOUNT:

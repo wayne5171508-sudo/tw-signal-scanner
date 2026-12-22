@@ -8,6 +8,8 @@
 做法:
 - 股票 = 自選股(不含 ETF)+ 成交值前 200 大(data/top_universe.json),寫進和原本一樣的存檔
   data/bars5m/日期.json.gz(自選股)、data/bars5m_top/日期.json.gz(其他),daytrade_lab.py 不用改就會讀到。
+- 前 200 大已經存在的日檔不重寫:新進榜的股票補歷史時,新增的部分另存 data/bars5m_top/add/執行時間.json.gz,
+  讀的時候用 load_adds() 疊上去。以前為了幾檔新股票每次重寫約 250 個日檔,是 git 歷史變大的主因。
 - 一檔一次查詢整段期間,1 分K 組成 5 分K(和盤中 sjquote.to_5m 同一套),量換成「股」(× 1000,和 Yahoo 存檔同單位)。
   每一天記下前一交易日收盤(pd/pc),同一檔所有日子都換成永豐,才不會同一檔前後天資料來源不同、量能倍數失真。
 - 已經是永豐的(s == "sj")不重抓;Yahoo 的會被覆蓋。加權指數 5 分K 也換成永豐(IX0001)。
@@ -18,6 +20,7 @@
 """
 
 import argparse
+import glob
 import gzip
 import json
 import os
@@ -68,10 +71,29 @@ def split_days(kb):
     return {d: sorted(r) for d, r in days.items()}
 
 
-class Archive:
-    """一個資料夾的每日存檔,用到才讀、最後一次寫回。"""
+def load_adds(folder):
+    """補丁檔(folder/add/*.json.gz)合併成 {日期: {代號: entry}},檔名新的蓋掉舊的。壞掉的跳過(下次回補會重抓)。"""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(folder, "add", "*.json.gz"))):
+        try:
+            with gzip.open(p, "rt", encoding="utf-8") as f:
+                body = json.load(f)
+        except (OSError, ValueError, EOFError) as e:
+            print(f"[警告] 補丁 {p} 讀不到: {type(e).__name__}")
+            continue
+        for d, stocks in body.items():
+            out.setdefault(d, {}).update(stocks)
+    return out
 
-    def __init__(self, folder, idx):
+
+class Archive:
+    """一個資料夾的每日存檔,用到才讀、最後一次寫回。
+    給 add_name 時,原本就有的日檔不重寫,新增的股票寫進 add/add_name.json.gz。"""
+
+    def __init__(self, folder, idx, add_name=None):
+        self.add_path = os.path.join(folder, "add", f"{add_name}.json.gz") if add_name else None
+        self.adds = load_adds(folder) if add_name else {}
+        self.old, self.new, self.new_dirty = set(), {}, False   # old:開跑前就有的日檔;new:這次要寫進補丁的
         self.folder, self.days, self.dirty, self.idx = folder, {}, set(), idx   # idx = {日期: 永豐加權指數 5 分K}
         self.saved, self.broken = 0, set()      # broken:讀不到的存檔(截斷的 gz),不覆蓋,留給人看
 
@@ -82,6 +104,7 @@ class Archive:
         if d not in self.days:
             day = None
             if os.path.exists(self.path(d)):
+                self.old.add(d)
                 try:
                     with gzip.open(self.path(d), "rt", encoding="utf-8") as f:
                         day = json.load(f)
@@ -90,6 +113,7 @@ class Archive:
                     self.broken.add(d)
                     day = None
             self.days[d] = day or {"date": d, "source": SOURCE, "stocks": {}, "idx": []}
+            self.days[d]["stocks"].update(self.adds.get(d, {}))
         return self.days[d]
 
     def is_sj(self, d, code):
@@ -101,6 +125,10 @@ class Archive:
         if d in self.broken:
             return
         day["stocks"][code] = entry
+        if self.add_path and d in self.old:
+            self.new.setdefault(d, {})[code] = entry
+            self.new_dirty = True
+            return
         if self.idx.get(d):
             day["idx"] = self.idx[d]
         if day.get("source") != SOURCE and not all(x.get("s") == "sj" for x in day["stocks"].values()):
@@ -111,14 +139,18 @@ class Archive:
 
     def save(self):
         os.makedirs(self.folder, exist_ok=True)
-        for d in sorted(self.dirty):
-            tmp = self.path(d) + ".tmp"
-            with gzip.open(tmp, "wt", encoding="utf-8") as f:
-                json.dump(self.days[d], f, separators=(",", ":"))
-            os.replace(tmp, self.path(d))
-        n = len(self.dirty)
+        todo = [(self.path(d), self.days[d]) for d in sorted(self.dirty)]
+        if self.new_dirty:
+            os.makedirs(os.path.dirname(self.add_path), exist_ok=True)
+            todo.append((self.add_path, self.new))
+        for path, body in todo:
+            with gzip.open(path + ".tmp", "wt", encoding="utf-8") as f:
+                json.dump(body, f, separators=(",", ":"))
+            os.replace(path + ".tmp", path)
+        n = len(todo)
         self.saved += n
         self.dirty.clear()
+        self.new_dirty = False
         return n
 
 
@@ -162,7 +194,7 @@ def main(argv=None):
         print("永豐沒有回傳加權指數 1 分K,不補")
         return 1
     idx5 = {d: [_round_bar(b, False) for b in sjquote.to_5m(idx_days[d], end_label)] for d in trade_days}
-    arch = {"watch": Archive(BARS_DIR, idx5), "top": Archive(BARS_DIR_TOP, idx5)}
+    arch = {"watch": Archive(BARS_DIR, idx5), "top": Archive(BARS_DIR_TOP, idx5, now.strftime("%Y-%m-%d-%H%M%S"))}
     print(f"期間 {trade_days[0]} ~ {trade_days[-1]},{len(trade_days)} 個交易日;自選股 {len(watch)} 檔、前 200 大 {len(top)} 檔")
 
     tried = {c: set(v) for c, v in _load(TRIED_FILE, {}).items()}

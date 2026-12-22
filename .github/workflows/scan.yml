@@ -6,12 +6,18 @@ on:
     - cron: "20 10 * * 1-5"
   workflow_dispatch: {}   # 這行讓你可以在GitHub網站上手動按「Run workflow」測試
 
+# 定時和手動(盤中接力叫的)撞在一起時排隊,不同時寫 data/
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 30     # 平常約 2 分鐘;沒設的話卡住會佔 6 小時
     steps:
       - uses: actions/checkout@v7
 

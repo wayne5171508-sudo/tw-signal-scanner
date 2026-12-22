@@ -54,6 +54,7 @@ import cost
 import tradingday
 import bias
 import lab
+from sj_backfill import load_adds
 from intraday import (BIAS_LOG_FILE, DATA_DIR, GROUP_OF, HISTORY_FILE, TAIPEI, TPEX_ALL_URL, TWSE_ALL_URL, UNIVERSE_HEADERS,
                       load_json_safe, log_bias_day, write_json_atomic)
 
@@ -244,6 +245,9 @@ def load_bars_archive(bars_dir=None):
             out[day["date"]] = day
         except (OSError, ValueError, KeyError) as e:
             print(f"[警告] 5分K存檔 {fn} 讀不到: {e}")
+    for d, stocks in load_adds(bars_dir).items():      # 前 200 大後來補的股票另存補丁檔
+        if d in out:
+            out[d]["stocks"].update(stocks)
     return out
 
 

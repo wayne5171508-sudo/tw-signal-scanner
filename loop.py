@@ -37,6 +37,7 @@ FAST_UNTIL = 9 * 60 + 15   # 這個時間(分鐘)之前每分鐘一輪
 ROUND_TIMEOUT = 200        # 一輪硬上限(秒),超過就放棄這一輪;平時靠下面的查詢截止,不要拖到這裡
 ROUND_BUDGET_SECONDS = 50  # 永豐 1 分K / 逐筆整輪共用的截止(09:15 前每分鐘一輪,超過 60 秒就會吃掉下一輪)
 STAMP_FILE = os.path.join("data", "stamp.json")
+TOUCH_MEMO = {}            # 觸及回測的結果跨輪沿用(intraday 每輪重載,放在它裡面會消失)
 KEEP_MODULES = {"sjquote", "loop", "__main__"}
 PIN_DIR = os.path.join(tempfile.gettempdir(), "tw-signal-pinned-src")
 
@@ -164,6 +165,7 @@ def fresh_intraday():
             del sys.modules[name]
     importlib.invalidate_caches()
     import intraday
+    intraday.TOUCH_MEMO = TOUCH_MEMO
     return intraday
 
 

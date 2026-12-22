@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: 安裝套件
-        run: pip install requests
+        run: pip install -c requirements.txt requests
       - name: 拍隔夜風向快照
         run: python overnight.py
       - name: 存回 repo

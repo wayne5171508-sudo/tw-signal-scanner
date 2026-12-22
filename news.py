@@ -9,6 +9,7 @@
 
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 import requests
@@ -83,16 +84,21 @@ def update_news(codes, now, load, write, force=False):
         last = None
     if not force and last and (now - last).total_seconds() < REFRESH_MIN * 60:
         return cur
-    new, status = [], {}
-    for url, ck in SOURCES:
+    def fetch(src):
+        url, ck = src
+        name = url.rsplit("/", 1)[-1]
         try:
             r = requests.get(url, headers=HEADERS, timeout=20)
             r.raise_for_status()
             rows = r.json() if isinstance(r.json(), list) else []
-            new += [normalize(x, ck) for x in rows]
-            status[url.rsplit("/", 1)[-1]] = "ok"
-        except Exception:  # noqa: BLE001  單一來源失敗不影響其他
-            status[url.rsplit("/", 1)[-1]] = "fail"
+            return name, "ok", [normalize(x, ck) for x in rows]
+        except Exception as e:  # noqa: BLE001  單一來源失敗不影響其他
+            print(f"[警告] 重大訊息 {name} 失敗: {type(e).__name__}")
+            return name, "fail", []
+
+    with ThreadPoolExecutor(max_workers=len(SOURCES)) as ex:      # 兩邊同時抓,慢的時候只等一份
+        got = list(ex.map(fetch, SOURCES))                        # 順序跟 SOURCES 一樣
+    new, status = [x for _, _, rows in got for x in rows], {name: st for name, st, _ in got}
     items = merge(cur.get("items") or [], [x for x in new if x], set(codes), now.strftime("%Y-%m-%d"))
     out = {"updated": now.isoformat(timespec="seconds"), "status": status, "keep_days": KEEP_DAYS, "items": items,
            "source": "公開資訊觀測站重大訊息(證交所/櫃買 OpenAPI)"}

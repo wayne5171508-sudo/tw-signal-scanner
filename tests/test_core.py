@@ -574,7 +574,8 @@ def test_tradeflags_parsing_and_build():
         "tpex_daytrade": [{"資料日期": "1151027", "證券代號": "8042", "暫停現股賣出後現款買進當沖註記": ""}],
         "twse_punish": [{"Code": "2424", "DispositionPeriod": "115/10/21～115/10/28", "DispositionMeasures": "人工管制撮合"},
                         {"Code": "2303", "DispositionPeriod": "115/09/01～115/09/08", "DispositionMeasures": "人工管制撮合"}],
-        "tpex_punish": [], "twse_notice": [], "tpex_notice": [{"Date": "1151022", "SecuritiesCompanyCode": "1815", "TradingInformation": "週轉率過高"}],
+        "tpex_punish": [], "twse_notice": [], "tpex_notice": [{"Date": "1151023", "SecuritiesCompanyCode": "1815", "TradingInformation": "週轉率過高"},   # 10/26 休市,前一個交易日是 10/23
+                                                                    {"Date": "1151022", "SecuritiesCompanyCode": "8042", "TradingInformation": "過期"}],
         "twse_accum": None, "tpex_accum": [], "twse_change": [],
     }
     flags, status, d = tf.build_flags(raw, ["2303", "0056", "8042", "2424", "1815", "9999"], "2026-10-27")
@@ -582,7 +583,7 @@ def test_tradeflags_parsing_and_build():
     assert flags["2303"] == {"daytrade": True}                      # 過期的處置不算
     assert flags["0056"]["no_sell_first"] and flags["2424"]["disposal"]["end"] == "2026-10-28"
     assert flags["2424"]["daytrade"] is False and flags["1815"]["notice"]["reason"] == "週轉率過高"
-    assert flags["9999"] == {"daytrade": False}
+    assert flags["9999"] == {"daytrade": False} and "notice" not in flags["8042"]
     assert flags["2424"]["disposal"]["measure"] == "人工管制撮合"
     assert tf.summarize_measure("約每五分鐘撮合一次") == "每5分鐘撮合" and tf.summarize_measure("每二十分鐘") == "每20分鐘撮合" and tf.summarize_measure("每十分鐘") == "每10分鐘撮合"
     assert tf.summarize_measure("* 處置措施：(1)以人工管制之撮合終端機執行撮合作業(約每2分鐘撮合一次)；(2)證券商應就投資人每日已委託買賣該有價證券,向該投資人收取全部之買進價金") == "每2分鐘撮合・預收款券"

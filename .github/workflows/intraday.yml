@@ -42,9 +42,10 @@ jobs:
           fi
           # 睡到 $1(epoch)為止,途中準時叫收盤後的工作:GitHub cron 實測晚 8 小時(回測排 14:30 實際 22:30 後、籌碼掃描排 18:20 實際隔天凌晨)。
           # dispatch 不會延遲;原本的 cron 留著當備援(回測同一天跑過會很快結束)。
+          # 回測排 15:30:12/08~12/22 在 14:35 叫,證交所當天資料都還沒出來,11 次全部空轉
           post_close() {
             end=$1
-            for spec in "14:35 bear.yml" "18:25 scan.yml"; do
+            for spec in "15:30 bear.yml" "18:25 scan.yml"; do
               at=$(TZ=Asia/Taipei date -d "today ${spec%% *}" +%s); now=$(date +%s)
               if [ "$(TZ=Asia/Taipei date +%u)" -le 5 ] && [ "$now" -lt "$at" ] && [ "$at" -lt "$end" ]; then
                 sleep $(( at - now ))

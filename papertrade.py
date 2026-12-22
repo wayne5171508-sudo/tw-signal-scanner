@@ -23,6 +23,7 @@ import json
 import os
 
 import journal
+from sj_backfill import load_adds
 
 START = "2026-11-13"
 CAPITAL = 100_000
@@ -38,13 +39,15 @@ def _mins(t):
     return int(h) * 60 + int(m)
 
 
-def _bars(day):
+def _bars(day, adds):
     out = {}
     for d in ("bars5m_top", "bars5m"):   # 自選股那份優先
         p = os.path.join("data", d, f"{day}.json.gz")
         if os.path.exists(p):
             with gzip.open(p, "rt", encoding="utf-8") as f:
                 out.update({k: v["b"] for k, v in (json.load(f).get("stocks") or {}).items()})
+        if d == "bars5m_top" and out:
+            out.update({k: v["b"] for k, v in adds.get(day, {}).items()})
     return out
 
 
@@ -111,14 +114,14 @@ def run_day(day, picks, bars, rules=False):
 
 def build(rules=False):
     start = RULES_START if rules else START
-    days, equity = [], CAPITAL
+    days, equity, adds = [], CAPITAL, load_adds(os.path.join("data", "bars5m_top"))
     for f in sorted(glob.glob(os.path.join("data", "team", "20*-*-*.json"))):
         day = os.path.basename(f)[:10]
         with open(f, encoding="utf-8") as fh:
             team = json.load(fh)
         if day < start or not team.get("closed"):
             continue
-        bars = _bars(day)
+        bars = _bars(day, adds)
         if not bars:
             continue
         d = run_day(day, team.get("picks") or {}, bars, rules)

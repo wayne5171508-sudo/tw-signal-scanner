@@ -2,7 +2,7 @@ name: 程式自動測試
 
 on:
   push:
-    paths: ["**.py", "**.html", "tests/**", ".github/workflows/tests.yml"]
+    paths: ["**.py", "**.html", "tests/**", "requirements.txt", ".github/workflows/tests.yml"]
   workflow_dispatch: {}
 
 permissions:
@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt pytest
+      - run: pip install -r requirements.txt pytest==9.2.0
       - run: python -m pytest -q tests

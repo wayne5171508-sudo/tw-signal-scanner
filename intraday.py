@@ -29,6 +29,8 @@ import os
 import random
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -188,6 +190,22 @@ def _sj_rows(stock_codes):
     except Exception as e:  # noqa: BLE001
         print(f"[警告] 永豐報價失敗,改用鉅亨: {type(e).__name__}: {str(e)[:120]}")
         return {}
+
+
+QUOTE_LAG_MAX = 120        # 盤中所有報價都落後超過幾秒,就當成來源停住
+
+
+def is_stale_day(row, today):
+    """報價時間不是今天:開盤頭一兩輪,還沒成交的股票會帶昨天的價量。沒有時間戳就照用。"""
+    ts = (row or {}).get("200007")
+    return bool(ts) and datetime.fromtimestamp(ts, TAIPEI).strftime("%Y-%m-%d") != today
+
+
+def quote_lag(run_time, newest_ts):
+    """盤中(09:00~13:25)最新一筆報價落後幾秒;其他時間沒有連續成交,回 0。"""
+    if not 540 <= run_time.hour * 60 + run_time.minute < 805:
+        return 0
+    return run_time.timestamp() - newest_ts
 
 
 def fetch_quotes(codes):
@@ -991,7 +1009,7 @@ def scan_live(run_time, watch_codes):
     scale, _calib = market_calibration(pooled)
     sn = max([x for x in MARKET_SNAPS if x <= m], default=MARKET_SNAPS[0])   # 量能校正用最近的固定時點
     sc_now = scale.get(str(sn), {})
-    rows = _sj_rows(codes)
+    rows = {c: r for c, r in _sj_rows(codes).items() if not is_stale_day(r, today)}
     if not rows:
         return None
     items, paces = [], {}
@@ -1166,11 +1184,21 @@ BIAS_LOG_FILE = os.path.join(DATA_DIR, "bias_log.json")   # 每天盤中觸發�
 K1M_CACHE_FILE = os.path.join(DATA_DIR, "k1m_today.json")  # 永豐今天的 1 分K 暫存(只放在盤中迴圈那台機器上,不進 repo)
 K5_BUDGET_SECONDS = 40     # 每一輪抓 1 分K 最多花幾秒,沒抓完的下一輪繼續
 K5_SETTLE_SEC = 30         # 一根 5 分K 結束後等幾秒才算收完(最後一分鐘的 1 分K 要一點時間才查得到)
+K5_LATE_SEC = 150         # 1 分K 晚到最多等幾秒
 SCORE_FROM_T, SCORE_TO_T = "09:15", "12:30"   # 和 daytrade_lab.SCORE_FROM / SCORE_TO 一致:只在這段的 5 分K 找進場點
 
 
 def _hm(m):
     return f"{int(m) // 60:02d}:{int(m) % 60:02d}"
+
+
+def _k5_ready(rows, done_end, sec, end_label):
+    """實際收完到開盤後第幾分鐘。1 分K 晚到時不能把缺一截的 5 分K 當成收完(會用錯的收盤價觸發),
+    先算到上一根,下一輪重抓;過了 K5_LATE_SEC 還是沒有,就是冷門股那幾分鐘真的沒成交。"""
+    last = max((r[0] for r in rows), default=540) - 540 + (0 if end_label else 1)
+    if last >= done_end or sec >= done_end * 60 + K5_LATE_SEC:
+        return done_end
+    return done_end - 5                                # 更早的根早就收完了,不管最後一筆成交在哪
 
 
 def load_k5(run_time, codes):
@@ -1194,15 +1222,16 @@ def load_k5(run_time, codes):
         except Exception as e:  # noqa: BLE001  1 分K 是加分資料,失敗就退回快照算法
             print(f"[警告] 永豐 1 分K 失敗,多空判斷改用快照: {type(e).__name__}: {str(e)[:120]}")
             got = {}
+        lab = sjquote.guess_end_label(got)
         for c, rows in got.items():
-            cache["rows"][c], cache["upto"][c] = rows, done_end
+            cache["rows"][c], cache["upto"][c] = rows, max(cache["upto"].get(c, 0), _k5_ready(rows, done_end, sec, lab))
         if got:
             write_json_atomic(K1M_CACHE_FILE, cache, separators=(",", ":"))
     end_label = sjquote.guess_end_label(cache["rows"])
     out = {}
     for c in codes:
         rows, upto = cache["rows"].get(c), cache["upto"].get(c)
-        if not rows or upto is None:
+        if not rows or not upto:
             continue
         bars = sjquote.to_5m(rows, end_label)
         cut = _hm(9 * 60 + upto - 5)                       # 最後一根收完的開始時間
@@ -1340,7 +1369,7 @@ def _bias_bars(run_time, q, k, st, ctx):
             continue
         sc = bias.score(f)["score"]
         entry = bars[i + 1]["o"] if i + 1 < len(bars) else (nxt or b["c"])   # 回測:下一根開盤價進場
-        for rk in hits:
+        for rk in sorted(hits):      # set 沒有固定順序,不排序的話同時觸發時顯示哪條(和停利價)每次跑都可能不同
             if rk not in st["trig"]:
                 # t 存這根的開始時間:收盤後 evaluate_live 用「t 之後的下一根」進場,跟回測同一根
                 late = (run_time - (day0 + timedelta(minutes=end_m))).total_seconds() > BIAS_FRESH_MIN * 60
@@ -1424,7 +1453,7 @@ def compute_bias(run_time, indices_out, watchlist_out, official=None, k5=None):
         if active and code not in k5:
             bar_src["snap"] += 1
             hits, st["armed"] = bias.rule_hits(f, st.get("armed") or {})
-            for rk in hits:
+            for rk in sorted(hits):
                 if rk not in st["trig"]:
                     st["trig"][rk] = {"t": run_time.strftime("%H:%M"), "m": round(m, 1), "price": q["last"], "score": r["score"]}
         for rk, tg in (st.get("trig") or {}).items():
@@ -2136,6 +2165,17 @@ def compute_touch_stats(series, regime=None, low_pct=None):
     return st
 
 
+TOUCH_MEMO = {}   # {代號: (輸入, 結果)};loop.py 每輪重載本模組後會換成它留著的那一份
+
+
+def touch_stats(code, *args):
+    """compute_touch_stats 的輸入一整天幾乎不變,每輪重算 79 檔要好幾秒;輸入完全一樣就沿用上一輪的結果。"""
+    hit = TOUCH_MEMO.get(code)
+    if hit is None or hit[0] != args:
+        hit = TOUCH_MEMO[code] = (deepcopy(args), compute_touch_stats(*args))
+    return deepcopy(hit[1])
+
+
 def _close_matches(c, ref):
     return abs(c - ref) <= max(0.05, ref * OFFICIAL_MISMATCH_PCT / 100)
 
@@ -2246,7 +2286,7 @@ def build_levels(watchlist_out, prev_bars, history_days, official, today):
         q["touch"] = None
         if use_official:
             try:
-                ts_ = compute_touch_stats(series, regime_map, low_range_pct(code))
+                ts_ = touch_stats(code, series, regime_map, low_range_pct(code))
             except Exception as e:  # noqa: BLE001  回測是加分資料,不能影響報價
                 print(f"[警告] {code} 觸及回測失敗: {e}")
                 ts_ = None
@@ -2395,6 +2435,28 @@ def load_market_flags(run_time, codes):
         return cur.get("flags") or {}
 
 
+def start_side_fetches(run_time):
+    """新聞和交易限制丟到背景抓,和永豐 1 分K 同時進行,用到之前才等結果。
+    證交所/櫃買常慢到幾十秒,排在前面會把整輪 50 秒的永豐截止吃光(12/18 09:25 那輪 1 分K 0/74 檔)。
+    回傳 (新聞, 自選股限制, 全市場限制);全市場名單今天還沒抓齊時第三個是 None,照舊等名單好了再抓。"""
+    def fetch_news():
+        import news
+        return news.update_news(list(WATCHLIST_NAMES), run_time, load_json_safe, write_json_atomic)
+
+    uni = load_json_safe(UNIVERSE_FILE, {}) or {}
+    uni_ready = uni.get("date") == run_time.strftime("%Y-%m-%d") and len(uni.get("ok") or {}) == len(UNIVERSE_SOURCES)
+    ex = ThreadPoolExecutor(max_workers=3)
+    flags = ex.submit(load_trade_flags, run_time)
+
+    def fetch_market_flags():
+        flags.exception()      # 兩份名單抓同一批網址,排隊抓;同時打容易被證交所/櫃買擋
+        return load_market_flags(run_time, list(uni["stocks"]))
+
+    futs = (ex.submit(fetch_news), flags, ex.submit(fetch_market_flags) if uni_ready else None)
+    ex.shutdown(wait=False)
+    return futs
+
+
 def warmup(run_time):
     """開盤前(08:40~09:00)先把一天只抓一次的資料抓好:日K、交易限制、全市場名單。
     不然全擠在 09:00 第一輪(11/9~11/11 那輪 70~145 秒,後面一兩輪被跳過,第一份雷達 09:04 才出來)。"""
@@ -2440,9 +2502,18 @@ def main():
             print(f"[略過] 報價時間是 {session_date},今天 {run_time.strftime('%Y-%m-%d')} 還沒有新成交(休市或尚未開盤),這一輪不更新")
             warmup(run_time)
             return
+        lag = quote_lag(run_time, max(ts_list))
+        if lag > QUOTE_LAG_MAX:
+            # 用停住的價格算出來的推薦,進場價早就不在了;不更新,網頁會自己顯示「延遲 N 分」
+            print(f"[略過] 報價停在 {lag:.0f} 秒前,這一輪不更新、不新增推薦")
+            return
+        for code in stock_codes:
+            if is_stale_day(all_rows.get(code), session_date):
+                all_rows.pop(code)
     else:
         diag.warn("報價沒有時間戳,無法判斷是否為交易日,照常處理")
 
+    news_job, flags_job, market_flags_job = start_side_fetches(run_time)
     watchlist_out = [row_to_quote(all_rows.get(f"TWS:{code}:STOCK"), code, name) for code, name in WATCHLIST_NAMES.items()]
     for q in indices_out:
         q.pop("amount_raw", None)
@@ -2464,18 +2535,8 @@ def main():
         official = {}
     touch_summary = build_levels(watchlist_out, prev_bars, history_days, official, run_time.strftime("%Y-%m-%d"))
     lap("日K")
-    trade_flags = load_trade_flags(run_time)
     for q in watchlist_out:
-        q["flags"] = (trade_flags.get("flags") or {}).get(q["code"])
-    # 新聞分析員:公開資訊觀測站重大訊息,每 15 分鐘最多抓一次,累積最近 7 天(news.py)
-    news_data = {}
-    try:
-        import news
-        news_data = news.update_news(list(WATCHLIST_NAMES), run_time, load_json_safe, write_json_atomic)
-        for q in watchlist_out:
-            q["news"] = news.recent_for(news_data, q["code"], run_time.strftime("%Y-%m-%d")) or None
-    except Exception as e:  # noqa: BLE001  消息是加分資料
-        diag.warn(f"重大訊息抓取失敗: {e}")
+        q["flags"] = q["news"] = None      # 背景還在抓,交易小組要用之前才填
 
     # 資料實際代表的時間(取台股報價裡最新的時間戳;指數報價偶爾會停在幾分鐘前),跟程式執行時間分開揭露。
     # 不算美股指數與台指期:它們收盤/夜盤時間比台股晚,週末或收盤後會讓「報價時間」看起來比實際新。
@@ -2509,8 +2570,8 @@ def main():
         "market_regime": (touch_summary or {}).get("regime_today"),
         "indices": indices_out,
         "watchlist_quotes": watchlist_out,
-        "trade_flags": {k: trade_flags.get(k) for k in ("date", "fetched_at", "daytrade_list_date", "status", "note")},
-        "news_status": {k: news_data.get(k) for k in ("updated", "status", "source")} if news_data else None,
+        "trade_flags": None,
+        "news_status": None,
     }
 
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -2536,6 +2597,21 @@ def main():
     except Exception as e:  # noqa: BLE001  多空判斷是加分功能,不能影響報價
         diag.warn(f"多空判斷失敗: {e}")
         k5 = None
+    lap("多空與1分K")
+    trade_flags = flags_job.result()
+    result["trade_flags"] = {k: trade_flags.get(k) for k in ("date", "fetched_at", "daytrade_list_date", "status", "note")}
+    for q in watchlist_out:
+        q["flags"] = (trade_flags.get("flags") or {}).get(q["code"])
+    # 新聞分析員:公開資訊觀測站重大訊息,每 15 分鐘最多抓一次,累積最近 7 天(news.py)
+    try:
+        news_data = news_job.result()
+        import news
+        for q in watchlist_out:
+            q["news"] = news.recent_for(news_data, q["code"], run_time.strftime("%Y-%m-%d")) or None
+        result["news_status"] = {k: news_data.get(k) for k in ("updated", "status", "source")} if news_data else None
+    except Exception as e:  # noqa: BLE001  消息是加分資料
+        diag.warn(f"重大訊息抓取失敗: {e}")
+    lap("等新聞與限制")
     try:
         import team         # 交易小組六個觀測員:每輪的結果記進 data/team/今天.json
         vwaps = {q["code"]: _vwap_of(q.get("amt"), q.get("volume")) for q in watchlist_out}
@@ -2575,7 +2651,7 @@ def main():
         import market        # 全市場雷達:全部股票打多空分數、市場統計、做多/做空推薦與每日紀錄
         if live:
             market.run(run_time, live, indices_out, set(WATCHLIST_NAMES), lambda codes: load_k5(run_time, codes),
-                       lambda codes: load_market_flags(run_time, codes), lambda codes: load_flow(run_time, codes))
+                       lambda codes: market_flags_job.result() if market_flags_job else load_market_flags(run_time, codes), lambda codes: load_flow(run_time, codes))
     except Exception as e:  # noqa: BLE001  全市場雷達是加分功能
         diag.warn(f"全市場雷達失敗: {type(e).__name__}: {e}")
     lap("雷達")

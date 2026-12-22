@@ -24,7 +24,7 @@ OPEN_HM = (8, 50)                      # 盤中迴圈對齊的開盤前時間
 SESSION_END_HM = (13, 40)
 RELAY_RUN_WITHIN = 40 * 60             # 離開盤不到這段就直接跑
 RELAY_NAP_MAX = 5 * 3600               # 一棒最多睡 5 小時(job 上限 6 小時)
-# 證交所 115 年開休市表裡「沒有交易」的平日(不含週末,週末另外跳過)。不含颱風臨時休市。
+# 證交所開休市表裡「沒有交易」的平日(不含週末,週末另外跳過)。不含颱風臨時休市。
 CLOSED_DATES = frozenset({
     "2026-01-01",
     "2026-02-12", "2026-02-13", "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-27",
@@ -34,6 +34,11 @@ CLOSED_DATES = frozenset({
     "2026-09-25", "2026-09-28",
     "2026-10-09", "2026-10-26",
     "2026-12-25",
+    # 116 年(證交所 holidaySchedule,2026-12-22 查)
+    "2027-01-01",
+    "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10",
+    "2027-03-01", "2027-04-05", "2027-04-06", "2027-04-30", "2027-06-09",
+    "2027-09-15", "2027-09-28", "2027-10-11", "2027-10-25", "2027-12-24", "2027-12-31",
 })
 FMTQIK = "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date={ym}&response=json"
 _ROC = re.compile(r"^\s*(\d{2,3})/(\d{1,2})/(\d{1,2})")
@@ -122,6 +127,14 @@ def is_trading_day(day, closed=None):
     """day 是 datetime.date。週六日和 CLOSED_DATES 不算交易日。"""
     closed = CLOSED_DATES if closed is None else closed
     return day.weekday() < 5 and day.isoformat() not in closed
+
+
+def previous_trading_day(day):
+    """day(datetime.date)之前最近的交易日。"""
+    day -= timedelta(days=1)
+    while not is_trading_day(day):
+        day -= timedelta(days=1)
+    return day
 
 
 def next_open(now, closed=None):

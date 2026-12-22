@@ -203,6 +203,15 @@ def counter_trend(qs, m, longs, shorts):
     return up, dn
 
 
+def day_range(q, prev):
+    """前一天和今天到目前為止,振幅較大的那個(%)。網頁用它擋掉晃不動、碰不到停利的股票;資料不全回 None。"""
+    xs = []
+    for h, l, ref in ((q.get("high"), q.get("low"), q.get("last")), (prev or [None] * 3)[:3]):
+        if all(isinstance(x, (int, float)) and x > 0 for x in (h, l, ref)):
+            xs.append((h - l) / ref * 100)
+    return round(max(xs), 2) if xs else None
+
+
 def deep_check(q, side, k5, flags, hlc, mood, state):
     """挑出來的那檔:真實 5 分K 校正開盤區間、重算分數,再跑六個觀測員(方向用多空分數的方向)。"""
     f = dict(q["_f"])
@@ -231,7 +240,7 @@ def deep_check(q, side, k5, flags, hlc, mood, state):
             "orb": [f["orb_hi"], f["orb_lo"]] if f.get("orb_hi") else None, "in_watch": q["in_watch"], "bars": bool(bars),
             "plan": plan, "stop": plan["stop"], "target": plan["target"], "stop_pct": plan["stop_pct"], "target_pct": plan["target_pct"],
             "ck": t["ck"] if t else [], "v": t["v"] if t else "", "vc": t["vc"] if t else "na", "rr": t["rr"] if t else None,
-            "flags": fl, "flow": q.get("flow"), "book": q.get("book"), "debate": db}
+            "flags": fl, "rng": day_range(q, hlc.get(q["code"])), "flow": q.get("flow"), "book": q.get("book"), "debate": db}
 
 
 def record(run_time, m, picks, qs, st, k5):

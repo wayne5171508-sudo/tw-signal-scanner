@@ -7,6 +7,7 @@ permissions:
 jobs:
   quote:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/setup-python@v6
         with:
