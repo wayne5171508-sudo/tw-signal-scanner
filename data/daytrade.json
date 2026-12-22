@@ -1,9 +1,9 @@
 {
- "as_of": "2026-12-21T23:56:04.786855+08:00",
+ "as_of": "2026-12-22T23:14:06.809853+08:00",
  "stocks": 74,
  "first": "2025-10-15",
- "last": "2026-12-21",
- "days": 288,
+ "last": "2026-12-22",
+ "days": 289,
  "train_until": "2026-08-03",
  "cost_pct": 0.23,
  "rules": {
@@ -34,42 +34,42 @@
      "cum": -65.71
     },
     "test": {
-     "n": 2986,
-     "days": 96,
-     "avg": -0.233,
-     "win": 28.8,
-     "t": -5.87,
+     "n": 3051,
+     "days": 97,
+     "avg": -0.252,
+     "win": 28.3,
+     "t": -6.01,
      "avg_win": 1.93,
      "avg_loss": 1.11,
      "payoff": 1.74,
      "exits": {
-      "stop": 1797,
+      "stop": 1857,
       "target": 0,
-      "close": 1189
+      "close": 1194
      },
      "mdd": 41.51,
      "worst_day": -1.25,
      "lose_streak": 11,
-     "cum": -37.89
+     "cum": -39.02
     },
     "all": {
-     "n": 8509,
-     "days": 288,
-     "avg": -0.244,
-     "win": 28.1,
-     "t": -10.59,
+     "n": 8574,
+     "days": 289,
+     "avg": -0.251,
+     "win": 27.9,
+     "t": -10.68,
      "avg_win": 1.93,
      "avg_loss": 1.09,
-     "payoff": 1.77,
+     "payoff": 1.76,
      "exits": {
-      "stop": 4989,
+      "stop": 5049,
       "target": 0,
-      "close": 3520
+      "close": 3525
      },
      "mdd": 106.74,
      "worst_day": -1.27,
      "lose_streak": 11,
-     "cum": -103.59
+     "cum": -104.73
     }
    },
    "holds": false,
@@ -79,42 +79,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 33119,
-     "days": 288,
-     "avg": -0.254,
-     "win": 29.1,
-     "t": -12.86,
+     "n": 33227,
+     "days": 289,
+     "avg": -0.256,
+     "win": 29.0,
+     "t": -12.94,
      "avg_win": 1.71,
      "avg_loss": 1.06,
      "payoff": 1.61,
      "exits": {
-      "stop": 17818,
+      "stop": 17909,
       "target": 0,
-      "close": 15301
+      "close": 15318
      },
-     "mdd": 97.57,
+     "mdd": 97.71,
      "worst_day": -1.21,
      "lose_streak": 15,
-     "cum": -95.99
+     "cum": -96.87
     },
     "test": {
-     "n": 11960,
-     "days": 96,
-     "avg": -0.217,
-     "win": 29.8,
-     "t": -6.22,
+     "n": 12068,
+     "days": 97,
+     "avg": -0.223,
+     "win": 29.6,
+     "t": -6.36,
      "avg_win": 1.76,
      "avg_loss": 1.06,
-     "payoff": 1.67,
+     "payoff": 1.66,
      "exits": {
-      "stop": 6437,
+      "stop": 6528,
       "target": 0,
-      "close": 5523
+      "close": 5540
      },
-     "mdd": 31.39,
+     "mdd": 31.53,
      "worst_day": -1.19,
      "lose_streak": 15,
-     "cum": -29.77
+     "cum": -30.65
     }
    }
   },
@@ -145,42 +145,42 @@
      "cum": -45.02
     },
     "test": {
-     "n": 3852,
-     "days": 95,
-     "avg": 0.136,
-     "win": 53.0,
-     "t": -1.76,
+     "n": 3891,
+     "days": 96,
+     "avg": 0.137,
+     "win": 52.9,
+     "t": -1.73,
      "avg_win": 1.76,
-     "avg_loss": 1.69,
+     "avg_loss": 1.68,
      "payoff": 1.04,
      "exits": {
       "stop": 830,
-      "target": 915,
-      "close": 2107
+      "target": 921,
+      "close": 2140
      },
      "mdd": 21.45,
      "worst_day": -2.42,
      "lose_streak": 5,
-     "cum": -19.64
+     "cum": -19.34
     },
     "all": {
-     "n": 11186,
-     "days": 287,
-     "avg": 0.007,
+     "n": 11225,
+     "days": 288,
+     "avg": 0.008,
      "win": 50.0,
-     "t": -4.07,
+     "t": -4.05,
      "avg_win": 1.59,
      "avg_loss": 1.57,
      "payoff": 1.01,
      "exits": {
       "stop": 2220,
-      "target": 2110,
-      "close": 6856
+      "target": 2116,
+      "close": 6889
      },
      "mdd": 66.47,
      "worst_day": -2.42,
      "lose_streak": 9,
-     "cum": -64.65
+     "cum": -64.36
     }
    },
    "holds": false,
@@ -190,42 +190,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 42142,
-     "days": 288,
-     "avg": -0.022,
-     "win": 48.0,
-     "t": -4.64,
+     "n": 42231,
+     "days": 289,
+     "avg": -0.021,
+     "win": 48.1,
+     "t": -4.58,
      "avg_win": 1.49,
      "avg_loss": 1.42,
      "payoff": 1.05,
      "exits": {
-      "stop": 7205,
-      "target": 6746,
-      "close": 28191
+      "stop": 7213,
+      "target": 6774,
+      "close": 28244
      },
      "mdd": 58.35,
      "worst_day": -2.73,
      "lose_streak": 13,
-     "cum": -58.35
+     "cum": -57.66
     },
     "test": {
-     "n": 14192,
-     "days": 96,
-     "avg": 0.048,
-     "win": 49.8,
-     "t": -2.14,
+     "n": 14281,
+     "days": 97,
+     "avg": 0.052,
+     "win": 49.9,
+     "t": -2.05,
      "avg_win": 1.61,
      "avg_loss": 1.5,
-     "payoff": 1.07,
+     "payoff": 1.08,
      "exits": {
-      "stop": 2662,
-      "target": 2701,
-      "close": 8829
+      "stop": 2670,
+      "target": 2729,
+      "close": 8882
      },
      "mdd": 18.58,
      "worst_day": -2.73,
      "lose_streak": 11,
-     "cum": -18.58
+     "cum": -17.89
     }
    }
   },
@@ -256,27 +256,27 @@
      "cum": 11.98
     },
     "test": {
-     "n": 1487,
-     "days": 85,
-     "avg": 0.416,
+     "n": 1490,
+     "days": 86,
+     "avg": 0.415,
      "win": 43.6,
-     "t": 1.77,
+     "t": 1.76,
      "avg_win": 3.58,
      "avg_loss": 2.03,
      "payoff": 1.76,
      "exits": {
       "stop": 519,
       "target": 0,
-      "close": 968
+      "close": 971
      },
      "mdd": 12.06,
      "worst_day": -2.73,
      "lose_streak": 3,
-     "cum": 44.29
+     "cum": 44.22
     },
     "all": {
-     "n": 4018,
-     "days": 259,
+     "n": 4021,
+     "days": 260,
      "avg": 0.157,
      "win": 41.5,
      "t": 1.54,
@@ -286,12 +286,12 @@
      "exits": {
       "stop": 1512,
       "target": 0,
-      "close": 2506
+      "close": 2509
      },
      "mdd": 22.91,
      "worst_day": -2.85,
      "lose_streak": 6,
-     "cum": 56.28
+     "cum": 56.2
     }
    },
    "holds": false,
@@ -301,42 +301,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 11757,
-     "days": 282,
-     "avg": 0.163,
+     "n": 11767,
+     "days": 283,
+     "avg": 0.162,
      "win": 42.7,
-     "t": 1.34,
+     "t": 1.28,
      "avg_win": 3.18,
      "avg_loss": 2.08,
      "payoff": 1.53,
      "exits": {
-      "stop": 4375,
+      "stop": 4383,
       "target": 0,
-      "close": 7382
+      "close": 7384
      },
      "mdd": 14.38,
      "worst_day": -2.78,
      "lose_streak": 5,
-     "cum": 34.39
+     "cum": 32.97
     },
     "test": {
-     "n": 4123,
-     "days": 95,
-     "avg": 0.202,
-     "win": 40.6,
-     "t": 1.02,
+     "n": 4133,
+     "days": 96,
+     "avg": 0.198,
+     "win": 40.5,
+     "t": 0.94,
      "avg_win": 3.58,
-     "avg_loss": 2.1,
+     "avg_loss": 2.11,
      "payoff": 1.7,
      "exits": {
-      "stop": 1652,
+      "stop": 1660,
       "target": 0,
-      "close": 2471
+      "close": 2473
      },
      "mdd": 11.36,
      "worst_day": -2.73,
      "lose_streak": 4,
-     "cum": 17.26
+     "cum": 15.84
     }
    }
   },
@@ -367,42 +367,42 @@
      "cum": -45.87
     },
     "test": {
-     "n": 1045,
-     "days": 65,
-     "avg": -0.021,
-     "win": 30.4,
-     "t": -1.69,
+     "n": 1052,
+     "days": 66,
+     "avg": -0.004,
+     "win": 30.9,
+     "t": -1.41,
      "avg_win": 2.62,
      "avg_loss": 1.18,
      "payoff": 2.23,
      "exits": {
       "stop": 672,
-      "target": 291,
-      "close": 82
+      "target": 297,
+      "close": 83
      },
      "mdd": 25.37,
      "worst_day": -1.65,
      "lose_streak": 9,
-     "cum": -17.33
+     "cum": -14.9
     },
     "all": {
-     "n": 2167,
-     "days": 178,
-     "avg": -0.078,
-     "win": 30.0,
-     "t": -3.89,
+     "n": 2174,
+     "days": 179,
+     "avg": -0.07,
+     "win": 30.2,
+     "t": -3.69,
      "avg_win": 2.52,
      "avg_loss": 1.19,
-     "payoff": 2.12,
+     "payoff": 2.11,
      "exits": {
       "stop": 1402,
-      "target": 561,
-      "close": 204
+      "target": 567,
+      "close": 205
      },
      "mdd": 65.97,
      "worst_day": -2.01,
      "lose_streak": 9,
-     "cum": -63.2
+     "cum": -60.76
     }
    },
    "holds": false,
@@ -412,42 +412,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 6654,
-     "days": 258,
-     "avg": -0.023,
+     "n": 6664,
+     "days": 259,
+     "avg": -0.021,
      "win": 32.1,
-     "t": -3.89,
+     "t": -3.79,
      "avg_win": 2.46,
      "avg_loss": 1.2,
      "payoff": 2.06,
      "exits": {
-      "stop": 4168,
-      "target": 1761,
-      "close": 725
+      "stop": 4171,
+      "target": 1767,
+      "close": 726
      },
      "mdd": 65.33,
      "worst_day": -2.7,
      "lose_streak": 12,
-     "cum": -64.1
+     "cum": -62.75
     },
     "test": {
-     "n": 3156,
-     "days": 92,
-     "avg": 0.115,
-     "win": 34.3,
-     "t": -1.42,
+     "n": 3166,
+     "days": 93,
+     "avg": 0.119,
+     "win": 34.5,
+     "t": -1.26,
      "avg_win": 2.58,
      "avg_loss": 1.18,
      "payoff": 2.19,
      "exits": {
-      "stop": 1900,
-      "target": 970,
-      "close": 286
+      "stop": 1903,
+      "target": 976,
+      "close": 287
      },
      "mdd": 16.7,
      "worst_day": -1.24,
      "lose_streak": 6,
-     "cum": -13.36
+     "cum": -12.01
     }
    }
   },
@@ -478,42 +478,42 @@
      "cum": -57.14
     },
     "test": {
-     "n": 2762,
-     "days": 93,
-     "avg": -0.304,
-     "win": 28.0,
-     "t": -4.64,
+     "n": 2803,
+     "days": 94,
+     "avg": -0.316,
+     "win": 27.6,
+     "t": -4.77,
      "avg_win": 1.66,
      "avg_loss": 1.07,
      "payoff": 1.55,
      "exits": {
-      "stop": 1557,
+      "stop": 1594,
       "target": 0,
-      "close": 1205
+      "close": 1209
      },
-     "mdd": 32.81,
+     "mdd": 33.92,
      "worst_day": -1.24,
      "lose_streak": 8,
-     "cum": -32.81
+     "cum": -33.92
     },
     "all": {
-     "n": 8488,
-     "days": 284,
-     "avg": -0.252,
-     "win": 29.9,
-     "t": -9.3,
+     "n": 8529,
+     "days": 285,
+     "avg": -0.256,
+     "win": 29.7,
+     "t": -9.39,
      "avg_win": 1.56,
      "avg_loss": 1.03,
      "payoff": 1.52,
      "exits": {
-      "stop": 4329,
+      "stop": 4366,
       "target": 0,
-      "close": 4159
+      "close": 4163
      },
-     "mdd": 89.95,
+     "mdd": 91.06,
      "worst_day": -1.29,
      "lose_streak": 14,
-     "cum": -89.95
+     "cum": -91.06
     }
    },
    "holds": false,
@@ -523,42 +523,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 32766,
-     "days": 288,
-     "avg": -0.266,
+     "n": 32832,
+     "days": 289,
+     "avg": -0.267,
      "win": 29.9,
-     "t": -11.21,
+     "t": -11.29,
      "avg_win": 1.41,
      "avg_loss": 0.98,
      "payoff": 1.44,
      "exits": {
-      "stop": 15272,
+      "stop": 15318,
       "target": 0,
-      "close": 17494
+      "close": 17514
      },
-     "mdd": 80.5,
+     "mdd": 81.38,
      "worst_day": -1.15,
      "lose_streak": 14,
-     "cum": -80.06
+     "cum": -80.95
     },
     "test": {
-     "n": 10931,
-     "days": 96,
-     "avg": -0.279,
-     "win": 29.4,
-     "t": -5.83,
+     "n": 10997,
+     "days": 97,
+     "avg": -0.282,
+     "win": 29.3,
+     "t": -5.97,
      "avg_win": 1.48,
      "avg_loss": 1.01,
-     "payoff": 1.47,
+     "payoff": 1.46,
      "exits": {
-      "stop": 5467,
+      "stop": 5513,
       "target": 0,
-      "close": 5464
+      "close": 5484
      },
-     "mdd": 27.02,
+     "mdd": 27.9,
      "worst_day": -1.15,
      "lose_streak": 9,
-     "cum": -27.02
+     "cum": -27.9
     }
    }
   },
@@ -589,42 +589,42 @@
      "cum": -15.29
     },
     "test": {
-     "n": 2420,
-     "days": 94,
-     "avg": -0.044,
-     "win": 47.4,
-     "t": -0.33,
-     "avg_win": 1.69,
+     "n": 2455,
+     "days": 95,
+     "avg": -0.019,
+     "win": 47.8,
+     "t": -0.19,
+     "avg_win": 1.72,
      "avg_loss": 1.61,
-     "payoff": 1.05,
+     "payoff": 1.07,
      "exits": {
-      "stop": 540,
+      "stop": 544,
       "target": 0,
-      "close": 1880
+      "close": 1911
      },
      "mdd": 19.18,
      "worst_day": -2.73,
      "lose_streak": 7,
-     "cum": -4.08
+     "cum": -2.35
     },
     "all": {
-     "n": 6518,
-     "days": 283,
-     "avg": -0.019,
-     "win": 47.4,
-     "t": -1.07,
-     "avg_win": 1.51,
+     "n": 6553,
+     "days": 284,
+     "avg": -0.01,
+     "win": 47.6,
+     "t": -0.97,
+     "avg_win": 1.52,
      "avg_loss": 1.4,
-     "payoff": 1.08,
+     "payoff": 1.09,
      "exits": {
-      "stop": 1108,
+      "stop": 1112,
       "target": 0,
-      "close": 5410
+      "close": 5441
      },
      "mdd": 34.98,
      "worst_day": -2.73,
      "lose_streak": 10,
-     "cum": -19.38
+     "cum": -17.65
     }
    },
    "holds": false,
@@ -634,42 +634,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 26213,
-     "days": 287,
-     "avg": -0.088,
-     "win": 44.5,
-     "t": -2.87,
-     "avg_win": 1.34,
+     "n": 26273,
+     "days": 288,
+     "avg": -0.083,
+     "win": 44.6,
+     "t": -2.69,
+     "avg_win": 1.35,
      "avg_loss": 1.23,
      "payoff": 1.09,
      "exits": {
-      "stop": 3591,
+      "stop": 3599,
       "target": 0,
-      "close": 22622
+      "close": 22674
      },
      "mdd": 39.46,
      "worst_day": -2.29,
      "lose_streak": 9,
-     "cum": -38.87
+     "cum": -36.92
     },
     "test": {
-     "n": 9403,
-     "days": 95,
-     "avg": -0.145,
-     "win": 43.7,
-     "t": -1.66,
-     "avg_win": 1.45,
+     "n": 9463,
+     "days": 96,
+     "avg": -0.132,
+     "win": 43.9,
+     "t": -1.41,
+     "avg_win": 1.47,
      "avg_loss": 1.38,
-     "payoff": 1.05,
+     "payoff": 1.06,
      "exits": {
-      "stop": 1666,
+      "stop": 1674,
       "target": 0,
-      "close": 7737
+      "close": 7789
      },
      "mdd": 15.77,
      "worst_day": -2.29,
      "lose_streak": 7,
-     "cum": -15.18
+     "cum": -13.24
     }
    }
   },
@@ -700,42 +700,42 @@
      "cum": -62.89
     },
     "test": {
-     "n": 1092,
-     "days": 87,
-     "avg": -0.403,
-     "win": 20.8,
-     "t": -2.23,
+     "n": 1108,
+     "days": 88,
+     "avg": -0.409,
+     "win": 20.6,
+     "t": -2.32,
      "avg_win": 1.86,
      "avg_loss": 1.0,
      "payoff": 1.87,
      "exits": {
-      "stop": 651,
-      "target": 104,
-      "close": 337
+      "stop": 664,
+      "target": 105,
+      "close": 339
      },
-     "mdd": 21.07,
+     "mdd": 21.77,
      "worst_day": -1.26,
      "lose_streak": 7,
-     "cum": -20.19
+     "cum": -21.04
     },
     "all": {
-     "n": 2976,
-     "days": 268,
-     "avg": -0.339,
-     "win": 23.4,
-     "t": -6.43,
+     "n": 2992,
+     "days": 269,
+     "avg": -0.341,
+     "win": 23.3,
+     "t": -6.49,
      "avg_win": 1.77,
      "avg_loss": 0.98,
      "payoff": 1.8,
      "exits": {
-      "stop": 1663,
-      "target": 299,
-      "close": 1014
+      "stop": 1676,
+      "target": 300,
+      "close": 1016
      },
-     "mdd": 83.71,
+     "mdd": 84.41,
      "worst_day": -1.75,
      "lose_streak": 10,
-     "cum": -83.08
+     "cum": -83.94
     }
    },
    "holds": false,
@@ -745,42 +745,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 9215,
-     "days": 285,
-     "avg": -0.337,
-     "win": 25.0,
-     "t": -10.19,
+     "n": 9248,
+     "days": 286,
+     "avg": -0.34,
+     "win": 24.9,
+     "t": -10.27,
      "avg_win": 1.71,
      "avg_loss": 1.02,
      "payoff": 1.68,
      "exits": {
-      "stop": 5240,
+      "stop": 5270,
       "target": 981,
-      "close": 2994
+      "close": 2997
      },
-     "mdd": 95.29,
+     "mdd": 96.39,
      "worst_day": -1.26,
      "lose_streak": 23,
-     "cum": -95.24
+     "cum": -96.39
     },
     "test": {
-     "n": 3484,
-     "days": 93,
-     "avg": -0.397,
-     "win": 22.6,
-     "t": -5.38,
+     "n": 3517,
+     "days": 94,
+     "avg": -0.404,
+     "win": 22.4,
+     "t": -5.52,
      "avg_win": 1.77,
      "avg_loss": 1.03,
      "payoff": 1.72,
      "exits": {
-      "stop": 2090,
+      "stop": 2120,
       "target": 359,
-      "close": 1035
+      "close": 1038
      },
-     "mdd": 29.96,
+     "mdd": 31.06,
      "worst_day": -1.23,
      "lose_streak": 11,
-     "cum": -29.91
+     "cum": -31.06
     }
    }
   },
@@ -856,42 +856,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 7822,
-     "days": 282,
-     "avg": -0.11,
+     "n": 7826,
+     "days": 283,
+     "avg": -0.109,
      "win": 51.3,
-     "t": -0.93,
+     "t": -0.9,
      "avg_win": 1.41,
-     "avg_loss": 1.72,
+     "avg_loss": 1.71,
      "payoff": 0.82,
      "exits": {
       "stop": 1780,
-      "target": 2699,
-      "close": 3343
+      "target": 2700,
+      "close": 3346
      },
      "mdd": 25.31,
      "worst_day": -2.73,
      "lose_streak": 6,
-     "cum": -14.92
+     "cum": -14.4
     },
     "test": {
-     "n": 3415,
-     "days": 95,
-     "avg": -0.368,
+     "n": 3419,
+     "days": 96,
+     "avg": -0.367,
      "win": 44.8,
-     "t": -0.97,
+     "t": -0.92,
      "avg_win": 1.44,
      "avg_loss": 1.83,
      "payoff": 0.78,
      "exits": {
       "stop": 1041,
-      "target": 1052,
-      "close": 1322
+      "target": 1053,
+      "close": 1325
      },
      "mdd": 13.78,
      "worst_day": -2.73,
      "lose_streak": 6,
-     "cum": -10.23
+     "cum": -9.7
     }
    }
   },
@@ -903,23 +903,23 @@
     "stop": 2.5,
     "target": 3.0,
     "train": {
-     "n": 933,
+     "n": 882,
      "days": 90,
-     "avg": 0.071,
-     "win": 51.1,
-     "t": 1.15,
-     "avg_win": 1.96,
-     "avg_loss": 1.9,
-     "payoff": 1.03,
+     "avg": 0.002,
+     "win": 50.0,
+     "t": 1.14,
+     "avg_win": 1.93,
+     "avg_loss": 1.93,
+     "payoff": 1.0,
      "exits": {
-      "stop": 252,
-      "target": 281,
-      "close": 400
+      "stop": 249,
+      "target": 253,
+      "close": 380
      },
      "mdd": 9.0,
      "worst_day": -2.73,
      "lose_streak": 6,
-     "cum": 17.26
+     "cum": 16.99
     },
     "test": {
      "n": 965,
@@ -941,29 +941,29 @@
      "cum": -0.01
     },
     "all": {
-     "n": 1898,
+     "n": 1847,
      "days": 172,
-     "avg": 0.134,
-     "win": 51.4,
-     "t": 0.82,
-     "avg_win": 2.07,
-     "avg_loss": 1.91,
-     "payoff": 1.08,
+     "avg": 0.102,
+     "win": 50.9,
+     "t": 0.81,
+     "avg_win": 2.06,
+     "avg_loss": 1.93,
+     "payoff": 1.07,
      "exits": {
-      "stop": 517,
-      "target": 622,
-      "close": 759
+      "stop": 514,
+      "target": 594,
+      "close": 739
      },
      "mdd": 14.55,
      "worst_day": -3.02,
      "lose_streak": 6,
-     "cum": 17.25
+     "cum": 16.98
     }
    },
    "holds": false,
    "lookahead": true,
    "tested": 12,
-   "n_positive_train": 3,
+   "n_positive_train": 1,
    "holds_watch": false,
    "top": {
     "all": {
@@ -1001,42 +1001,42 @@
      "cum": -51.5
     },
     "test": {
-     "n": 2911,
-     "days": 73,
-     "avg": -0.227,
-     "win": 30.3,
-     "t": -4.66,
-     "avg_win": 1.91,
+     "n": 2961,
+     "days": 74,
+     "avg": -0.246,
+     "win": 29.7,
+     "t": -4.88,
+     "avg_win": 1.9,
      "avg_loss": 1.15,
      "payoff": 1.65,
      "exits": {
-      "stop": 1798,
-      "target": 450,
-      "close": 663
+      "stop": 1850,
+      "target": 449,
+      "close": 662
      },
-     "mdd": 25.68,
+     "mdd": 26.24,
      "worst_day": -1.23,
      "lose_streak": 9,
-     "cum": -23.46
+     "cum": -25.08
     },
     "all": {
-     "n": 8446,
-     "days": 224,
-     "avg": -0.25,
-     "win": 30.0,
-     "t": -10.09,
+     "n": 8496,
+     "days": 225,
+     "avg": -0.256,
+     "win": 29.8,
+     "t": -10.22,
      "avg_win": 1.79,
      "avg_loss": 1.13,
      "payoff": 1.59,
      "exits": {
-      "stop": 5004,
-      "target": 1204,
-      "close": 2238
+      "stop": 5056,
+      "target": 1203,
+      "close": 2237
      },
-     "mdd": 76.64,
+     "mdd": 77.2,
      "worst_day": -1.31,
      "lose_streak": 10,
-     "cum": -74.96
+     "cum": -76.57
     }
    },
    "holds": false,
@@ -1046,42 +1046,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 25448,
-     "days": 224,
-     "avg": -0.275,
-     "win": 30.3,
-     "t": -13.42,
+     "n": 25453,
+     "days": 225,
+     "avg": -0.276,
+     "win": 30.2,
+     "t": -13.53,
      "avg_win": 1.6,
      "avg_loss": 1.09,
      "payoff": 1.47,
      "exits": {
-      "stop": 14117,
-      "target": 3104,
-      "close": 8227
+      "stop": 14128,
+      "target": 3103,
+      "close": 8222
      },
-     "mdd": 76.8,
+     "mdd": 77.74,
      "worst_day": -1.26,
      "lose_streak": 18,
-     "cum": -76.25
+     "cum": -77.74
     },
     "test": {
-     "n": 9010,
-     "days": 73,
-     "avg": -0.237,
+     "n": 9015,
+     "days": 74,
+     "avg": -0.239,
      "win": 31.2,
-     "t": -5.7,
-     "avg_win": 1.68,
+     "t": -5.92,
+     "avg_win": 1.67,
      "avg_loss": 1.11,
-     "payoff": 1.52,
+     "payoff": 1.51,
      "exits": {
-      "stop": 5111,
-      "target": 1203,
-      "close": 2696
+      "stop": 5122,
+      "target": 1202,
+      "close": 2691
      },
-     "mdd": 22.36,
-     "worst_day": -1.17,
+     "mdd": 23.3,
+     "worst_day": -1.24,
      "lose_streak": 10,
-     "cum": -21.28
+     "cum": -22.77
     }
    }
   },
@@ -1112,42 +1112,42 @@
      "cum": -19.48
     },
     "test": {
-     "n": 3052,
-     "days": 61,
-     "avg": 0.209,
-     "win": 55.7,
-     "t": -0.24,
-     "avg_win": 1.87,
-     "avg_loss": 1.88,
-     "payoff": 0.99,
+     "n": 3106,
+     "days": 62,
+     "avg": 0.218,
+     "win": 55.9,
+     "t": -0.17,
+     "avg_win": 1.86,
+     "avg_loss": 1.87,
+     "payoff": 1.0,
      "exits": {
-      "stop": 759,
-      "target": 811,
-      "close": 1482
+      "stop": 761,
+      "target": 820,
+      "close": 1525
      },
      "mdd": 12.18,
      "worst_day": -2.73,
      "lose_streak": 4,
-     "cum": -2.54
+     "cum": -1.83
     },
     "all": {
-     "n": 7725,
-     "days": 173,
-     "avg": 0.069,
-     "win": 52.1,
-     "t": -1.53,
+     "n": 7779,
+     "days": 174,
+     "avg": 0.074,
+     "win": 52.2,
+     "t": -1.48,
      "avg_win": 1.71,
-     "avg_loss": 1.72,
+     "avg_loss": 1.71,
      "payoff": 1.0,
      "exits": {
-      "stop": 1748,
-      "target": 1665,
-      "close": 4312
+      "stop": 1750,
+      "target": 1674,
+      "close": 4355
      },
      "mdd": 32.32,
      "worst_day": -2.73,
      "lose_streak": 6,
-     "cum": -22.02
+     "cum": -21.31
     }
    },
    "holds": false,
@@ -1157,42 +1157,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 24217,
-     "days": 173,
-     "avg": 0.007,
-     "win": 49.4,
-     "t": -3.07,
+     "n": 24315,
+     "days": 174,
+     "avg": 0.01,
+     "win": 49.5,
+     "t": -3.0,
      "avg_win": 1.59,
      "avg_loss": 1.54,
      "payoff": 1.03,
      "exits": {
-      "stop": 4659,
-      "target": 4391,
-      "close": 15167
+      "stop": 4666,
+      "target": 4423,
+      "close": 15226
      },
-     "mdd": 38.1,
+     "mdd": 38.09,
      "worst_day": -2.66,
      "lose_streak": 8,
-     "cum": -33.99
+     "cum": -33.25
     },
     "test": {
-     "n": 9319,
-     "days": 61,
-     "avg": 0.142,
-     "win": 53.0,
-     "t": -0.88,
+     "n": 9417,
+     "days": 62,
+     "avg": 0.148,
+     "win": 53.2,
+     "t": -0.78,
      "avg_win": 1.74,
-     "avg_loss": 1.66,
+     "avg_loss": 1.65,
      "payoff": 1.05,
      "exits": {
-      "stop": 1945,
-      "target": 2100,
-      "close": 5274
+      "stop": 1952,
+      "target": 2132,
+      "close": 5333
      },
-     "mdd": 11.07,
+     "mdd": 11.06,
      "worst_day": -2.66,
      "lose_streak": 8,
-     "cum": -7.04
+     "cum": -6.3
     }
    }
   },
@@ -1223,42 +1223,42 @@
      "cum": -54.6
     },
     "test": {
-     "n": 1814,
-     "days": 72,
-     "avg": -0.261,
-     "win": 30.3,
-     "t": -6.5,
+     "n": 1819,
+     "days": 73,
+     "avg": -0.266,
+     "win": 30.1,
+     "t": -6.74,
      "avg_win": 1.78,
      "avg_loss": 1.15,
      "payoff": 1.55,
      "exits": {
-      "stop": 1123,
-      "target": 256,
+      "stop": 1129,
+      "target": 255,
       "close": 435
      },
-     "mdd": 32.46,
+     "mdd": 33.73,
      "worst_day": -1.25,
      "lose_streak": 13,
-     "cum": -31.54
+     "cum": -33.57
     },
     "all": {
-     "n": 5257,
-     "days": 219,
-     "avg": -0.264,
+     "n": 5262,
+     "days": 220,
+     "avg": -0.266,
      "win": 30.2,
-     "t": -11.34,
+     "t": -11.47,
      "avg_win": 1.72,
      "avg_loss": 1.13,
      "payoff": 1.53,
      "exits": {
-      "stop": 3123,
-      "target": 701,
+      "stop": 3129,
+      "target": 700,
       "close": 1433
      },
-     "mdd": 86.9,
+     "mdd": 88.17,
      "worst_day": -1.35,
      "lose_streak": 13,
-     "cum": -86.14
+     "cum": -88.17
     }
    },
    "holds": false,
@@ -1334,42 +1334,42 @@
      "cum": -29.83
     },
     "test": {
-     "n": 2145,
-     "days": 56,
-     "avg": 0.148,
-     "win": 60.2,
-     "t": -1.22,
+     "n": 2179,
+     "days": 57,
+     "avg": 0.147,
+     "win": 60.1,
+     "t": -1.2,
      "avg_win": 1.44,
-     "avg_loss": 1.81,
+     "avg_loss": 1.79,
      "payoff": 0.8,
      "exits": {
-      "stop": 437,
-      "target": 891,
-      "close": 817
+      "stop": 439,
+      "target": 897,
+      "close": 843
      },
-     "mdd": 13.47,
+     "mdd": 13.41,
      "worst_day": -2.73,
      "lose_streak": 7,
-     "cum": -10.24
+     "cum": -10.12
     },
     "all": {
-     "n": 5120,
-     "days": 161,
-     "avg": 0.029,
+     "n": 5154,
+     "days": 162,
+     "avg": 0.03,
      "win": 55.8,
-     "t": -3.19,
+     "t": -3.18,
      "avg_win": 1.38,
-     "avg_loss": 1.68,
+     "avg_loss": 1.67,
      "payoff": 0.82,
      "exits": {
-      "stop": 1016,
-      "target": 1859,
-      "close": 2245
+      "stop": 1018,
+      "target": 1865,
+      "close": 2271
      },
-     "mdd": 43.5,
+     "mdd": 43.44,
      "worst_day": -2.73,
      "lose_streak": 7,
-     "cum": -40.07
+     "cum": -39.95
     }
    },
    "holds": false,
@@ -1379,42 +1379,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 6978,
-     "days": 144,
-     "avg": -0.13,
-     "win": 50.6,
-     "t": -4.64,
+     "n": 6991,
+     "days": 145,
+     "avg": -0.128,
+     "win": 50.7,
+     "t": -4.49,
      "avg_win": 1.33,
      "avg_loss": 1.63,
      "payoff": 0.82,
      "exits": {
-      "stop": 1452,
-      "target": 2149,
-      "close": 3377
+      "stop": 1454,
+      "target": 2158,
+      "close": 3379
      },
      "mdd": 40.27,
      "worst_day": -2.73,
      "lose_streak": 8,
-     "cum": -39.42
+     "cum": -38.51
     },
     "test": {
-     "n": 2862,
-     "days": 55,
-     "avg": 0.001,
-     "win": 55.1,
-     "t": -2.38,
+     "n": 2875,
+     "days": 56,
+     "avg": 0.005,
+     "win": 55.2,
+     "t": -2.19,
      "avg_win": 1.42,
-     "avg_loss": 1.73,
+     "avg_loss": 1.74,
      "payoff": 0.82,
      "exits": {
-      "stop": 614,
-      "target": 1051,
-      "close": 1197
+      "stop": 616,
+      "target": 1060,
+      "close": 1199
      },
      "mdd": 14.13,
      "worst_day": -2.73,
      "lose_streak": 7,
-     "cum": -14.13
+     "cum": -13.23
     }
    }
   },
@@ -1445,42 +1445,42 @@
      "cum": -72.4
     },
     "test": {
-     "n": 2342,
-     "days": 83,
-     "avg": -0.342,
-     "win": 34.0,
-     "t": -5.32,
-     "avg_win": 1.66,
-     "avg_loss": 1.37,
-     "payoff": 1.21,
+     "n": 2392,
+     "days": 84,
+     "avg": -0.366,
+     "win": 33.4,
+     "t": -5.44,
+     "avg_win": 1.67,
+     "avg_loss": 1.38,
+     "payoff": 1.2,
      "exits": {
-      "stop": 1035,
+      "stop": 1078,
       "target": 0,
-      "close": 1307
+      "close": 1314
      },
-     "mdd": 41.44,
+     "mdd": 41.86,
      "worst_day": -1.73,
      "lose_streak": 12,
-     "cum": -40.63
+     "cum": -41.86
     },
     "all": {
-     "n": 7035,
-     "days": 256,
-     "avg": -0.292,
-     "win": 34.8,
-     "t": -9.62,
-     "avg_win": 1.6,
-     "avg_loss": 1.3,
+     "n": 7085,
+     "days": 257,
+     "avg": -0.301,
+     "win": 34.5,
+     "t": -9.69,
+     "avg_win": 1.61,
+     "avg_loss": 1.31,
      "payoff": 1.23,
      "exits": {
-      "stop": 2823,
+      "stop": 2866,
       "target": 0,
-      "close": 4212
+      "close": 4219
      },
-     "mdd": 113.84,
+     "mdd": 114.25,
      "worst_day": -1.73,
      "lose_streak": 12,
-     "cum": -113.02
+     "cum": -114.25
     }
    },
    "holds": false,
@@ -1490,42 +1490,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 19996,
-     "days": 231,
-     "avg": -0.288,
+     "n": 20007,
+     "days": 232,
+     "avg": -0.289,
      "win": 34.7,
-     "t": -9.88,
+     "t": -9.97,
      "avg_win": 1.46,
      "avg_loss": 1.22,
      "payoff": 1.2,
      "exits": {
-      "stop": 7063,
+      "stop": 7075,
       "target": 0,
-      "close": 12933
+      "close": 12932
      },
-     "mdd": 79.14,
+     "mdd": 80.2,
      "worst_day": -1.73,
      "lose_streak": 12,
-     "cum": -78.97
+     "cum": -80.2
     },
     "test": {
-     "n": 6932,
-     "days": 75,
-     "avg": -0.292,
-     "win": 35.0,
-     "t": -5.18,
+     "n": 6943,
+     "days": 76,
+     "avg": -0.294,
+     "win": 34.9,
+     "t": -5.33,
      "avg_win": 1.53,
      "avg_loss": 1.27,
      "payoff": 1.2,
      "exits": {
-      "stop": 2653,
+      "stop": 2665,
       "target": 0,
-      "close": 4279
+      "close": 4278
      },
-     "mdd": 27.92,
+     "mdd": 28.99,
      "worst_day": -1.73,
      "lose_streak": 10,
-     "cum": -27.75
+     "cum": -28.99
     }
    }
   },
@@ -1556,8 +1556,8 @@
      "cum": -15.38
     },
     "test": {
-     "n": 2152,
-     "days": 73,
+     "n": 2159,
+     "days": 74,
      "avg": 0.01,
      "win": 46.2,
      "t": -0.87,
@@ -1565,18 +1565,18 @@
      "avg_loss": 1.4,
      "payoff": 1.18,
      "exits": {
-      "stop": 832,
-      "target": 370,
-      "close": 950
+      "stop": 836,
+      "target": 372,
+      "close": 951
      },
-     "mdd": 12.04,
+     "mdd": 12.03,
      "worst_day": -1.74,
      "lose_streak": 6,
      "cum": -7.97
     },
     "all": {
-     "n": 5413,
-     "days": 206,
+     "n": 5420,
+     "days": 207,
      "avg": -0.009,
      "win": 45.9,
      "t": -1.75,
@@ -1584,11 +1584,11 @@
      "avg_loss": 1.3,
      "payoff": 1.16,
      "exits": {
-      "stop": 1833,
-      "target": 824,
-      "close": 2756
+      "stop": 1837,
+      "target": 826,
+      "close": 2757
      },
-     "mdd": 27.58,
+     "mdd": 27.57,
      "worst_day": -1.74,
      "lose_streak": 15,
      "cum": -23.35
@@ -1601,42 +1601,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 15448,
-     "days": 192,
+     "n": 15472,
+     "days": 193,
      "avg": -0.114,
      "win": 43.0,
-     "t": -2.45,
+     "t": -2.41,
      "avg_win": 1.31,
      "avg_loss": 1.19,
      "payoff": 1.1,
      "exits": {
-      "stop": 4646,
-      "target": 1646,
-      "close": 9156
+      "stop": 4650,
+      "target": 1649,
+      "close": 9173
      },
      "mdd": 22.89,
      "worst_day": -1.62,
      "lose_streak": 10,
-     "cum": -21.55
+     "cum": -21.23
     },
     "test": {
-     "n": 5979,
-     "days": 67,
-     "avg": -0.107,
-     "win": 42.8,
-     "t": -1.11,
+     "n": 6003,
+     "days": 68,
+     "avg": -0.106,
+     "win": 42.9,
+     "t": -1.05,
      "avg_win": 1.46,
      "avg_loss": 1.28,
      "payoff": 1.14,
      "exits": {
-      "stop": 2077,
-      "target": 751,
-      "close": 3151
+      "stop": 2081,
+      "target": 754,
+      "close": 3168
      },
      "mdd": 7.82,
      "worst_day": -1.62,
      "lose_streak": 10,
-     "cum": -6.53
+     "cum": -6.21
     }
    }
   },
@@ -1667,42 +1667,42 @@
      "cum": 0.77
     },
     "test": {
-     "n": 1412,
-     "days": 53,
-     "avg": -0.289,
-     "win": 19.3,
-     "t": -0.75,
-     "avg_win": 3.36,
+     "n": 1444,
+     "days": 54,
+     "avg": -0.286,
+     "win": 19.8,
+     "t": -0.76,
+     "avg_win": 3.25,
      "avg_loss": 1.16,
-     "payoff": 2.89,
+     "payoff": 2.8,
      "exits": {
-      "stop": 1016,
+      "stop": 1027,
       "target": 0,
-      "close": 396
+      "close": 417
      },
      "mdd": 18.02,
      "worst_day": -1.24,
      "lose_streak": 10,
-     "cum": -7.99
+     "cum": -8.14
     },
     "all": {
-     "n": 3045,
-     "days": 150,
-     "avg": -0.282,
-     "win": 22.1,
+     "n": 3077,
+     "days": 151,
+     "avg": -0.28,
+     "win": 22.3,
      "t": -0.45,
-     "avg_win": 2.77,
+     "avg_win": 2.73,
      "avg_loss": 1.14,
-     "payoff": 2.42,
+     "payoff": 2.39,
      "exits": {
-      "stop": 2050,
+      "stop": 2061,
       "target": 0,
-      "close": 995
+      "close": 1016
      },
      "mdd": 26.05,
      "worst_day": -1.28,
      "lose_streak": 18,
-     "cum": -7.22
+     "cum": -7.37
     }
    },
    "holds": false,
@@ -1712,42 +1712,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 4271,
-     "days": 142,
-     "avg": -0.281,
-     "win": 24.0,
-     "t": -1.07,
+     "n": 4283,
+     "days": 143,
+     "avg": -0.283,
+     "win": 23.9,
+     "t": -1.19,
      "avg_win": 2.38,
      "avg_loss": 1.12,
      "payoff": 2.13,
      "exits": {
-      "stop": 2740,
+      "stop": 2751,
       "target": 0,
-      "close": 1531
+      "close": 1532
      },
-     "mdd": 19.21,
+     "mdd": 19.57,
      "worst_day": -1.23,
      "lose_streak": 9,
-     "cum": -11.9
+     "cum": -13.31
     },
     "test": {
-     "n": 1924,
-     "days": 55,
-     "avg": -0.317,
-     "win": 20.9,
-     "t": -0.62,
+     "n": 1936,
+     "days": 56,
+     "avg": -0.323,
+     "win": 20.8,
+     "t": -0.79,
      "avg_win": 2.73,
      "avg_loss": 1.12,
      "payoff": 2.43,
      "exits": {
-      "stop": 1290,
+      "stop": 1301,
       "target": 0,
-      "close": 634
+      "close": 635
      },
-     "mdd": 11.19,
+     "mdd": 11.55,
      "worst_day": -1.23,
      "lose_streak": 9,
-     "cum": -5.06
+     "cum": -6.47
     }
    }
   },
@@ -1778,42 +1778,42 @@
      "cum": 36.77
     },
     "test": {
-     "n": 1010,
-     "days": 71,
-     "avg": -0.203,
-     "win": 38.6,
-     "t": 2.36,
+     "n": 1015,
+     "days": 72,
+     "avg": -0.191,
+     "win": 38.8,
+     "t": 2.57,
      "avg_win": 2.2,
-     "avg_loss": 1.72,
-     "payoff": 1.28,
+     "avg_loss": 1.71,
+     "payoff": 1.29,
      "exits": {
-      "stop": 270,
+      "stop": 268,
       "target": 0,
-      "close": 740
+      "close": 747
      },
      "mdd": 5.51,
      "worst_day": -2.73,
      "lose_streak": 4,
-     "cum": 44.15
+     "cum": 47.73
     },
     "all": {
-     "n": 2575,
-     "days": 215,
-     "avg": -0.1,
-     "win": 41.1,
-     "t": 2.97,
+     "n": 2580,
+     "days": 216,
+     "avg": -0.096,
+     "win": 41.2,
+     "t": 3.1,
      "avg_win": 2.24,
      "avg_loss": 1.73,
      "payoff": 1.29,
      "exits": {
-      "stop": 673,
+      "stop": 671,
       "target": 0,
-      "close": 1902
+      "close": 1909
      },
      "mdd": 12.18,
      "worst_day": -2.73,
      "lose_streak": 6,
-     "cum": 80.92
+     "cum": 84.51
     }
    },
    "holds": false,
@@ -1889,42 +1889,42 @@
      "cum": -20.34
     },
     "test": {
-     "n": 864,
-     "days": 89,
-     "avg": -0.327,
-     "win": 28.0,
-     "t": -0.22,
-     "avg_win": 1.34,
+     "n": 891,
+     "days": 90,
+     "avg": -0.321,
+     "win": 28.6,
+     "t": -0.24,
+     "avg_win": 1.31,
      "avg_loss": 0.98,
-     "payoff": 1.38,
+     "payoff": 1.35,
      "exits": {
-      "stop": 402,
+      "stop": 411,
       "target": 0,
-      "close": 462
+      "close": 480
      },
      "mdd": 11.93,
      "worst_day": -1.51,
      "lose_streak": 4,
-     "cum": -2.35
+     "cum": -2.48
     },
     "all": {
-     "n": 2280,
-     "days": 271,
-     "avg": -0.266,
-     "win": 30.2,
-     "t": -1.53,
-     "avg_win": 1.18,
+     "n": 2307,
+     "days": 272,
+     "avg": -0.264,
+     "win": 30.4,
+     "t": -1.54,
+     "avg_win": 1.17,
      "avg_loss": 0.89,
-     "payoff": 1.32,
+     "payoff": 1.31,
      "exits": {
-      "stop": 902,
+      "stop": 911,
       "target": 0,
-      "close": 1378
+      "close": 1396
      },
      "mdd": 31.32,
      "worst_day": -1.51,
      "lose_streak": 8,
-     "cum": -22.69
+     "cum": -22.81
     }
    },
    "holds": false,
@@ -1934,42 +1934,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 8824,
-     "days": 285,
-     "avg": -0.249,
-     "win": 31.4,
-     "t": -4.13,
+     "n": 8885,
+     "days": 286,
+     "avg": -0.248,
+     "win": 31.6,
+     "t": -4.14,
      "avg_win": 1.06,
      "avg_loss": 0.85,
      "payoff": 1.25,
      "exits": {
-      "stop": 3084,
+      "stop": 3108,
       "target": 0,
-      "close": 5740
+      "close": 5777
      },
      "mdd": 38.68,
      "worst_day": -1.23,
      "lose_streak": 14,
-     "cum": -36.69
+     "cum": -36.77
     },
     "test": {
-     "n": 3063,
-     "days": 95,
-     "avg": -0.296,
-     "win": 27.8,
-     "t": -2.29,
-     "avg_win": 1.22,
+     "n": 3124,
+     "days": 96,
+     "avg": -0.292,
+     "win": 28.2,
+     "t": -2.3,
+     "avg_win": 1.21,
      "avg_loss": 0.88,
-     "payoff": 1.39,
+     "payoff": 1.37,
      "exits": {
-      "stop": 1232,
+      "stop": 1256,
       "target": 0,
-      "close": 1831
+      "close": 1868
      },
      "mdd": 15.34,
      "worst_day": -1.23,
      "lose_streak": 8,
-     "cum": -12.7
+     "cum": -12.77
     }
    }
   },
@@ -2000,42 +2000,42 @@
      "cum": -19.6
     },
     "test": {
-     "n": 144,
-     "days": 56,
-     "avg": -0.372,
-     "win": 21.5,
-     "t": -1.48,
+     "n": 146,
+     "days": 57,
+     "avg": -0.374,
+     "win": 21.2,
+     "t": -1.52,
      "avg_win": 1.97,
-     "avg_loss": 1.01,
-     "payoff": 1.94,
+     "avg_loss": 1.0,
+     "payoff": 1.96,
      "exits": {
       "stop": 73,
       "target": 0,
-      "close": 71
+      "close": 73
      },
-     "mdd": 18.19,
+     "mdd": 18.68,
      "worst_day": -1.38,
-     "lose_streak": 9,
-     "cum": -14.77
+     "lose_streak": 10,
+     "cum": -15.26
     },
     "all": {
-     "n": 398,
-     "days": 171,
-     "avg": -0.194,
-     "win": 28.6,
-     "t": -2.22,
+     "n": 400,
+     "days": 172,
+     "avg": -0.196,
+     "win": 28.5,
+     "t": -2.25,
      "avg_win": 1.58,
-     "avg_loss": 0.91,
-     "payoff": 1.74,
+     "avg_loss": 0.9,
+     "payoff": 1.75,
      "exits": {
       "stop": 155,
       "target": 0,
-      "close": 243
+      "close": 245
      },
-     "mdd": 35.19,
+     "mdd": 35.68,
      "worst_day": -1.5,
-     "lose_streak": 9,
-     "cum": -34.37
+     "lose_streak": 10,
+     "cum": -34.86
     }
    },
    "holds": false,
@@ -2045,42 +2045,42 @@
    "holds_watch": false,
    "top": {
     "all": {
-     "n": 1764,
-     "days": 264,
-     "avg": -0.291,
-     "win": 27.9,
-     "t": -6.17,
+     "n": 1774,
+     "days": 265,
+     "avg": -0.293,
+     "win": 27.8,
+     "t": -6.22,
      "avg_win": 1.23,
      "avg_loss": 0.88,
-     "payoff": 1.4,
+     "payoff": 1.39,
      "exits": {
-      "stop": 640,
+      "stop": 645,
       "target": 0,
-      "close": 1124
+      "close": 1129
      },
      "mdd": 75.32,
      "worst_day": -1.56,
      "lose_streak": 17,
-     "cum": -74.47
+     "cum": -75.08
     },
     "test": {
-     "n": 622,
-     "days": 87,
-     "avg": -0.383,
-     "win": 24.9,
-     "t": -3.71,
+     "n": 632,
+     "days": 88,
+     "avg": -0.386,
+     "win": 24.8,
+     "t": -3.78,
      "avg_win": 1.21,
      "avg_loss": 0.91,
-     "payoff": 1.33,
+     "payoff": 1.32,
      "exits": {
-      "stop": 248,
+      "stop": 253,
       "target": 0,
-      "close": 374
+      "close": 379
      },
      "mdd": 30.42,
      "worst_day": -1.27,
      "lose_streak": 9,
-     "cum": -27.96
+     "cum": -28.57
     }
    }
   },
@@ -2201,156 +2201,156 @@
   "date": "2026-12-18",
   "basis": "前一交易日成交值",
   "stocks": 334,
-  "days": 288,
+  "days": 289,
   "checked": true,
   "min_test_n": 30,
   "t_min": 1.0
  },
  "bars1m_saved": [
-  "2026-12-11",
   "2026-12-14",
   "2026-12-15",
   "2026-12-16",
   "2026-12-17",
   "2026-12-18",
-  "2026-12-21"
+  "2026-12-21",
+  "2026-12-22"
  ],
  "method": "5分K,觸發後下一根開盤成交;同根同時碰停損停利算停損;13:20 那根收盤強制出場;前 2/3 交易日挑參數,後 1/3 驗證",
  "note": "歷史統計,不是預測,不構成買賣建議。當沖風險高,實際成交會有滑價。",
  "live": {
-  "days": 40,
-  "n": 7709,
+  "days": 41,
+  "n": 7951,
   "first": "2026-10-27",
-  "last": "2026-12-21",
+  "last": "2026-12-22",
   "rules": {
    "fade_long": {
     "name": "超跌反向做多",
-    "n": 920,
-    "days": 25,
-    "avg": -0.471,
-    "win": 19.2,
-    "t": -0.26,
-    "slip": -0.005,
+    "n": 952,
+    "days": 26,
+    "avg": -0.46,
+    "win": 20.0,
+    "t": -0.28,
+    "slip": -0.004,
     "n_holds": 0,
     "mdd": 13.61,
     "worst_day": -2.65,
     "lose_streak": 10,
-    "cum": -2.75,
-    "backtest_test_avg": -0.289
+    "cum": -2.91,
+    "backtest_test_avg": -0.286
    },
    "fade_short": {
     "name": "超漲反向放空",
-    "n": 432,
-    "days": 24,
-    "avg": -0.071,
-    "win": 49.3,
-    "t": 0.39,
+    "n": 437,
+    "days": 25,
+    "avg": -0.064,
+    "win": 49.2,
+    "t": 0.49,
     "slip": -0.027,
     "n_holds": 0,
     "mdd": 4.06,
     "worst_day": -2.73,
     "lose_streak": 4,
-    "cum": 2.27,
-    "backtest_test_avg": -0.203
+    "cum": 2.83,
+    "backtest_test_avg": -0.191
    },
    "pb_long": {
     "name": "拉回均價線做多",
-    "n": 905,
-    "days": 29,
-    "avg": -0.37,
-    "win": 34.9,
-    "t": -3.22,
+    "n": 959,
+    "days": 30,
+    "avg": -0.439,
+    "win": 33.1,
+    "t": -3.47,
     "slip": 0.007,
     "n_holds": 0,
-    "mdd": 17.04,
+    "mdd": 18.12,
     "worst_day": -1.73,
     "lose_streak": 12,
-    "cum": -16.35,
-    "backtest_test_avg": -0.342
+    "cum": -17.95,
+    "backtest_test_avg": -0.366
    },
    "pb_short": {
     "name": "反彈均價線放空",
-    "n": 1062,
-    "days": 28,
-    "avg": 0.121,
-    "win": 47.7,
-    "t": 0.09,
+    "n": 1067,
+    "days": 29,
+    "avg": 0.115,
+    "win": 47.6,
+    "t": -0.08,
     "slip": -0.004,
     "n_holds": 0,
     "mdd": 3.43,
     "worst_day": -1.74,
     "lose_streak": 2,
-    "cum": 0.58,
+    "cum": -0.53,
     "backtest_test_avg": 0.01
    },
    "score_long": {
     "name": "多空分數做多",
-    "n": 1056,
-    "days": 27,
-    "avg": -0.355,
-    "win": 29.5,
-    "t": -2.86,
-    "slip": 0.064,
+    "n": 1110,
+    "days": 28,
+    "avg": -0.397,
+    "win": 28.1,
+    "t": -3.11,
+    "slip": 0.061,
     "n_holds": 0,
-    "mdd": 12.05,
+    "mdd": 13.28,
     "worst_day": -1.73,
     "lose_streak": 5,
-    "cum": -12.05,
-    "backtest_test_avg": -0.227
+    "cum": -13.28,
+    "backtest_test_avg": -0.246
    },
    "score_long_80": {
     "name": "多空分數做多(強)",
-    "n": 667,
-    "days": 24,
-    "avg": -0.359,
-    "win": 28.6,
-    "t": -4.53,
+    "n": 671,
+    "days": 25,
+    "avg": -0.364,
+    "win": 28.5,
+    "t": -4.83,
     "slip": 0.012,
     "n_holds": 0,
-    "mdd": 13.35,
+    "mdd": 14.28,
     "worst_day": -1.27,
     "lose_streak": 12,
-    "cum": -13.05,
-    "backtest_test_avg": -0.261
+    "cum": -14.28,
+    "backtest_test_avg": -0.266
    },
    "score_short": {
     "name": "多空分數放空",
-    "n": 1539,
-    "days": 27,
-    "avg": 0.497,
-    "win": 61.4,
-    "t": 0.33,
+    "n": 1593,
+    "days": 28,
+    "avg": 0.504,
+    "win": 61.6,
+    "t": 0.41,
     "slip": -0.008,
     "n_holds": 0,
     "mdd": 6.49,
     "worst_day": -2.73,
     "lose_streak": 2,
-    "cum": 3.07,
-    "backtest_test_avg": 0.209
+    "cum": 3.8,
+    "backtest_test_avg": 0.218
    },
    "score_short_80": {
     "name": "多空分數放空(強)",
-    "n": 1128,
-    "days": 26,
-    "avg": 0.497,
-    "win": 69.7,
-    "t": -0.53,
-    "slip": -0.002,
+    "n": 1162,
+    "days": 27,
+    "avg": 0.484,
+    "win": 69.1,
+    "t": -0.52,
+    "slip": -0.001,
     "n_holds": 0,
     "mdd": 7.83,
     "worst_day": -2.73,
     "lose_streak": 3,
-    "cum": -3.99,
-    "backtest_test_avg": 0.148
+    "cum": -3.94,
+    "backtest_test_avg": 0.147
    }
   }
  },
  "archive": {
-  "days": 288,
+  "days": 289,
   "first": "2025-10-15",
-  "last": "2026-12-21",
+  "last": "2026-12-22",
   "saved_now": 0,
-  "added_beyond_yahoo": 15643
+  "added_beyond_yahoo": 15718
  },
  "replay_new_days": 1
 }
