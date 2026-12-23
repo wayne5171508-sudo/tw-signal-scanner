@@ -1,16 +1,16 @@
 {
  "date": "2026-12-23",
- "fetched_at": "2026-12-23T00:56:50",
+ "fetched_at": "2026-12-23T01:26:27",
  "daytrade_list_date": "2026-12-23",
  "status": {
   "twse_daytrade": "ok",
   "tpex_daytrade": "ok",
   "twse_punish": "ok",
-  "tpex_punish": "fail",
+  "tpex_punish": "ok",
   "twse_notice": "ok",
-  "tpex_notice": "fail",
+  "tpex_notice": "ok",
   "twse_accum": "ok",
-  "tpex_accum": "ok",
+  "tpex_accum": "fail",
   "twse_change": "ok"
  },
  "flags": {
@@ -254,5 +254,5 @@
   }
  },
  "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。",
- "retry_at": "2026-12-23T09:25:00.421256+08:00"
+ "retry_at": "2026-12-23T09:55:35.295477+08:00"
 }
