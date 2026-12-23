@@ -131,7 +131,8 @@ body.halt{--bg:#1d1503;--panel:#2a2008;--raise:#382b0d;--line:#4d3d17;background
 ::view-transition-group(orb){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 /* 全螢幕大盤腦 */
 .lab{position:fixed;inset:0 0 0 172px;z-index:5;overflow:hidden;background:radial-gradient(70% 50% at 50% 42%,rgba(28,92,180,.2),transparent 75%),var(--bg)} .lab .ring{position:absolute;inset:0;height:auto;margin:0}
-.labt{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;pointer-events:none} .labt .btn{pointer-events:auto;background:rgba(3,12,26,.7);border-color:var(--wire)} .labt b{font-size:30px;font-weight:200;letter-spacing:.03em;margin-right:8px} .labt span{color:var(--muted)}
+.labt small{display:block;font-size:13px;color:var(--muted)} .labt small.warnc{color:var(--gold)} .labt .stop{width:100%;margin:12px 0 0;padding:10px 14px} .labt .stop b{font-size:20px;font-weight:800} .labt .stop span{color:inherit} .halt .lab .ring{opacity:.4}
+.labt{flex-wrap:wrap;position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;pointer-events:none} .labt .btn{pointer-events:auto;background:rgba(3,12,26,.7);border-color:var(--wire)} .labt b{font-size:30px;font-weight:200;letter-spacing:.03em;margin-right:8px} .labt span{color:var(--muted)}
 .labp{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(2,6,14,.9) 34px)} .labp p{margin:0 0 12px;font-size:14px;color:#b9cfe8} .labp h2{margin:0 0 10px;font-size:26px;font-weight:300} .labp h2 b{font-weight:600} .labp h2 small{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
 .labs{display:grid;grid-template-columns:.7fr 1fr 1fr;border:solid var(--wire);border-width:1px 0;margin-bottom:12px} .labs>div{padding:9px 10px;border-left:1px solid var(--wire);min-width:0} .labs>div:first-child{border:0;padding-left:0} .labs span,.labs i{display:block;font-style:normal;font-size:13px;color:var(--muted)} .labs i.up{color:var(--up)} .labs i.down{color:var(--down)} .labs b{font-size:17px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .labm{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px} .labc{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px} .labc button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 13px;border:1px solid var(--wire);background:rgba(8,28,56,.6);font-size:14px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))} .labc button.on{background:var(--act);color:#02060e} .labc .on span{color:inherit} .labc button:focus-visible{outline:2px solid var(--act);outline-offset:-3px}
@@ -361,8 +362,8 @@ const sideChip = s => s === 'long' ? '<span class="chip long">做多</span>' : '
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const Ring = (() => {
   const box = document.createElement('div'), cv = document.createElement('canvas'), hud = document.createElement('canvas'), g = hud.getContext('2d');
-  box.className = 'holo'; box.append(cv, hud); box.setAttribute('aria-hidden', 'true');
-  const TAU = Math.PI * 2, SLOTS = 36, UPC = 36, DNC = 37, WIRE = 38, CORE = 39, ICE = [.2, .56, 1], UP = [1, .3, .2], DN = [.05, .92, .4];
+  box.className = 'holo'; box.append(cv, hud); box.setAttribute('aria-hidden', 'true'); hud.style.touchAction = 'pan-y';      // 小顆時左右撥是轉、上下滑還是捲頁面
+  const TAU = Math.PI * 2, SLOTS = 36 /* shortcut: 最多畫 36 團，模擬帳戶超過 36 天只畫最近的，數字和曲線仍是全部 */, UPC = 36, DNC = 37, WIRE = 38, CORE = 39, ICE = [.2, .56, 1], UP = [1, .3, .2], DN = [.05, .92, .4];
   const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const ball = (s, r) => { const y = rnd(s) * 2 - 1, a = rnd(s + .37) * TAU, q = Math.sqrt(1 - y * y); return [Math.cos(a) * q * r, y * r, Math.sin(a) * q * r]; };
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
@@ -397,7 +398,7 @@ const Ring = (() => {
   const QF = 'precision mediump float; varying vec2 u; uniform sampler2D X; uniform vec2 D; uniform float G; void main(){ vec4 o=texture2D(X,u)*.227; o+=(texture2D(X,u+D*1.385)+texture2D(X,u-D*1.385))*.316; o+=(texture2D(X,u+D*3.23)+texture2D(X,u-D*3.23))*.0703; gl_FragColor=o*G; }';
   let gl = null, main, blur, U = {}, buf = {}, fb = [], fw = 0, fh = 0, sig = '', rsig = '';
   let W = 0, H = 0, raf = 0, last = 0, clock = 0, seen = true, dpr = 1, q = 1, slow = 0, cnt = 0, bloom = true;
-  let G = [], lit = 1e9, prog = 0, trace = [], core = 0, hole = 0, big = false, focus = null, fAt = 0, fly = [], qi = 0, energy = 0, form = 0, labels = {};
+  let G = [], cut = 0, lit = 1e9, prog = 0, trace = [], core = 0, hole = 0, big = false, focus = null, fAt = 0, fly = [], qi = 0, energy = 0, form = 0, labels = {};
   let yaw = .6, pitch = .18, spin = 0, vp = 0, zoom = 1, zt = 1, sel = -1, burst = 0, F = [0, 0, 0], touched = -9, tap = null, turn = null;
   // ---- 結構:只有產業或檔數變了才重建 ----
   function build(){
@@ -561,11 +562,11 @@ const Ring = (() => {
   hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
   hud.addEventListener('wheel', e => { if(!big) return; e.preventDefault(); zt = Math.max(.7, Math.min(4, zt * Math.exp(-e.deltaY * .002))); wake(); }, {passive: false});
   return {
-    mount(slot){ if(slot && box.parentNode !== slot){ slot.prepend(box); size(); } },
+    mount(slot){ if(slot && box.parentNode !== slot){ ptr.clear(); slot.prepend(box); size(); } },
     set(o){
       if('groups' in o){ const old = Object.fromEntries(G.map(x => [x.id, x.c])), pick = sel >= 0 && G[sel] ? G[sel].id : null, top = Math.max(.5, ...o.groups.map(x => Math.abs(x.v)));
-        G = o.groups.slice(-SLOTS).map(x => ({...x, s: x.s || top, r: .035 + .052 * Math.cbrt(x.n), c: old[x.id]})); place(); if(pick !== null) sel = G.findIndex(x => x.id === pick); }
-      if('prog' in o) prog = o.prog; if('trace' in o) trace = o.trace; if('core' in o) core = o.core; if('hole' in o) hole = o.hole ? 1 : 0; if('lit' in o) lit = o.lit;
+        cut = Math.max(0, o.groups.length - SLOTS); G = o.groups.slice(-SLOTS).map(x => ({...x, s: x.s || top, r: .035 + .052 * Math.cbrt(x.n), c: old[x.id]})); place(); if(pick !== null) sel = G.findIndex(x => x.id === pick); }
+      if('prog' in o) prog = o.prog; if('trace' in o) trace = o.trace; if('core' in o) core = o.core; if('hole' in o) hole = o.hole ? 1 : 0; if('lit' in o) lit = o.lit - cut;
       if('big' in o && big !== o.big){ big = o.big; hud.style.touchAction = big ? 'none' : 'pan-y'; if(!big) zt = 1; labels = {}; }
       if('focus' in o && (o.focus && o.focus.key) !== (focus && focus.key)){ if(o.focus && !REDUCED.matches) spin = 3; focus = o.focus; fAt = clock; }
       if(REDUCED.matches) wake();
@@ -573,7 +574,7 @@ const Ring = (() => {
     // 轉到正面、其他變暗、這一團炸開
     select(id){ const i = G.findIndex(x => x.id === id); if(i === sel) return; sel = i; labels = {}; if(i < 0){ zt = 1; return wake(); }
       const c = G[i].t, a = Math.atan2(-c[0], c[2]); turn = [yaw + Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)), Math.max(-1.1, Math.min(1.1, Math.asin(c[1] / (Math.hypot(...c) || 1)) * .8))]; zt = Math.min(3.1, .42 / G[i].r + .9); spin = vp = 0; energy = .6; wake(); },
-    clear(){ fly = []; focus = null; labels = {}; lit = 1e9; sel = -1; zt = 1; turn = null; }, emit, kick(){ energy = Math.min(1, energy + .3); }, onTap(f){ tap = f; }, collapse(){ form = 0; }, where: () => Object.fromEntries(G.map(x => [x.id, x.t]))
+    clear(){ fly = []; focus = null; labels = {}; lit = 1e9; sel = -1; zt = 1; turn = null; }, emit, kick(){ energy = Math.min(1, energy + .3); }, onTap(f){ tap = f; }, collapse(){ form = 0; }, peek: () => ({yaw, zoom: zt, fingers: ptr.size, lit, at: Object.fromEntries(G.map(x => [x.id, x.t]))})
   };
 })();
 // 統計數字改變時滾動過去(價格、停損停利不做動畫，永遠直接顯示)
@@ -725,7 +726,7 @@ const sectors = () => ((RADAR && RADAR.stats && RADAR.stats.cats) || []).filter(
 let SEC = null;          // 全螢幕時點開的產業代號
 function radarRing(){
   const st = RADAR && RADAR.stats, p = st && curPick(topPicks()), big = VIEW === 'brain';
-  Ring.set({big, hole: false, groups: sectors().map(c => ({id: c.cat, name: c.name, n: c.n, v: c.avg, s: 3})), core: (st && st.mood && st.mood.score) || 0, prog: st ? clockText().p || (RADAR.date !== tpeToday() ? 1 : 0) : 0, trace: dayTrace(), focus: p ? {key: pkey(p), cat: p.cat, up: p.side === 'long'} : null});
+  Ring.set({big, hole: false, groups: sectors().map(c => ({id: c.cat, name: c.name, n: c.n, v: c.avg, s: 3})).sort((a, b) => a.id.localeCompare(b.id)), core: (st && st.mood && st.mood.score) || 0, prog: st ? clockText().p || (RADAR.date !== tpeToday() ? 1 : 0) : 0, trace: dayTrace(), focus: p ? {key: pkey(p), cat: p.cat, up: p.side === 'long'} : null});
   Ring.select(big ? SEC : null);
 }
 Ring.onTap(id => { if(VIEW === 'sim') return; SEC = id; VIEW === 'brain' ? render() : go('brain'); });
@@ -733,8 +734,9 @@ Ring.onTap(id => { if(VIEW === 'sim') return; SEC = id; VIEW === 'brain' ? rende
 function viewBrain(){
   const cs = sectors(), st = RADAR && RADAR.stats, md = st && st.mood, c = cs.find(x => x.cat === SEC); if(!c) SEC = null;
   const mine = c ? (RADAR.longs || []).concat(RADAR.shorts || []).filter(p => p.cat === c.name) : [], one = (l, x) => `<div><span>${l}</span><b>${esc(x[1])}</b><i class="num ${cls(x[2])}">${pct(x[2], 1)}</i></div>`;
+  const old = st && RADAR.date !== tpeToday(), age = radarAge(), when = st ? `<small class="num ${old || (age !== null && age > 6) ? 'warnc' : ''}">${old ? esc(mmdd(RADAR.date)) + ' ' : ''}${esc(RADAR.as_of)}${old ? ' 的資料' : age !== null && age > 6 ? `，${age} 分鐘沒更新` : ''}</small>` : '';
   return `<section class="lab" aria-label="大盤腦"><div class="ring" id="ring"></div>
-    <div class="labt"><div>${md ? `<b class="${cls(md.side)}">${esc(md.label)}</b><span class="num">${md.score > 0 ? '+' : ''}${md.score}</span>` : '<b>等開盤</b>'}</div><button class="btn" data-act="labx">${c ? '看全部' : '關閉'}</button></div>
+    <div class="labt"><div>${md ? `<b class="${cls(md.side)}">${esc(md.label)}</b><span class="num">${md.score > 0 ? '+' : ''}${md.score}</span>${when}` : '<b>等開盤</b>'}</div><button class="btn" data-act="labx">${c ? '看全部' : '關閉'}</button>${haltBar()}</div>
     <div class="labp">${c ? `<h2>${esc(c.name)} <b class="num ${cls(c.avg)}">${pct(c.avg)}</b><small>平均漲跌</small></h2><div class="labs"><div><span>檔數</span><b class="num">${c.n}</b></div>${one('最強', c.top)}${one('最弱', c.bot)}</div>${mine.length ? `<div class="labm">${mine.map(p => `<button class="btn" data-detail="${esc(pkey(p))}">${esc(p.name)} ${p.side === 'long' ? '偏多' : '偏空'}</button>`).join('')}</div>` : ''}`
       : `<p>${cs.length ? '一團是一個產業，一顆光點是一檔股票，顏色是產業平均漲跌。強的在上面，弱的在下面。用手轉、兩指放大、點一團炸開看。' : '開盤後，這團雲會收斂成今天的大盤。'}</p>`}
       <div class="labc" role="group" aria-label="產業">${cs.map(x => `<button data-sec="${esc(x.cat)}" aria-pressed="${x.cat === SEC}" class="${x.cat === SEC ? 'on' : ''}">${esc(x.name)} <span class="num ${cls(x.avg)}">${pct(x.avg, 1)}</span></button>`).join('')}</div></div></section>`;
