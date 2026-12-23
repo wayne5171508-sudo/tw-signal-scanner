@@ -909,7 +909,6 @@ def _mkt_live(n=80):
 
 
 def test_market_run_stats_picks_and_record(tmp_path, monkeypatch):
-    monkeypatch.setattr(market, "CAP", 10**7); monkeypatch.setattr(market, "MAX_RISK", 10**6)      # 這裡不測本金
     for k, v in (("OUT_FILE", "r.json"), ("DAY_DIR", "m"), ("INDEX_FILE", "m/index.json"), ("STATE_FILE", "s.json")):
         monkeypatch.setattr(market, k, str(tmp_path / v))
     idx = [{"code": "TWS:TSE01:INDEX", "last": 100.5, "open": 100, "pct": 0.5}]
@@ -1120,7 +1119,6 @@ def test_backfill_writes_sj_days_with_prev_close_and_shares(tmp_path, monkeypatc
 # ---------- 三個角色審查後修的 Bug(回歸測試) ----------
 
 def test_market_flip_settles_old_pick_and_no_new_after_1325(tmp_path, monkeypatch):
-    monkeypatch.setattr(market, "CAP", 10**7); monkeypatch.setattr(market, "MAX_RISK", 10**6)      # 這裡不測本金
     for k, v in (("OUT_FILE", "r.json"), ("DAY_DIR", "m"), ("INDEX_FILE", "m/index.json"), ("STATE_FILE", "s.json")):
         monkeypatch.setattr(market, k, str(tmp_path / v))
     at = lambda h, m: dt.datetime(2026, 10, 29, h, m, 35, tzinfo=TPE)
@@ -1265,7 +1263,7 @@ console.log(JSON.stringify([missed(P(1, 850, 849), 850), missed(P(1, 123.5, 123)
 
 
 def test_index_home_only_affordable_after_costs():
-    """首頁只放本金做得起、扣完費稅滑價還划算、沒有新公告的;跳動檔位要和 team.tick_of 一致。"""
+    """首頁只放 1 張不超過額度、停損不太遠、扣完費稅滑價還划算、沒有新公告的;跳動檔位要和 team.tick_of 一致。"""
     import shutil
     import subprocess
     if not shutil.which("node"):
@@ -1276,10 +1274,10 @@ def test_index_home_only_affordable_after_costs():
     js = ("const isNum = x => typeof x === 'number' && isFinite(x);\nconst MIDX = {cost_pct: .23}, DT = null, lsNum = (k, d) => d, freshNews = c => c === '9999' ? [1] : [];\n"
           + src[a:b] + ("" if miss in src[a:b] else miss) + """
 const K = (code, entry, stop, target) => ({code, rng: 5, vc: 'na', last: entry, plan: {side: entry > stop ? 1 : -1, entry, stop, target}});
-console.log(JSON.stringify([[K('1111', 50, 50.5, 48), K('1111', 1735, 1776, 1600), K('1111', 50, 50.5, 49.5), K('9999', 50, 50.5, 48), K('1111', 50, 50.5, 50), {...K('1111', 50, 50.5, 48), rng: 2}].map(whyNot),
+console.log(JSON.stringify([[K('1111', 50, 50.5, 48), K('1111', 1735, 1776, 1600), K('1111', 50, 50.5, 49.5), K('9999', 50, 50.5, 48), K('1111', 50, 50.5, 50), {...K('1111', 50, 50.5, 48), rng: 2}, (k => ({...k, plan: {...k.plan, stop_pct: 3}}))(K('1111', 50, 51.5, 40))].map(whyNot),
   [5, 30, 60, 300, 700, 1500].map(p => tickOf('2330', p)), tickOf('0050', 60)]))""")
     why, ticks, etf = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-    assert why == ["", "本金不夠", "賺不夠賠", "有公告", "已錯過", "波動小"]
+    assert why == ["", "超過額度", "賺不夠賠", "有公告", "已錯過", "波動小", "停損太遠"]
     from team import tick_of
     assert ticks == [tick_of("2330", p) for p in (5, 30, 60, 300, 700, 1500)] and etf == tick_of("0050", 60)
 
@@ -1289,8 +1287,11 @@ def test_market_doable_filters_before_top_n(monkeypatch):
     monkeypatch.setattr(team, "_rule_params", lambda s: (1.0, 3.0))
     assert market.doable(q(30.0), 1) and market.doable(q(30.0), -1)
     assert not market.doable(q(30.0, "17"), 1)                      # 金融股
-    assert not market.doable(q(150.0), 1)                           # 1 張超過 10 萬
-    assert not market.doable(q(95.0), -1)                           # 買得起,但停損一次(950+滑價 200+費稅)超過 1,000 元
+    assert market.doable(q(489.5), 1) and not market.doable(q(905.0), 1)      # 1 張不超過一天額度 90 萬就可以
+    assert not market.doable({**q(100.0), "upper_limit": 100.5}, -1)          # 做空停損設在漲停外,根本買不回來
+    assert market.doable({**q(100.0), "upper_limit": 110.0}, -1)
+    monkeypatch.setattr(team, "_rule_params", lambda s: (4.0, 6.0))
+    assert not market.doable(q(100.0), 1)                           # 停損超過 2.5%
 
 
 def test_health_news_live(tmp_path, monkeypatch):

@@ -25,8 +25,8 @@ DAY_DIR = os.path.join(DATA_DIR, "market")
 INDEX_FILE = os.path.join(DAY_DIR, "index.json")
 STATE_FILE = os.path.join(DATA_DIR, "mkt_state_today.json")   # 均價線歷史、開盤區間(只放盤中迴圈那台機器,不進 repo)
 TOP_N = 15                 # 做多、做空各挑幾檔
-CAP, MAX_RISK = 100_000, 1000   # 只挑這個本金買得起 1 張、停損一次(含費稅滑價)虧不超過 MAX_RISK 元的;和網頁預設(10 萬、1%)一樣
-SELECT_FROM = "2026-12-24"    # 這天起先濾掉做不起的和金融股才取前 TOP_N 檔;之前的成績是舊選法
+QUOTA, MAX_STOP = 900_000, 2.5   # 阿文一天當沖額度(元);停損最遠離進場幾 %。資金 10 萬是拿來虧的上限,不是買股票的錢
+SELECT_FROM = "2026-12-24"    # 這天起先濾掉金融股、停損太遠或停不掉的才取前 TOP_N 檔;之前的成績是舊選法
 PICK_MIN = 40              # 分數至少 ±40 才列入(門檻 60 以上會標「達門檻」)
 ROOM_MIN_PCT = 3.0         # 離漲停(做空是跌停)至少要有幾 % 才推
 # 以下三條來自 11/2~11/11 共 1,009 筆推薦的照計畫成績(樣本只有 8 天,之後要再驗證):
@@ -175,12 +175,13 @@ def pick_ok(q, sg):
 
 
 def doable(q, sg):
-    """這檔做不做得起(金融股波動太小,也不挑)。以前先取前 15 檔才看本金,38 天有 53% 的名額是做不起的股票。"""
+    """能不能列:金融股波動太小不挑、1 張超過整天額度不挑;停損要在 MAX_STOP % 內,而且不能設在漲跌停外(那裡掛不到)。"""
     p = _n(q["last"])
-    if q["cat"] == "17" or not p or p * 1000 > CAP:
+    if q["cat"] == "17" or not p or p * 1000 > QUOTA:
         return False
     pl = team.trade_plan(q, sg, {"均價線": q["vwap"]})
-    return (sg * (p - pl["stop"]) + 2 * team.tick_of(q["code"], p)) * 1000 + p * team.COST_PCT * 10 <= MAX_RISK
+    lim = _n(q.get("lower_limit" if sg > 0 else "upper_limit"))
+    return pl["stop_pct"] <= MAX_STOP and (not lim or sg * (pl["stop"] - lim) > 0)
 
 
 def shortlist(qs, m):

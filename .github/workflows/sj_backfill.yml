@@ -43,4 +43,4 @@ jobs:
       - name: 存回 repo
         run: |
           bash .github/scripts/commit_data.sh "永豐 1 分K 回補 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')" \
-            data/bars5m data/bars5m_top data/backfill_status.json data/backfill_tried.json data/papertrade.json data/papertrade_rules.json data/papertrade_strict.json
+            data/bars5m data/bars5m_top data/backfill_status.json data/backfill_tried.json data/papertrade.json data/papertrade_rules.json data/papertrade_strict.json data/loss_review.json

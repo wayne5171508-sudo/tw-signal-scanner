@@ -2409,19 +2409,22 @@ function dtTools(q){
   const beHtml = `<div class="dtrow"><div class="dtlab">以現價 ${fmtNum(p)} 進場的損益兩平價</div>
     <div class="l2" style="display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12.5px"><span>做多要賣在 <b class="up">${fmtNum(beLong)}</b> 以上</span><span>做空要買回在 <b class="down">${fmtNum(beShort)}</b> 以下</span><span style="color:var(--muted)">來回成本約 ${((2 * DT_FEE + DT_TAX) * 100).toFixed(2)}%</span></div></div>`;
   // 3) 部位試算:停損用卡片上的支撐(做多)/壓力(做空)
-  const cap = dtGet('dt_capital', 10), risk = dtGet('dt_risk', 1);
+  const cap = dtGet('dt_capital', 10), quota = dtGet('dt_quota', 90), one = p * 1000;      // 和首頁 sizing() 同一套:每檔用額度三分之一、至少 1 張
   const {resTarget, supTarget} = effectiveLevels(q, false);
   const size = (stop, side) => {
     if(num(stop) === null) return '<span style="color:var(--muted)">沒有可用的停損位置</span>';
     const dist = side === 'long' ? p - stop : stop - p;
     if(!(dist > 0)) return '<span style="color:var(--muted)">現價已越過停損位置</span>';
-    const budget = Math.min(cap * 10000 * risk / 100, riskState().remain);
-    const sh = Math.floor(Math.max(0, Math.min(budget / dist, cap * 10000 / p)));
-    return `停損 ${fmtNum(stop)}(${(dist / p * 100).toFixed(2)}%)→ 最多 <b>${sh.toLocaleString('en-US')}</b> 股(${(sh / 1000).toFixed(sh >= 10000 ? 0 : 1)} 張),虧到停損約 ${Math.round(sh * dist).toLocaleString('en-US')} 元`;
+    if(+(dist / p * 100).toFixed(2) > 2.5) return `<span style="color:var(--muted)">停損 ${fmtNum(stop)} 要 ${(dist / p * 100).toFixed(2)}%,超過上限 2.5%,不做</span>`;      // 和 market.py MAX_STOP 一致
+    const left = riskState().remain;
+    if(left <= 0) return '<span style="color:var(--muted)">今天已虧到上限,不做</span>';
+    if(one > quota * 10000) return '<span style="color:var(--muted)">1 張就超過一天額度</span>';
+    const lots = Math.max(1, Math.floor(quota * 10000 / 3 / one)), loss = lots * 1000 * (dist + p * (2 * DT_FEE + DT_TAX));
+    return `停損 ${fmtNum(stop)}(${(dist / p * 100).toFixed(2)}%)→ <b>${lots}</b> 張,碰到停損約虧 ${Math.round(loss).toLocaleString('en-US')} 元(測試資金的 ${(loss / cap / 100).toFixed(1)}%)${loss > left ? ',<b>會超過今天還能虧的金額</b>' : ''}`;
   };
-  const posHtml = `<div class="dtrow"><div class="dtlab">部位試算 <span style="color:var(--muted)">本金</span> <input type="number" min="1" step="10" value="${cap}" onchange="dtSet('dt_capital', this.value)" aria-label="本金(萬元)"> 萬,每筆最多虧 <input type="number" min="0.1" step="0.1" value="${risk}" onchange="dtSet('dt_risk', this.value)" aria-label="每筆風險百分比"> %</div>
+  const posHtml = `<div class="dtrow"><div class="dtlab">部位試算 <span style="color:var(--muted)">測試資金</span> <input type="number" min="1" step="10" value="${cap}" onchange="dtSet('dt_capital', this.value)" aria-label="測試資金(萬元)"> 萬,一天額度 <input type="number" min="1" step="10" value="${quota}" onchange="dtSet('dt_quota', this.value)" aria-label="一天當沖額度(萬元)"> 萬</div>
     <div style="font-size:12.5px;line-height:1.7"><div>做多:${size(supTarget, 'long')}</div><div>做空:${size(resTarget, 'short')}</div></div>
-    <div class="onote" style="margin-top:2px">只是算術:用停損距離反推最多能買多少,而且每筆最多虧不會超過「今日風控」剩下的額度(今天還能虧 ${riskState().remain.toLocaleString('en-US')} 元)。不含滑價、跳空,也不是建議部位。本金和比例只存在這台裝置。</div></div>`;
+    <div class="onote" style="margin-top:2px">只是算術:每檔用一天額度的三分之一,至少 1 張。今天還能虧 ${riskState().remain.toLocaleString('en-US')} 元。含費稅,不含滑價、跳空,也不是建議部位。設定只存在這台裝置。</div></div>`;
   return `<div class="dttools"><div class="dthead">當沖工具</div>${flagBadges(q) ? `<div style="margin-bottom:6px">${flagBadges(q)}</div>` : ''}${rangeHtml}${beHtml}${posHtml}</div>`;
 }
 

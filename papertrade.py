@@ -323,3 +323,8 @@ if __name__ == "__main__":
         print(f"== 嚴格組\n{len(r['days'])} 天,{r['trades']} 筆,累積 {r['net']:+,} 元")
     except Exception as e:  # noqa: BLE001
         print(f"[警告] 嚴格組沒算出來: {type(e).__name__}: {e}")
+    try:
+        import loss_review
+        loss_review.main()
+    except Exception as e:  # noqa: BLE001
+        print(f"[警告] 虧損檢討沒算出來: {type(e).__name__}: {e}")
