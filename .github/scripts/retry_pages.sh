@@ -3,7 +3,7 @@
 # 已經有更新的一次發布時就不重跑,免得舊版蓋掉新版。
 # 用法: RUN_ID=失敗的run REPO=owner/repo bash .github/scripts/retry_pages.sh(要 GH_TOKEN,actions: write)
 set -u
-PAGES=pages-build-deployment
+PAGES=pages.yml
 for i in 1 2 3; do
   sleep "${RETRY_WAIT:-30}"
   newest=$(gh run list -R "$REPO" --workflow "$PAGES" --limit 1 --json databaseId --jq '.[0].databaseId')

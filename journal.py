@@ -7,6 +7,7 @@
       [--in 09:35] [--out 10:20] [--note "照雷達做多"]
   python journal.py list [--date 2026-10-30]
   python journal.py remove <id>
+  python journal.py text "記交易 2026-12-24 2330 做多 進1050 09:35 出1062 10:20 1張 有照停損"   (網頁「記一筆」複製出來的文字,可多行)
 
 - 損益:張數 × 1000 股;手續費 0.1425% × FEE_DISCOUNT(買賣各收一次,小數無條件捨去),
   當沖證交稅 0.15%(賣出那一邊收,無條件捨去);做空(先賣後買)一樣算法。股數用 --shares 可以記零股。
@@ -20,6 +21,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 from datetime import datetime
 
@@ -115,6 +117,25 @@ def add(a):
                          f"(@{r['first_price']},結論 {r['vc']})" if r else "當天雷達沒有推薦這檔(算你自己的判斷)"))
 
 
+LINE = re.compile(r"記交易 (\d{4}-\d\d-\d\d) (\d{4,6}[A-Z]?) (做多|做空) 進([\d.]+) (\d\d:\d\d) 出([\d.]+) (\d\d:\d\d) ([\d.]+)張 (沒碰到停損|有照停損|沒照停損)")
+
+
+def add_text(text):
+    """網頁「記一筆」的文字。先全部看得懂才開始記;同一筆貼兩次只記一次。"""
+    rows = []
+    for ln in filter(None, (x.strip() for x in text.splitlines())):
+        m = LINE.fullmatch(ln)
+        if not m:
+            sys.exit(f"看不懂這行,全部都沒記:{ln}")
+        rows.append(m.groups())
+    for d, code, side, entry, tin, exit_, tout, qty, stop in rows:
+        sd, shares = "long" if side == "做多" else "short", round(float(qty) * 1000)
+        if any((t["date"], t["code"], t["side"], t["entry"], t["exit"], t["shares"], t["time_in"]) == (d, code, sd, float(entry), float(exit_), shares, tin) for t in load()["trades"]):
+            print(f"已經記過,略過:{d} {code}")
+            continue
+        main(["add", "--date", d, "--code", code, "--side", sd, "--entry", entry, "--exit", exit_, "--qty", qty, "--in", tin, "--out", tout, "--note", stop])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="我的交易紀錄")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -134,11 +155,14 @@ def main(argv=None):
     p.add_argument("--side-unknown", action="store_true", help="不確定先買還是先賣(統計做多/做空時排除)")
     ls = sub.add_parser("list")
     ls.add_argument("--date")
+    sub.add_parser("text").add_argument("text")
     rm = sub.add_parser("remove")
     rm.add_argument("id", type=int)
     a = ap.parse_args(argv)
     if a.cmd == "add":
         add(a)
+    elif a.cmd == "text":
+        add_text(a.text)
     elif a.cmd == "list":
         for t in load()["trades"]:
             if not a.date or t["date"] == a.date:

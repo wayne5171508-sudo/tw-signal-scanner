@@ -1,0 +1,41 @@
+name: 網站發布
+
+# 用自訂流程發布,不受 GitHub Pages「從分支發布」每小時 10 次的建議上限(盤中每小時約 30 次)。
+# 要搭配 repo 的 Pages 設定 build_type=workflow;要退回:gh api -X PUT repos/OWNER/REPO/pages -f build_type=legacy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}      # 盤中由 loop.py 每輪推完叫(機器人推的提交不會觸發 push)
+  workflow_run:              # 其他會存資料的工作跑完就發布
+    workflows: ["盤中即時報價", "收盤後利空回測", "收盤後籌碼掃描", "隔夜風向(開盤前)", "永豐歷史 1 分K 回補", "回補盤後掃描"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 一個在跑、一個排隊;新的排隊取代舊的,所以最後一定發布到最新
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main            # 排隊時可能又有新提交,一律發布最新的
+          persist-credentials: false
+      - name: 只放網頁和資料
+        run: mkdir _site && cp -r index.html classic.html ai.html data _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: d
+        uses: actions/deploy-pages@v5

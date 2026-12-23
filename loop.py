@@ -141,6 +141,18 @@ def _rebase_keep_round():
     return True
 
 
+def publish():
+    """叫網站發布。GITHUB_TOKEN 推的提交不會觸發 on: push,要自己叫;叫不動就等下一輪。"""
+    if not os.environ.get("GH_TOKEN"):
+        return
+    try:
+        r = subprocess.run(["gh", "workflow", "run", "pages.yml", "--ref", "main"], cwd=ROOT, capture_output=True, text=True, timeout=20)
+        if r.returncode != 0:
+            print("叫網站發布失敗,下一輪再試")
+    except (subprocess.TimeoutExpired, OSError) as e:
+        print(f"叫網站發布失敗: {type(e).__name__}")
+
+
 def commit_push(t):
     git("add", "-A", "data/")
     if git("diff", "--quiet", "--cached") == 0:
@@ -150,6 +162,7 @@ def commit_push(t):
         return
     for _ in range(3):
         if git("push") == 0:
+            publish()
             return
         if not _rebase_keep_round():
             break

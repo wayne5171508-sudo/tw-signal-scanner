@@ -98,6 +98,7 @@ jobs:
           # 永豐金鑰只放這一步。接力、隔夜風向、收盤叫醒都碰不到。沒設也能跑,會改用鉅亨。
           SJ_API_KEY: ${{ secrets.SJ_API_KEY }}
           SJ_SECRET_KEY: ${{ secrets.SJ_SECRET_KEY }}
+          GH_TOKEN: ${{ github.token }}      # 每輪推完叫 pages.yml 發布
         run: |
           set -o pipefail      # loop.py 當掉時這一步要顯示失敗,不能被 sed 的結束碼蓋掉
           git config user.name "tw-signal-scanner-bot"

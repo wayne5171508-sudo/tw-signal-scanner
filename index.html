@@ -53,6 +53,7 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:18px 28px 60px}
 .pole.l b{color:var(--up);text-shadow:0 0 26px rgba(255,98,87,.45)} .pole.r b{color:var(--down);text-shadow:0 0 26px rgba(47,224,181,.4)}
 .pole.r{text-align:right} .pole.r .book div,.books .r div{flex-direction:row-reverse}
 .pole>span{font-size:13px;color:var(--muted)}
+.few .up,.few .down,.few .strip b,.few .core .big{color:var(--muted)} .few .pole b{font-size:22px;color:var(--muted);text-shadow:none} .fewn{margin:0 0 14px;color:var(--gold);font-size:15px;font-weight:600}
 .book{margin-top:16px;display:grid;gap:3px}
 .book div{position:relative;display:flex;justify-content:space-between;gap:8px;padding:4px 8px;font-size:13px;overflow:hidden}
 .book i{position:absolute;top:0;bottom:0;opacity:.17}
@@ -122,7 +123,8 @@ html{overflow-x:clip}
 .gone{grid-column:1/-1;padding:12px 0 4px;color:var(--muted);font-size:14px} .gone b{color:var(--gold);font-size:17px;margin-right:10px} .prow .gone{grid-column:2/4;padding:4px 0}
 .odds{flex-wrap:wrap} .odds span b{font-size:20px;color:var(--text)} .odds b.up{color:var(--up)} .odds b.down{color:var(--down)} .pastl{padding:0 16px 10px}
 .rbox{margin-top:16px;border-radius:12px;background:var(--panel)} .rbox summary{position:relative;overflow:hidden;border-radius:12px} .rbox summary i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--gold);transform:scaleX(var(--w));transform-origin:left}
-.rf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px 16px} .rf label{font-size:13px;color:var(--muted)} .rf label>span{display:flex;align-items:center;gap:6px} .rf input{width:100%;min-width:0;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--text);font:600 16px/1 inherit;font-size:16px}
+.rf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px 16px} .rf label{font-size:13px;color:var(--muted)} .rf label>span{display:flex;align-items:center;gap:6px} .rf input,.rf select{width:100%;min-width:0;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--text);font:600 16px/1 inherit;font-size:16px}
+.rf.two{grid-template-columns:repeat(2,minmax(0,1fr))} .pend{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line);font-size:14px} .pend span{flex:1;min-width:0;overflow-wrap:anywhere} .recb{padding:0 16px 14px} .recb .warnc{min-height:20px;margin:0 0 8px;font-size:14px} .recb textarea{box-sizing:border-box;width:100%;min-height:90px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--text);font-size:16px}
 .stop{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:18px 20px;margin:4px 0 18px;border-radius:16px;background:var(--gold);color:#1a1300} .stop b{font-size:30px;font-weight:800;line-height:1.1} .stop span{font-size:15px;font-weight:600}
 body.halt{--bg:#1d1503;--panel:#2a2008;--raise:#382b0d;--line:#4d3d17;background:var(--bg)} body.halt .nav{background:var(--bg)} body.halt .deck,body.halt .mkt{opacity:.45}
 /* 內容 */
@@ -745,7 +747,7 @@ function viewPicks(){
       ${(p.hist || []).length > 1 ? `<div class="mut">${p.hist.map(h => `${esc(h.t)} ${vcShort(h.vc, h.side)}`).join(',')}</div>` : ''}</div></details>`;
   };
   const act = picks.filter(p => p.active), on = act.filter(p => !why(p)), no = act.filter(why), off = picks.filter(p => !p.active), half = Math.ceil(on.length / 2), md = day.mood_now;
-  return top + strip([['挑出', tick('pk' + PDATE, picks.length)], ['可執行', picks.filter(p => p.best_vc === 'ok').length], [day.closed ? '平均淨報酬' : '目前平均', `<span class="${cls(avg)}">${pct(avg)}</span>`], ['大盤情緒', md ? `<span class="${cls(md.score)}">${md.score > 0 ? '+' : ''}${esc(md.score)}</span>` : '—']])
+  return top + strip([['挑出', tick('pk' + PDATE, picks.length)], ['可執行', picks.filter(p => p.best_vc === 'ok').length], [day.closed ? '這天平均' : '目前平均', `<span class="mut">${pct(avg)}</span>`], ['大盤情緒', md ? `<span class="${cls(md.score)}">${md.score > 0 ? '+' : ''}${esc(md.score)}</span>` : '—']])
     + (PDATE === ds[0] ? staleNote(PDATE) : '') + ruleNote()
     + (on.length ? `<div class="cols"><div class="card">${on.slice(0, half).map(card).join('')}</div>${on.length > 1 ? `<div class="card">${on.slice(half).map(card).join('')}</div>` : ''}</div>` : `<div class="card"><div class="empty">${act.length ? '沒有可做的' : '現在名單是空的'}</div></div>`)
     + (no.length ? `<div class="card">${fold('fold-no', `本金不夠、觀望、有公告或賺不夠賠 ${no.length} 檔`, no.map(card).join(''))}</div>` : '')
@@ -758,9 +760,11 @@ const SIM_HOW = {
   rules: ['規則組', '只做回測規則觸發的訊號，12/22 起用新資料驗證，滿 20 個交易日再下結論。', '12/22 起累積，每天收盤後更新'],
   strict: ['嚴格組', '09:15 後才進場、只做空，扣成本後賺的要比賠的多才做。每筆最多虧 1%，一天最多 3%。滿 60 天先淘汰明顯虧的，120 天才下結論。', '下一個交易日起累積，每天收盤後更新'],
   base: ['對照組', '沒有警示就做，拿來跟另外兩組比較。', '還沒有結果，每天收盤後更新']};
+// 天數不夠就整塊變灰:兩三天的漂亮數字只是運氣
+const simFew = r => r.days.length < ((r.rules && r.rules.goal_days) || 20);
 function curve(r){
   const pts = [r.capital, ...r.days.map(d => d.equity)], W = 600, H = 130, lo = Math.min(...pts), hi = Math.max(...pts), sp = hi - lo || 1;
-  const y = v => H - 8 - (v - lo) / sp * (H - 16), d = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * W).toFixed(1)},${y(v).toFixed(1)}`).join(''), base = y(r.capital), col = r.net >= 0 ? '#ff6257' : '#2fe0b5';
+  const y = v => H - 8 - (v - lo) / sp * (H - 16), d = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * W).toFixed(1)},${y(v).toFixed(1)}`).join(''), base = y(r.capital), col = simFew(r) ? '#7f8bab' : r.net >= 0 ? '#ff6257' : '#2fe0b5';
   return `<div class="curve"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="帳戶餘額走勢"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#33405f" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>
     <g id="eq"><path d="${d}L${W},${base}L0,${base}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" vector-effect="non-scaling-stroke"/></g></svg>
     <div class="ends num"><span>${esc(mmdd(r.start))} 本金 ${r.capital.toLocaleString()}</span><span>${esc(mmdd(r.days[r.days.length - 1].date))}</span></div></div>`;
@@ -781,12 +785,13 @@ function viewSim(){
     <div class="scroll"><table><thead><tr><th>標的</th><th>方向</th><th class="r">進場</th><th class="r">出場</th><th class="r">張數</th><th class="r">損益</th></tr></thead><tbody>
     ${d.trades.map(t => `<tr><td class="code">${esc(t.name)}<span>${esc(t.code)}${t.rule ? ' ' + esc(t.rule) : ''}</span></td><td>${sideChip(t.side > 0 ? 'long' : 'short')}</td><td class="r num">${fmt(t.entry)}<div class="mut">${esc(t.t)}</div></td>
       <td class="r num">${fmt(t.exit)}<div>${why(t)} <span class="mut">${esc(t.exit_t)}</span></div></td><td class="r num">${t.lots}</td><td class="r num ${cls(t.net)}">${money(t.net)}</td></tr>`).join('')}</tbody></table></div>${skipped(d)}</details>`;
-  return head('模擬帳戶', sw) + `<section class="hero">
+  const few = simFew(r);
+  return head('模擬帳戶', sw) + `<div class="${few ? 'few' : ''}">${few ? `<p class="fewn">樣本太少：才 ${r.days.length} 天、${r.trades} 筆，還看不出會不會賺</p>` : ''}<section class="hero">
     <div class="pole l"><b id="sW">+${Math.round(win).toLocaleString()}</b><span>賺的合計</span></div>
     <div class="ring" id="ring"><div class="core"><small id="sD">${esc(mmdd(last.date))} 餘額</small><b class="big money" id="sE">${r.equity.toLocaleString()}</b><small id="sN" class="${cls(r.net)}">${money(r.net)}</small></div></div>
     <div class="pole r"><b id="sL">${Math.round(loss).toLocaleString()}</b><span>賠的合計</span></div></section>`
     + curve(r) + strip([['交易日', `<span id="sG">${r.days.length}</span>${strict ? ' / ' + r.rules.goal_days : ''}`], ...(strict ? [['結論', esc(r.state)]] : []), ['筆數', `<span id="sT">${r.trades}</span>`], ['勝率', `<span id="sR">${r.trades ? (r.wins / r.trades * 100).toFixed(0) + '%' : '—'}</span>`], ['報酬率', `<span id="sP" class="${cls(r.net)}">${pct(r.net / r.capital * 100, 1)}</span>`]])
-    + `<div class="head">${how}<button class="btn" data-act="replay">重播</button></div>`
+    + `</div><div class="head">${how}<button class="btn" data-act="replay">重播</button></div>`
     + `<section class="card"><h3>每天明細</h3>${r.days.slice().reverse().map(dayRow).join('')}</section>`
     + `<p class="note">本金 ${r.capital / 1e4} 萬，每天最多進場 ${r.limit / 1e4} 萬，${strict ? '每筆最多虧當天本金 1%。已扣費稅和滑價，鎖漲停買不回也算進去。' : `每筆最多 ${r.per_trade / 1e4} 萬。已扣費稅，沒算滑價，實際會更差。`}</p>`;
 }
@@ -820,7 +825,7 @@ function viewMore(){
   const b = (INTRA && INTRA.bias && INTRA.bias.items) || [], rules = Object.values((DT && DT.rules) || {}), ok = rules.filter(r => r.holds).length, n = RADAR ? (RADAR.longs || []).length + (RADAR.shorts || []).length : 0;
   const tile = (attr, d, t, big, sub, tag = 'button') => `<${tag} class="tile" ${attr}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><b>${t}</b><span><i class="num">${big}</i>${sub}</span></${tag}>`;
   return head('更多') + `<div class="tiles">${tile('data-go="all"', '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', word() + '清單', n, '檔')}${tile('data-go="ai"', '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', '規則觸發', b.length, '次')}
-    ${tile('data-go="team"', '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 5.5 2 5.5 5.5"/>', '觀測員成績', ROLES.length, '位')}${tile('data-go="rules"', '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>', '規則驗證', `${ok} / ${rules.length}`, '通過')}
+    ${tile('data-go="rules"', '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>', '規則驗證', `${ok} / ${rules.length}`, '通過')}
     ${tile('href="classic.html"', '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', '經典版', '', '完整細部資料', 'a')}</div>`;
 }
 
@@ -947,11 +952,42 @@ function viewTeam(){
 }
 
 const netPct = t => isNum(t.net) && t.entry > 0 && t.shares > 0 ? t.net / (t.entry * t.shares) * 100 : t.pct;   // 扣完費稅的報酬(以進場金額為分母)
+// ---------- 記一筆:網站沒有後台，先存在這支手機，整理成文字貼給 Claude，用 journal.py text 入帳 ----------
+const REC_F = [['date', '日期', 'type="date"'], ['code', '股票代號', 'maxlength="6" autocomplete="off" autocapitalize="characters"'], ['side', '方向', ['做多', '做空']], ['qty', '張數', 'type="number" inputmode="decimal" step="any" min="0"'],
+  ['entry', '進場價', 'type="number" inputmode="decimal" step="any" min="0"'], ['exit', '出場價', 'type="number" inputmode="decimal" step="any" min="0"'], ['tin', '進場時間', 'type="time"'], ['tout', '出場時間', 'type="time"'], ['stop', '停損', ['沒碰到停損', '有照停損', '沒照停損']]];
+const recNew = () => ({date: tpeToday(), side: '做多', qty: '1', stop: '沒碰到停損'});
+let REC = recNew();
+const recLine = x => `記交易 ${x.date} ${x.code} ${x.side} 進${x.entry} ${x.tin} 出${x.exit} ${x.tout} ${x.qty}張 ${x.stop}`;
+function recBad(x){
+  const a = Number(x.entry), b = Number(x.exit);
+  if(!/^\d{4}-\d\d-\d\d$/.test(x.date || '') || x.date > tpeToday()) return '日期不對';
+  if(!/^\d{4,6}[A-Z]?$/.test(x.code || '')) return '股票代號不對';
+  if(!(a > 0) || !(b > 0)) return '進場價和出場價都要填';
+  if(Math.abs(b / a - 1) > .23) return '兩個價格差太多，當天不可能，請檢查';
+  if(!(Number(x.qty) > 0)) return '張數要大於 0';
+  if(!x.tin || !x.tout) return '進場和出場時間都要填';
+  return x.tout < x.tin ? '出場時間比進場早' : '';
+}
+// 已經入帳的自動從待入帳拿掉
+const recPending = () => { const a = jget('dt_pending'); return (Array.isArray(a.x) ? a.x : []).filter(x => !((JOURNAL && JOURNAL.trades) || []).some(t => t.date === x.date && t.code === x.code && (t.side === 'long') === (x.side === '做多') && t.entry === Number(x.entry) && t.exit === Number(x.exit) && t.time_in === x.tin && t.shares === Math.round(x.qty * 1000))); };
+const recSave = x => store.set('dt_pending', JSON.stringify({x}));
+function recCard(){
+  const P = recPending(), f = ([k, l, a]) => `<label>${l}<span>${Array.isArray(a) ? `<select data-rec="${k}">${a.map(o => `<option>${o}</option>`).join('')}</select>` : `<input data-rec="${k}" ${a}>`}</span></label>`;
+  return `<div class="card">${fold('rec', '記一筆', `<div class="rf two">${REC_F.map(f).join('')}</div><div class="recb"><p class="warnc" id="recMsg" role="status"></p><button class="btn wide" data-act="recadd" style="margin:0">存起來</button></div>`)}
+    ${P.length ? `${P.map((x, i) => `<div class="pend"><span>${esc(recLine(x).slice(4))}</span><button class="btn" data-recdel="${i}" aria-label="刪除 ${esc(x.code)} 這筆">刪除</button></div>`).join('')}<div class="recb" style="padding-top:12px"><p class="quiet">這 ${P.length} 筆只存在這支手機，貼給 Claude 才會入帳。</p><button class="btn wide" data-act="reccopy" style="margin:0">複製 ${P.length} 筆給 Claude</button><div id="recOut"></div></div>` : ''}</div>`;
+}
+function recBind(on){
+  document.querySelectorAll('#main [data-rec]').forEach(e => { e.value = REC[e.dataset.rec] ?? ''; e.oninput = () => { REC[e.dataset.rec] = e.value.trim().toUpperCase(); }; });
+  on('[data-act=recadd]', () => { const bad = recBad(REC), m = document.getElementById('recMsg'); if(bad){ m.textContent = bad; return; } recSave([...recPending(), REC]); REC = recNew(); render(); });
+  on('[data-recdel]', b => { recSave(recPending().filter((_, i) => i !== Number(b.dataset.recdel))); render(); });
+  on('[data-act=reccopy]', async b => { const t = recPending().map(recLine).join('\n');
+    try{ await navigator.clipboard.writeText(t); b.textContent = '已複製，貼給 Claude 就好'; }
+    catch(e){ const o = document.getElementById('recOut'); o.innerHTML = `<textarea readonly aria-label="交易文字">${esc(t)}</textarea>`; o.firstChild.select(); b.textContent = '請長按下面文字複製'; } });
+}
 function viewJournal(){
   const T = ((JOURNAL && JOURNAL.trades) || []).slice().sort((a, b) => (b.date + (b.time_in || '')).localeCompare(a.date + (a.time_in || '')) || b.id - a.id);
-  const top = head('我的交易');
-  const how = `<div class="card">${fold('how', '怎麼記', `<div style="padding:0 16px 14px;font-size:14px">跟 Claude 說:「今天做多 2330,09:35 1050 買,10:20 1062 賣,1 張」。做空就說做空。損益以券商對帳單為準。</div>`)}</div>`;
-  if(!T.length) return top + `<div class="card"><div class="empty">還沒有交易紀錄</div></div>` + how;
+  const top = head('我的交易') + recCard();
+  if(!T.length) return top + `<div class="card"><div class="empty">還沒有交易紀錄</div></div>`;
   const st = xs => { const n = xs.length, w = xs.filter(t => t.net > 0).length, net = xs.reduce((a, t) => a + t.net, 0);
     const wins = xs.filter(t => t.net > 0).map(t => t.net), losses = xs.filter(t => t.net <= 0).map(t => -t.net);
     const aw = wins.length ? wins.reduce((a, b) => a + b, 0) / wins.length : 0, al = losses.length ? losses.reduce((a, b) => a + b, 0) / losses.length : 0;
@@ -984,7 +1020,7 @@ function viewJournal(){
       <td class="r num ${cls(t.net)}">${pct(netPct(t))}</td><td class="r num ${cls(t.net)}">${money(t.net)}<div class="mut" style="font-size:13px">費 ${esc(t.fee)}・稅 ${esc(t.tax)}</div></td>
       <td class="why">${t.rec ? `${t.rec.src === 'market' ? '雷達' : '自選'} ${esc(t.rec.first_t)} ${t.rec.same_side ? '同方向' : '<b class="down">反方向</b>'} @${fmt(t.rec.first_price)}${isNum(t.rec.score) ? `・分數 ${t.rec.score}` : ''}${t.rec.vc ? `・<span class="${t.rec.vc === 'ok' ? 'goodc' : 'warnc'}">${({ok: '可執行', warn: '警示', bad: '不建議'})[t.rec.vc] || esc(t.rec.vc)}</span>` : ''}` : '<span class="mut">沒推薦</span>'}</td>
       <td class="why">${esc(t.note || '')}</td></tr>`).join('')}
-  </tbody></table></div></div>` + how;
+  </tbody></table></div></div>`;
 }
 
 function viewRules(){
@@ -1015,6 +1051,7 @@ function bind(){
   on('[data-pick]', b => setPick(b.dataset.pick, true));
   on('[data-detail]', b => { const k = b.dataset.detail; go('all', () => { const d = document.querySelector(`details.prow[data-k="${CSS.escape(k)}"]`); if(d){ for(let f = d.parentElement; f; f = f.parentElement) if(f.matches('details.fold')) f.open = true; d.open = true; d.scrollIntoView({block: 'start'}); } }); });
   on('[data-act=auto]', () => { AUTO = !AUTO; render(); });
+  recBind(on);
   const dk = document.getElementById('deck'), run = dk && dk.querySelector('.run');
   if(run) run.onanimationend = () => stepPick(1);
   if(dk){ let x0 = null; dk.ontouchstart = e => { x0 = e.touches[0].clientX; };      // 左右滑換下一檔

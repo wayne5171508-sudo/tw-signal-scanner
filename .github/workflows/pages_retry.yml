@@ -2,7 +2,7 @@ name: 網站發布失敗自動重試
 
 on:
   workflow_run:
-    workflows: ["pages-build-deployment"]
+    workflows: ["網站發布"]
     types: [completed]
 
 permissions:

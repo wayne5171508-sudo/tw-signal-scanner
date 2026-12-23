@@ -11,7 +11,7 @@
 ## 主要流程
 - 盤中:intraday.yml 叫 loop.py 常駐(永豐只登入一次),每輪 intraday.py → bias.py 多空分數、market.py 全市場約 650 檔、team.py 六個觀測員、sjquote.py 永豐報價。結果 data/intraday_latest.json、data/market_radar.json。
 - 盤前:overnight.yml(隔夜風向)、tradeflags.py(當沖限制)。
-- 收盤後:bear.yml 15:30(證交所當天資料約 15:15 後才齊;bear_signals.py 利空回測 → daytrade_lab.py 當沖規則回測,1 分K 存 data-archive 分支);scan.yml 18:20 籌碼掃描(scan.py → data/日期.json、latest.json);sj_backfill.yml 永豐 1 分K 回補;watchdog.yml 補跑漏掉的排程;pages_retry.yml 網站發布失敗自動重跑(最多 3 次)。
+- 收盤後:bear.yml 15:30(證交所當天資料約 15:15 後才齊;bear_signals.py 利空回測 → daytrade_lab.py 當沖規則回測,1 分K 存 data-archive 分支);scan.yml 18:20 籌碼掃描(scan.py → data/日期.json、latest.json);sj_backfill.yml 永豐 1 分K 回補;watchdog.yml 補跑漏掉的排程;pages.yml 發布網站(repo 的 Pages 設定要是 build_type=workflow;盤中由 loop.py 每輪叫,新增會存 data/ 的工作要加進它的 workflow_run 名單);pages_retry.yml 發布失敗自動重跑(最多 3 次)。
 - 模擬帳戶(papertrade.py,每天收盤後):對照組、規則組、嚴格組(STRICT_START 起只往前跑,中途不改參數,滿 120 天才下結論;不可拿往回試算的損益調規則)。
 - 全市場名單(market.py shortlist):先濾掉 10 萬本金做不起的和金融股再取前 15 檔(SELECT_FROM 起);news.py update_live 每 5 分鐘抓即時重大訊息到 data/news_live.json,只給首頁擋單,不餵觀測員。
 - 策略研究在 research/(規則事前登記、沒過就停、結果全登);結果 data/research.json 顯示在「規則驗證」頁。
@@ -22,5 +22,5 @@
 - 盤中改 sjquote.py / loop.py 要隔天迴圈重開才生效。
 - repo 是公開的:workflow log 一定要遮身分證與帳號。永豐金鑰在 GitHub Secrets(SJ_API_KEY、SJ_SECRET_KEY)。
 - 手續費 2.8 折、沒有 20 元下限、無條件捨去;當沖稅 0.15%;來回成本約 0.23%。
-- 阿文報交易(做多/做空 代號、時間、買價、賣價、張數)就用 python journal.py add 記,推上 GitHub。
+- 阿文報交易(做多/做空 代號、時間、買價、賣價、張數)就用 python journal.py add 記,推上 GitHub。他貼「記交易 …」開頭的文字(網頁「記一筆」複製來的)就整段給 python journal.py text "…"。
 - 測試:python -m pytest -q tests(push 時 tests.yml 也會自動跑)。

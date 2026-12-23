@@ -973,6 +973,32 @@ def test_journal_costs_and_recommendation_match(tmp_path, monkeypatch):
 
 # ---------- 永豐逐筆內外盤、指數、歷史 1 分K 回補(用假的 API,不連線) ----------
 
+
+def test_journal_text_from_web_form(tmp_path, monkeypatch):
+    """網頁「記一筆」複製的文字:重貼不重複記,有一行看不懂就全部不記。"""
+    monkeypatch.setattr(journal, "FILE", str(tmp_path / "journal.json"))
+    ok = "記交易 2026-12-24 2330 做多 進1050 09:35 出1062 10:20 1張 有照停損\n記交易 2026-12-24 00631L 做空 進20.5 11:00 出20.4 11:05 0.5張 沒碰到停損"
+    journal.main(["text", ok])
+    journal.main(["text", ok])
+    a, b = journal.load()["trades"]
+    assert (a["side"], a["entry"], a["exit"], a["shares"], a["time_in"], a["note"]) == ("long", 1050, 1062, 1000, "09:35", "有照停損")
+    assert (b["code"], b["side"], b["shares"]) == ("00631L", "short", 500)
+    with pytest.raises(SystemExit):
+        journal.main(["text", ok.replace("2330", "2317") + "\n亂打一行"])
+    assert len(journal.load()["trades"]) == 2
+
+
+def test_loop_asks_for_publish_only_with_token(monkeypatch):
+    calls = []
+    monkeypatch.setattr(loop.subprocess, "run", lambda a, **k: calls.append(a) or types.SimpleNamespace(returncode=1))
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    loop.publish()
+    assert not calls
+    monkeypatch.setenv("GH_TOKEN", "x")
+    loop.publish()              # 失敗也不能丟例外
+    assert calls[0][:4] == ["gh", "workflow", "run", "pages.yml"]
+
+
 import types  # noqa: E402
 
 import sj_backfill  # noqa: E402
