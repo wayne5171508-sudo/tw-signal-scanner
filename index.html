@@ -567,9 +567,9 @@ const newsCheck = code => { const xs = freshNews(code), x = xs[0];
 const withNews = p => ({...p, ck: (p.ck || []).map(c => c.r === '消息' ? newsCheck(p.code) : c)});
 // 停利已經到過了(現價或建議進場價已越過停利):現在進場只剩虧損空間
 const missed = (pl, last) => !!pl && isNum(pl.target) && [pl.entry, last].some(x => isNum(x) && (pl.side > 0 ? x >= pl.target : x <= pl.target));
-// 賺賠比高不代表比較會賺(3,664 筆紀錄,2.5 以上勝率只有 28%),所以不拿來排序:歷史較差的方向排後面，其餘新出現的在前
+// 賺賠比高不代表比較會賺(3,664 筆紀錄,2.5 以上勝率只有 28%),所以不拿來排序:歷史較差的方向排後面，再來分數高(力道強)的在前，同分才看新出現
 const topPicks = () => { const w = weakSide(), t = p => (firstSeen(p) || {}).t || '';
-  const xs = ((RADAR && RADAR.longs) || []).concat((RADAR && RADAR.shorts) || []).filter(goodPick).map(withNews).sort((a, b) => (a.side === w) - (b.side === w) || t(b).localeCompare(t(a))), ok = xs.filter(p => p.vc === 'ok'); return (ok.length ? ok : xs).slice(0, 5); };
+  const xs = ((RADAR && RADAR.longs) || []).concat((RADAR && RADAR.shorts) || []).filter(goodPick).map(withNews).sort((a, b) => (a.side === w) - (b.side === w) || Math.abs(b.score) - Math.abs(a.score) || t(b).localeCompare(t(a))), ok = xs.filter(p => p.vc === 'ok'); return (ok.length ? ok : xs).slice(0, 5); };
 const pkey = p => p.side + p.code;
 let PICK = null, AUTO = !REDUCED.matches;        // AUTO:自動輪播，一碰就停
 const curPick = xs => xs.find(p => pkey(p) === PICK) || xs[0];
