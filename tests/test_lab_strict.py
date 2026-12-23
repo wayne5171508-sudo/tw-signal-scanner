@@ -110,3 +110,12 @@ def test_trades_unchanged_when_collecting_entries():
     closes, got = {"2330": {"2026-01-01": 100.0}}, []
     assert L.trades_for(data, closes, {}) == L.trades_for(data, closes, {}, None, got)
     assert ("gap5_short", "2330", "2026-01-02", 1) in got
+
+
+@pytest.mark.parametrize("bad", [{"error": "x"}, None, "x"])
+def test_top_universe_keeps_old_list_on_bad_payload(monkeypatch, tmp_path, bad):
+    f = tmp_path / "top.json"
+    f.write_text('{"date": "2026-12-22", "codes": ["2330"]}')
+    monkeypatch.setattr(L, "TOP_FILE", str(f))
+    monkeypatch.setattr(L.requests, "get", lambda *a, **k: type("R", (), {"json": lambda self: bad})())
+    assert L.fetch_top_universe("2026-12-23")["codes"] == ["2330"]

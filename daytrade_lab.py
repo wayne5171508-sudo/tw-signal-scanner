@@ -337,7 +337,8 @@ def fetch_top_universe(today):
             got[key] = r.json()
         except Exception:  # noqa: BLE001
             got[key] = None
-    if got.get("twse") is None or got.get("tpex") is None:
+    # 官方偶爾回傳錯誤訊息物件而不是清單(2026-12-23 因此整支當掉),當成抓不到
+    if not all(isinstance(got.get(k), list) for k in ("twse", "tpex")):
         return cur
     top = rank_top(got["twse"], got["tpex"])
     if len(top) < TOP_N * 0.75:
