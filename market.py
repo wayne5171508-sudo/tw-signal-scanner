@@ -25,6 +25,8 @@ DAY_DIR = os.path.join(DATA_DIR, "market")
 INDEX_FILE = os.path.join(DAY_DIR, "index.json")
 STATE_FILE = os.path.join(DATA_DIR, "mkt_state_today.json")   # 均價線歷史、開盤區間(只放盤中迴圈那台機器,不進 repo)
 TOP_N = 15                 # 做多、做空各挑幾檔
+CAP, MAX_RISK = 100_000, 1000   # 只挑這個本金買得起 1 張、停損一次(含費稅滑價)虧不超過 MAX_RISK 元的;和網頁預設(10 萬、1%)一樣
+SELECT_FROM = "2026-12-24"    # 這天起先濾掉做不起的和金融股才取前 TOP_N 檔;之前的成績是舊選法
 PICK_MIN = 40              # 分數至少 ±40 才列入(門檻 60 以上會標「達門檻」)
 ROOM_MIN_PCT = 3.0         # 離漲停(做空是跌停)至少要有幾 % 才推
 # 以下三條來自 11/2~11/11 共 1,009 筆推薦的照計畫成績(樣本只有 8 天,之後要再驗證):
@@ -172,11 +174,20 @@ def pick_ok(q, sg):
     return room is None or room >= ROOM_MIN_PCT
 
 
+def doable(q, sg):
+    """這檔做不做得起(金融股波動太小,也不挑)。以前先取前 15 檔才看本金,38 天有 53% 的名額是做不起的股票。"""
+    p = _n(q["last"])
+    if q["cat"] == "17" or not p or p * 1000 > CAP:
+        return False
+    pl = team.trade_plan(q, sg, {"均價線": q["vwap"]})
+    return (sg * (p - pl["stop"]) + 2 * team.tick_of(q["code"], p)) * 1000 + p * team.COST_PCT * 10 <= MAX_RISK
+
+
 def shortlist(qs, m):
     min_vol = EARLY_MIN_VOL if m < 30 else MIN_VOL
     ok = [q for q in qs if q["volume"] >= min_vol and not q["veto"] and q["dt"] != "No"]
-    longs = sorted([q for q in ok if q["score"] >= PICK_MIN and pick_ok(q, 1)], key=lambda q: (-q["score"], -(q["pace"] or 0)))[:TOP_N]
-    shorts = sorted([q for q in ok if q["score"] <= -PICK_MIN and pick_ok(q, -1)], key=lambda q: (q["score"], -(q["pace"] or 0)))[:TOP_N]
+    longs = sorted([q for q in ok if q["score"] >= PICK_MIN and pick_ok(q, 1) and doable(q, 1)], key=lambda q: (-q["score"], -(q["pace"] or 0)))[:TOP_N]
+    shorts = sorted([q for q in ok if q["score"] <= -PICK_MIN and pick_ok(q, -1) and doable(q, -1)], key=lambda q: (q["score"], -(q["pace"] or 0)))[:TOP_N]
     return longs, shorts
 
 
@@ -327,7 +338,7 @@ def record(run_time, m, picks, qs, st, k5):
                 # 照卡片停損/停利/13:20 出場的成績(收盤後才完整)
                 "n_plan": len(ys), "plan_avg": round(sum(ys) / len(ys), 3) if ys else None,
                 "plan_win": round(sum(y > 0 for y in ys) / len(ys) * 100, 1) if ys else None}
-    idx["cost_pct"] = team.COST_PCT
+    idx["cost_pct"], idx["select_from"] = team.COST_PCT, SELECT_FROM
     idx.setdefault("days", {})[today] = {"closed": bool(day.get("closed")), "long": summ(1), "short": summ(-1),
                                          "up": st["up"], "down": st["down"], "avg_pct": st["avg_pct"], "mood": (st["mood"] or {}).get("score")}
     team._write(INDEX_FILE, idx)

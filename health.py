@@ -23,6 +23,7 @@ D = "data"
 OUT = os.path.join(D, "health.json")
 SCAN_SINCE = "2026-09-29"   # 盤後掃描存檔從這天開始
 NEW_SINCE = "2026-10-23"    # 成交金額單位、全市場快照是 10/22 收盤後才上線,從下一個交易日起才檢查
+NEWS_SINCE = "2026-12-24"   # 全市場即時重大訊息從這天起才檢查
 NEW2_SINCE = "2026-10-26"   # 利空回測、當沖回測、5分K存檔、多空判斷從這天起才檢查
 
 
@@ -89,6 +90,15 @@ def run(now=None):
         label = {"30": "09:30", "90": "10:30", "180": "12:00"}
         miss = [label[k] for k in expect if k not in got]
         add("market", "全市場爆量榜", not miss, f"{trade_date} 應有 {len(expect)} 次,缺 {'、'.join(miss)}" if miss else f"{trade_date} {len(got)} 次都有")
+
+    # 3a. 全市場即時重大訊息:停在舊時間的話,網頁會把「沒查到」當提醒,但沒人知道是來源斷了
+    nl = load("news_live.json", None)
+    if trade_date and trade_date >= NEWS_SINCE and not (market_day_today and minute < 9 * 60 + 20):
+        up = str((nl or {}).get("updated") or "")
+        ref = min(minute, 13 * 60 + 30) if market_day_today else 13 * 60 + 30
+        late = ref - (int(up[11:13]) * 60 + int(up[14:16])) if up[:10] == trade_date else None
+        add("news_live", "即時重大訊息", late is not None and late <= 20 and bool(nl.get("prev_ok")),
+            f"最後成功 {up[11:16]}" + ("" if nl.get("prev_ok") else ",前一日的沒抓到") if late is not None else f"{trade_date} 一次都沒抓到")
 
     # 3b. 成交金額單位(欄位200067):判斷失敗時資金流向會退回「量×價」估算
     if trade_date and trade_date >= NEW_SINCE:

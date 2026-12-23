@@ -12,6 +12,9 @@
 - 盤中:intraday.yml 叫 loop.py 常駐(永豐只登入一次),每輪 intraday.py → bias.py 多空分數、market.py 全市場約 650 檔、team.py 六個觀測員、sjquote.py 永豐報價。結果 data/intraday_latest.json、data/market_radar.json。
 - 盤前:overnight.yml(隔夜風向)、tradeflags.py(當沖限制)。
 - 收盤後:bear.yml 15:30(證交所當天資料約 15:15 後才齊;bear_signals.py 利空回測 → daytrade_lab.py 當沖規則回測,1 分K 存 data-archive 分支);scan.yml 18:20 籌碼掃描(scan.py → data/日期.json、latest.json);sj_backfill.yml 永豐 1 分K 回補;watchdog.yml 補跑漏掉的排程;pages_retry.yml 網站發布失敗自動重跑(最多 3 次)。
+- 模擬帳戶(papertrade.py,每天收盤後):對照組、規則組、嚴格組(STRICT_START 起只往前跑,中途不改參數,滿 120 天才下結論;不可拿往回試算的損益調規則)。
+- 全市場名單(market.py shortlist):先濾掉 10 萬本金做不起的和金融股再取前 15 檔(SELECT_FROM 起);news.py update_live 每 5 分鐘抓即時重大訊息到 data/news_live.json,只給首頁擋單,不餵觀測員。
+- 策略研究在 research/(規則事前登記、沒過就停、結果全登);結果 data/research.json 顯示在「規則驗證」頁。
 - 網頁:index.html 是首頁 AI 版(阿文主要看,快狠準);classic.html 經典版細部分析;ai.html 只是轉址。
 
 ## 規則與坑

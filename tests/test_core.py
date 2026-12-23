@@ -909,6 +909,7 @@ def _mkt_live(n=80):
 
 
 def test_market_run_stats_picks_and_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(market, "CAP", 10**7); monkeypatch.setattr(market, "MAX_RISK", 10**6)      # 這裡不測本金
     for k, v in (("OUT_FILE", "r.json"), ("DAY_DIR", "m"), ("INDEX_FILE", "m/index.json"), ("STATE_FILE", "s.json")):
         monkeypatch.setattr(market, k, str(tmp_path / v))
     idx = [{"code": "TWS:TSE01:INDEX", "last": 100.5, "open": 100, "pct": 0.5}]
@@ -1093,6 +1094,7 @@ def test_backfill_writes_sj_days_with_prev_close_and_shares(tmp_path, monkeypatc
 # ---------- 三個角色審查後修的 Bug(回歸測試) ----------
 
 def test_market_flip_settles_old_pick_and_no_new_after_1325(tmp_path, monkeypatch):
+    monkeypatch.setattr(market, "CAP", 10**7); monkeypatch.setattr(market, "MAX_RISK", 10**6)      # 這裡不測本金
     for k, v in (("OUT_FILE", "r.json"), ("DAY_DIR", "m"), ("INDEX_FILE", "m/index.json"), ("STATE_FILE", "s.json")):
         monkeypatch.setattr(market, k, str(tmp_path / v))
     at = lambda h, m: dt.datetime(2026, 10, 29, h, m, 35, tzinfo=TPE)
@@ -1254,6 +1256,28 @@ console.log(JSON.stringify([[K('1111', 50, 50.5, 48), K('1111', 1735, 1776, 1600
     assert why == ["", "本金不夠", "賺不夠賠", "有公告", "已錯過", "波動小"]
     from team import tick_of
     assert ticks == [tick_of("2330", p) for p in (5, 30, 60, 300, 700, 1500)] and etf == tick_of("0050", 60)
+
+
+def test_market_doable_filters_before_top_n(monkeypatch):
+    q = lambda last, cat="24": {"code": "1101", "last": last, "cat": cat, "vwap": None, "upper_limit": None, "lower_limit": None}
+    monkeypatch.setattr(team, "_rule_params", lambda s: (1.0, 3.0))
+    assert market.doable(q(30.0), 1) and market.doable(q(30.0), -1)
+    assert not market.doable(q(30.0, "17"), 1)                      # 金融股
+    assert not market.doable(q(150.0), 1)                           # 1 張超過 10 萬
+    assert not market.doable(q(95.0), -1)                           # 買得起,但停損一次(950+滑價 200+費稅)超過 1,000 元
+
+
+def test_health_news_live(tmp_path, monkeypatch):
+    d = str(tmp_path)
+    monkeypatch.setattr(health, "D", d)
+    monkeypatch.setattr(health, "OUT", os.path.join(d, "health.json"))
+    _write(d, "intraday_latest.json", {"data_as_of": "2026-12-24T11:00:00+08:00", "watchlist_quotes": []})
+    def ok(live):
+        _write(d, "news_live.json", live)
+        return {i["key"]: i["ok"] for i in health.run(dt.datetime(2026, 12, 24, 11, 0, tzinfo=TPE))["items"]}["news_live"]
+    assert ok({"updated": "2026-12-24T10:55:00", "prev_ok": True})
+    assert not ok({"updated": "2026-12-24T10:20:00", "prev_ok": True})      # 停在 40 分鐘前
+    assert not ok({"updated": None, "prev_ok": False})
 
 
 def test_market_slip_net():

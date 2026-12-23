@@ -48,7 +48,7 @@ RULES_START = "2026-12-22"
 OUT = os.path.join("data", "papertrade.json")
 RULES_OUT = os.path.join("data", "papertrade_rules.json")
 
-STRICT_START = "2026-12-23"
+STRICT_START = "2026-12-24"
 STRICT_OUT = os.path.join("data", "papertrade_strict.json")
 STRICT = {"from": "09:15", "to": "12:30", "bars": 6, "min_bars": 3, "range_x": 1.5, "min_stop_pct": 1.0, "exit": "13:20",
           "risk_pct": 1.0, "day_pct": 3.0, "min_rr": 1.0,
