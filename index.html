@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#02060e">
 <title>爆量雷達</title>
 <!-- 爆量雷達首頁:資料全部來自同一個 repo 的 data/*.json(和經典版 classic.html 共用),不下單、不連任何券商 -->
 <style>
-/* 左紅右綠:左邊永遠是多方/賺，右邊永遠是空方/賠(台股紅漲綠跌)。靛色只用在操作元件，不代表漲跌 */
+/* 左紅右綠:左邊永遠是多方/賺，右邊永遠是空方/賠(台股紅漲綠跌)。冰藍色只用在操作元件和骨架，不代表漲跌 */
 :root{
   color-scheme:dark;
-  --bg:#05070f; --panel:#0c111f; --raise:#141b2e; --line:#1d2740; --text:#eef3ff; --muted:#93a0bd;
-  --up:#ff6257; --up2:#ffb067; --down:#2fe0b5; --down2:#8dffe4; --act:#8b9bff; --gold:#f5c451;
+  --bg:#02060e; --panel:#071325; --raise:#0c2140; --line:#17365e; --text:#eaf5ff; --muted:#8ea8c6; --wire:rgba(96,180,255,.34);
+  --up:#ff6a55; --up2:#ffb067; --down:#35e39c; --down2:#93ffd2; --act:#5cb8ff; --gold:#f5c451;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(60vw 420px at 0 180px,rgba(255,98,87,.10),transparent 70%),radial-gradient(60vw 420px at 100% 180px,rgba(47,224,181,.10),transparent 70%);background-repeat:no-repeat}
+  background-image:radial-gradient(90vw 520px at 50% 60px,rgba(26,92,190,.24),transparent 72%);background-repeat:no-repeat}
 .num,.mono{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 a{color:inherit}
 button{font:inherit;color:inherit}
@@ -44,13 +44,13 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:18px 28px 60px}
 /* 能量環 */
 .hero{position:relative;display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.6fr) minmax(150px,1fr);align-items:center}
 .ring{position:relative;height:clamp(300px,44vw,440px);min-width:0}
-.ring canvas{position:absolute;inset:0;width:100%;height:100%}
+.ring canvas{position:absolute;inset:0;width:100%;height:100%} .holo{position:absolute;inset:0;cursor:grab;-webkit-mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent)} .holo:active{cursor:grabbing}
 .core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .core .big{font-size:clamp(38px,5.4vw,60px);font-weight:700;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .core .big.money{font-size:clamp(30px,4.2vw,46px)}
 .core small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .pole b{display:block;font-size:clamp(34px,4vw,50px);font-weight:700;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.pole.l b{color:var(--up);text-shadow:0 0 26px rgba(255,98,87,.45)} .pole.r b{color:var(--down);text-shadow:0 0 26px rgba(47,224,181,.4)}
+.pole.l b{color:var(--up);text-shadow:0 0 26px rgba(255,106,85,.45)} .pole.r b{color:var(--down);text-shadow:0 0 26px rgba(53,227,156,.4)}
 .pole.r{text-align:right} .pole.r .book div,.books .r div{flex-direction:row-reverse}
 .pole>span{font-size:13px;color:var(--muted)}
 .few .up,.few .down,.few .strip b,.few .core .big{color:var(--muted)} .few .pole b{font-size:22px;color:var(--muted);text-shadow:none} .fewn{margin:0 0 14px;color:var(--gold);font-size:15px;font-weight:600}
@@ -67,12 +67,8 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:18px 28px 60px}
 .strip b{font-size:22px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* 首頁:左邊大盤光球，右邊一次一檔推薦 */
 .home{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:8px 40px;align-items:center;min-height:calc(100vh - 130px)}
-.ring canvas{mask-image:radial-gradient(circle farthest-side,#000 84%,transparent 100%);-webkit-mask-image:radial-gradient(circle farthest-side,#000 84%,transparent 100%);cursor:grab}
 .mkt{position:relative;min-width:0} .mkt .ring{height:min(68vh,600px)}
-.core .word{font-size:clamp(44px,5.6vw,72px);font-weight:800;line-height:1.05;letter-spacing:.02em;text-shadow:0 0 34px currentColor}
-.core .word.up,.core .word.down{color:#fff} .core .word.up{text-shadow:0 0 30px var(--up),0 0 60px var(--up)} .core .word.down{text-shadow:0 0 30px var(--down),0 0 60px var(--down)}
 .core span{font-size:20px;font-weight:650} .core small{margin-top:2px}
-.cnt{display:flex;justify-content:center;gap:44px;font-size:15px;margin-top:-6px} .cnt span{display:flex;align-items:baseline;gap:8px} .cnt b{font-size:34px;font-weight:750;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .deck{--c:var(--up)} .deck.short{--c:var(--down)}
 .pick{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:end;animation:pick .5s cubic-bezier(.2,.9,.25,1)}
 .dir{grid-column:1/3;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800;color:var(--c);text-shadow:0 0 24px var(--c)}
@@ -84,7 +80,7 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:18px 28px 60px}
 .rail{position:absolute;inset:14px 0 auto;height:14px}
 .rail i{position:absolute;top:0;bottom:0;border-radius:7px}
 .rail .risk{left:0;width:calc(var(--at) - 3px);background:linear-gradient(270deg,var(--gold),rgba(245,196,81,.25));transform-origin:right;animation:grow .7s .1s cubic-bezier(.2,.8,.2,1) backwards}
-.rail .gain{left:calc(var(--at) + 3px);right:0;overflow:hidden;background:linear-gradient(90deg,#4b5bd8,var(--act));box-shadow:0 0 22px rgba(139,155,255,.55);transform-origin:left;animation:grow .9s .1s cubic-bezier(.2,.8,.2,1) backwards}
+.rail .gain{left:calc(var(--at) + 3px);right:0;overflow:hidden;background:linear-gradient(90deg,#1f6fd0,var(--act));box-shadow:0 0 22px rgba(92,184,255,.55);transform-origin:left;animation:grow .9s .1s cubic-bezier(.2,.8,.2,1) backwards}
 .rail .gain::after{content:"";position:absolute;inset:0 -60px;background:repeating-linear-gradient(115deg,transparent 0 18px,rgba(255,255,255,.34) 18px 26px,transparent 26px 30px);animation:flow 1s linear infinite}
 .rail u{position:absolute;left:var(--at);top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff;border:6px solid var(--bg);box-shadow:0 0 0 2px #fff,0 0 22px #fff}
 .track>span{position:absolute;top:44px;line-height:1.2;white-space:nowrap} .track small{display:block;font-size:13px;color:var(--muted)} .track b{font-size:21px;letter-spacing:-.02em}
@@ -107,7 +103,7 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:18px 28px 60px}
 .track.mini{grid-column:2/4;height:66px;margin-top:4px} .mini .rail{top:6px;height:8px} .mini .rail u{width:18px;height:18px;margin:-9px;border-width:4px;border-color:var(--panel)} .mini .rail .gain{box-shadow:none} .mini .rail .gain::after{animation:none;opacity:.5}
 .track.mini>span{top:24px} .mini b{font-size:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:18px 16px;min-height:148px;border-radius:18px;background:radial-gradient(120% 90% at 100% 0,rgba(139,155,255,.16),transparent 60%),var(--panel);transition:background-color .2s}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:18px 16px;min-height:148px;border-radius:4px;border:1px solid rgba(96,180,255,.22);background:radial-gradient(120% 90% at 100% 0,rgba(92,184,255,.16),transparent 60%),var(--panel);transition:background-color .2s}
 .tile:hover{background-color:var(--raise)} .tile:focus-visible{outline:2px solid var(--act)}
 .tile svg{width:28px;height:28px;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .tile>b{font-size:17px;align-self:end} .tile span{color:var(--muted);font-size:14px} .tile i{font-style:normal;font-size:22px;font-weight:700;color:var(--text);margin-right:4px}
 .rule{border-top:1px solid var(--line)} .rule:first-child{border-top:0} .rule summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:14px 16px} .rule summary>b{min-width:62px;text-align:right}
@@ -118,18 +114,36 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:18px 28px 60px}
 button:active,.btn:active,.tile:active,summary:active{opacity:.72}
 html{overflow-x:clip}
 .verdict{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border-radius:12px;background:rgba(245,196,81,.12);color:var(--gold)} .verdict b{font-size:20px;font-weight:800} .verdict span{font-size:14px;color:var(--text)}
-.verdict.ok{background:rgba(139,155,255,.14);color:var(--act)} .verdict:focus-visible{outline:2px solid var(--act)}
+.verdict.ok{background:rgba(92,184,255,.14);color:var(--act)} .verdict:focus-visible{outline:2px solid var(--act)}
 .gone{grid-column:1/-1;padding:12px 0 4px;color:var(--muted);font-size:14px} .gone b{color:var(--gold);font-size:17px;margin-right:10px} .prow .gone{grid-column:2/4;padding:4px 0}
 .odds{flex-wrap:wrap} .odds span b{font-size:20px;color:var(--text)} .odds b.up{color:var(--up)} .odds b.down{color:var(--down)} .pastl{padding:0 16px 10px}
-.rbox{margin-top:16px;border-radius:12px;background:var(--panel)} .rbox summary{position:relative;overflow:hidden;border-radius:12px} .rbox summary i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--gold);transform:scaleX(var(--w));transform-origin:left}
+.rbox{margin-top:16px} .rbox summary{position:relative;overflow:hidden;border-radius:12px} .rbox summary i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--gold);transform:scaleX(var(--w));transform-origin:left}
 .rf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px 16px} .rf label{font-size:13px;color:var(--muted)} .rf label>span{display:flex;align-items:center;gap:6px} .rf input,.rf select{width:100%;min-width:0;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--text);font:600 16px/1 inherit;font-size:16px}
 .rf.two{grid-template-columns:repeat(2,minmax(0,1fr))} .pend{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line);font-size:14px} .pend span{flex:1;min-width:0;overflow-wrap:anywhere} .recb{padding:0 16px 14px} .recb .warnc{min-height:20px;margin:0 0 8px;font-size:14px} .recb textarea{box-sizing:border-box;width:100%;min-height:90px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--text);font-size:16px}
 .stop{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:18px 20px;margin:4px 0 18px;border-radius:16px;background:var(--gold);color:#1a1300} .stop b{font-size:30px;font-weight:800;line-height:1.1} .stop span{font-size:15px;font-weight:600}
 body.halt{--bg:#1d1503;--panel:#2a2008;--raise:#382b0d;--line:#4d3d17;background:var(--bg)} body.halt .nav{background:var(--bg)} body.halt .deck,body.halt .mkt{opacity:.45}
+/* 首頁:文字貼在四角像頭盔顯示，中間整顆讓給大盤腦 */
+.hud{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none} .word b{display:block;font-size:clamp(50px,5.4vw,76px);font-weight:200;line-height:1.02;letter-spacing:.03em;color:#fff;text-shadow:0 0 18px var(--act),0 0 44px var(--act)}
+.word.up b{text-shadow:0 0 16px var(--up),0 0 44px var(--up)} .word.down b{text-shadow:0 0 16px var(--down),0 0 44px var(--down)} .word span{font-size:22px;font-weight:300;margin-right:10px;color:inherit} .word.up span{color:var(--up)} .word.down span{color:var(--down)} .word small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cnt{display:grid;text-align:right;font-size:14px} .cnt b{font-size:30px;font-weight:300;line-height:1.15;letter-spacing:-.02em;text-shadow:0 0 16px currentColor}
+.xp{position:absolute;right:0;bottom:2px;gap:6px;background:rgba(3,12,26,.7);border-color:var(--wire)} .xp svg{width:15px;height:15px;fill:none;stroke:var(--act);stroke-width:2}
+.ring{view-transition-name:orb}
+::view-transition-group(orb){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* 全螢幕大盤腦 */
+.lab{position:fixed;inset:0 0 0 172px;z-index:5;overflow:hidden;background:radial-gradient(70% 50% at 50% 42%,rgba(28,92,180,.2),transparent 75%),var(--bg)} .lab .ring{position:absolute;inset:0;height:auto;margin:0}
+.labt{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;pointer-events:none} .labt .btn{pointer-events:auto;background:rgba(3,12,26,.7);border-color:var(--wire)} .labt b{font-size:30px;font-weight:200;letter-spacing:.03em;margin-right:8px} .labt span{color:var(--muted)}
+.labp{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(2,6,14,.9) 34px)} .labp p{margin:0 0 12px;font-size:14px;color:#b9cfe8} .labp h2{margin:0 0 10px;font-size:26px;font-weight:300} .labp h2 b{font-weight:600} .labp h2 small{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
+.labs{display:grid;grid-template-columns:.7fr 1fr 1fr;border:solid var(--wire);border-width:1px 0;margin-bottom:12px} .labs>div{padding:9px 10px;border-left:1px solid var(--wire);min-width:0} .labs>div:first-child{border:0;padding-left:0} .labs span,.labs i{display:block;font-style:normal;font-size:13px;color:var(--muted)} .labs i.up{color:var(--up)} .labs i.down{color:var(--down)} .labs b{font-size:17px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.labm{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px} .labc{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px} .labc button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 13px;border:1px solid var(--wire);background:rgba(8,28,56,.6);font-size:14px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))} .labc button.on{background:var(--act);color:#02060e} .labc .on span{color:inherit} .labc button:focus-visible{outline:2px solid var(--act);outline-offset:-3px}
+.inlab #top{display:none}
+/* 換頁:整頁由上往下投影出來，一次就好 */
+#main{position:relative} #main.proj{animation:proj .42s cubic-bezier(.3,.7,.3,1)} #main.proj::after{content:"";position:absolute;z-index:6;left:-14px;right:-14px;top:0;height:2px;background:var(--act);box-shadow:0 0 18px 3px var(--act);pointer-events:none;opacity:0;animation:scan .42s cubic-bezier(.3,.7,.3,1)}
+@keyframes proj{from{clip-path:inset(0 -20px calc(100% - 4px) -20px)}to{clip-path:inset(0 -20px 0 -20px)}} @keyframes scan{from{top:0;opacity:1}80%{opacity:1}to{top:100vh;opacity:0}}
 /* 內容 */
-h1{font-size:24px;margin:0;letter-spacing:-.01em}
+h1{font-size:30px;font-weight:200;margin:0;letter-spacing:.04em;text-shadow:0 0 22px rgba(92,184,255,.75)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
-.card{background:var(--panel);border-radius:16px;margin-bottom:16px;overflow:clip}
+.card,.rbox{--n:14px;--cut:linear-gradient(45deg,transparent calc(50% - 1px),var(--wire) calc(50% - 1px) calc(50% + .5px),transparent calc(50% + .5px));border:1px solid rgba(96,180,255,.2);border-top-color:rgba(130,205,255,.55);background:var(--cut) right -1px top -1px/14px 14px no-repeat,var(--cut) left -1px bottom -1px/14px 14px no-repeat,radial-gradient(120% 90px at 30% 0,rgba(70,160,255,.17),transparent),rgba(6,18,38,.82);clip-path:polygon(0 0,calc(100% - var(--n)) 0,100% var(--n),100% 100%,var(--n) 100%,0 calc(100% - var(--n)))}
+.card{margin-bottom:16px;overflow:clip}
 .card h3{font-size:15px;margin:0;padding:14px 16px 8px}
 .card h3 small{color:var(--muted);font-weight:400;margin-left:6px;font-size:13px}
 .alert{border-left:3px solid var(--gold);background:rgba(245,196,81,.09);padding:9px 14px;font-size:13.5px;border-radius:0 10px 10px 0;margin-bottom:12px}
@@ -153,7 +167,7 @@ td.code{font-weight:650} td.code span{display:block;font-weight:400;color:var(--
 td.why{color:var(--muted);font-size:13px;min-width:200px;max-width:460px;white-space:normal}
 .chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;background:var(--raise);color:var(--muted);white-space:nowrap}
 .chip.green{color:#070b1a;background:var(--act)} .chip.gold{color:var(--gold);background:rgba(245,196,81,.13)} .chip.red{color:var(--gold);background:rgba(245,196,81,.13);font-weight:700}
-.chip.long{color:var(--up);background:rgba(255,98,87,.14)} .chip.short{color:var(--down);background:rgba(47,224,181,.13)}
+.chip.long{color:var(--up);background:rgba(255,106,85,.14)} .chip.short{color:var(--down);background:rgba(53,227,156,.13)}
 .fold>summary{cursor:pointer;padding:12px 16px;font-size:13.5px;color:var(--act);list-style:none}
 summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:' +'} .fold[open]>summary::after{content:' −'}
@@ -190,21 +204,21 @@ summary::-webkit-details-marker{display:none}
 /* 衝對邊、衝錯邊:各自從中線往外長 */
 .duel{padding:2px 16px 12px;font-size:13.5px;color:var(--muted)} .duel b{color:var(--text)} .duel p{margin:8px 0 0} .dl{display:flex;justify-content:space-between} .dl b{font-size:20px} .db{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px} .db i,.db u{height:8px;border-radius:4px;min-width:3px} .db i{justify-self:end;background:var(--act)} .db u{background:var(--gold)}
 /* 我看好這檔 */
-.call{display:flex;gap:8px} .call button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;min-width:60px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font-weight:700;font-size:15px;white-space:nowrap;background:rgba(255,98,87,.14);color:var(--up)} .call button.s{background:rgba(47,224,181,.13);color:var(--down)} .call button.x{background:none;border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:13.5px}
-.call button:focus-visible{outline:2px solid var(--act);outline-offset:2px} .call.big{margin:10px 0} .call.big button{flex:1} .called{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--act);font-weight:650}
+.call{display:flex;gap:8px} .call button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;min-width:60px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font-weight:700;font-size:15px;white-space:nowrap;background:rgba(255,106,85,.14);color:var(--up)} .call button:not(.x){--n:9px;clip-path:polygon(0 0,calc(100% - var(--n)) 0,100% var(--n),100% 100%,var(--n) 100%,0 calc(100% - var(--n)));border-radius:0;box-shadow:inset 0 0 0 1px currentColor,inset 0 0 16px rgba(255,106,85,.3)} .call button.s{background:rgba(53,227,156,.13);color:var(--down)} .call button.s:not(.x){box-shadow:inset 0 0 0 1px currentColor,inset 0 0 16px rgba(53,227,156,.28)} .call button.x{background:none;border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:13.5px}
+.call button:focus-visible{outline:2px solid #fff;outline-offset:-4px} .call.big{margin:10px 0} .call.big button{flex:1} .called{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--act);font-weight:650}
 .askl{margin:0 0 4px;padding:0;list-style:none} .askl li{display:flex;align-items:center;gap:10px;padding:8px 0 8px 12px;border-top:1px solid var(--line);position:relative} .askl li::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--up)} .askl li.s::before{background:var(--down)}
 .askl .nm{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;min-height:44px;display:grid;align-content:center;line-height:1.35} .askl .nm:focus-visible{outline:2px solid var(--act);border-radius:8px} .askl .nm b{font-size:17px} .askl .nm small{font-size:13px;color:var(--muted)}
-.ask h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em} .ask .lnk{padding:4px 0 10px;font-size:14px}
+.ask h2{margin:0;font-size:26px;font-weight:300;letter-spacing:.02em} .ask .lnk{padding:4px 0 10px;font-size:14px}
 .card .strip{margin-bottom:14px} .card .strip>div:first-child{padding-left:16px}
 /* 三組模擬帳戶並排 */
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px} .trio button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;padding:12px 10px;border-radius:14px;background:var(--panel);display:grid;gap:2px;font-size:13px;color:var(--muted);border:1px solid transparent} .trio button.on{border-color:var(--act);background:var(--raise)} .trio button:focus-visible{outline:2px solid var(--act);outline-offset:2px} .trio b{font-size:14px;color:var(--text)} .trio i{font-style:normal;font-size:clamp(16px,4.6vw,24px);font-weight:750;letter-spacing:-.03em;line-height:1.3} .trio .few2 i{color:var(--muted)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px} .trio button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;padding:12px 10px;border-radius:4px;background:rgba(6,18,38,.82);border:1px solid rgba(96,180,255,.2);display:grid;gap:2px;font-size:13px;color:var(--muted)} .trio button.on{border-color:var(--act);background:var(--raise)} .trio button:focus-visible{outline:2px solid var(--act);outline-offset:2px} .trio b{font-size:14px;color:var(--text)} .trio i{font-style:normal;font-size:clamp(16px,4.6vw,24px);font-weight:750;letter-spacing:-.03em;line-height:1.3} .trio .few2 i{color:var(--muted)}
 /* 帳戶曲線 */
 .curve{position:relative;padding:4px 0 8px} .curve svg{display:block;width:100%;height:130px;overflow:visible}
 .curve .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
 @media (max-width:980px){ .cols{grid-template-columns:1fr} }
 @media (max-width:760px){
   .app{display:block}
-  .nav{position:fixed;z-index:9;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#080c18;border-top:1px solid var(--line)}
+  .nav{position:fixed;z-index:9;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#030a16;border-top:1px solid var(--wire)}
   .nav b.logo,.nav .d{display:none!important} .nav .m{display:flex}
   .nav button{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:12px;text-align:center}
   .nav button.on{background:none;color:var(--act)}
@@ -214,8 +228,7 @@ summary::-webkit-details-marker{display:none}
   .hero{grid-template-columns:1fr 1fr;grid-template-areas:"l r" "c c"}
   .pole.l{grid-area:l} .pole.r{grid-area:r} .pole .book{display:none}
   .ring{grid-area:c;height:300px;margin:-14px -14px 0}
-  .home{display:block;min-height:0} .mkt .ring{height:min(32vh,262px);margin:-6px -14px 0} .cnt{position:absolute;left:0;right:0;top:0;justify-content:space-between;margin:0;pointer-events:none} .cnt b{font-size:28px}
-  .core .word{font-size:46px} .core span{font-size:17px}
+  .home{display:block;min-height:0} .mkt .ring{height:min(42vh,350px);margin:-4px -14px 0} .lab{inset:0 0 calc(63px + env(safe-area-inset-bottom)) 0}
   .dir{font-size:22px;gap:8px} .dir svg{width:28px;height:28px} .who b{font-size:32px} .now{font-size:26px} .track{height:92px;margin-top:12px} .dots{margin:10px 0 12px}
   .strip>div{padding:10px 8px} .strip b{font-size:18px} .strip div>span{font-size:13px}
   .trow{grid-template-columns:22px repeat(3,minmax(0,1fr)) 40px;grid-template-areas:"s n n n r" ". e l t .";gap:3px 8px}
@@ -341,111 +354,226 @@ const ruleName = rk => (DT && DT.rules && DT.rules[rk] && DT.rules[rk].name) || 
 const ruleType = rk => RULE_TYPE[rk.split('_')[0]] || rk;
 const band = s => Math.abs(s) >= 80 ? '高(≥80)' : Math.abs(s) >= 60 ? '中(60–79)' : '低(<60)';
 const sideChip = s => s === 'long' ? '<span class="chip long">做多</span>' : '<span class="chip short">做空</span>';
-// ---------- 大盤光球 ----------
-// 每一顆光點就是一檔股票(掃了幾檔就有幾顆):紅=漲浮在上面，綠=跌沉在下面，水位就是漲跌家數比例。
-// 外圈是今天走到幾點。canvas 只建一次，離開畫面或切到背景就停，每秒最多 40 格，跑不順自動減少光點。
+// ---------- 量子腦 ----------
+// 一團神經是一個產業、一顆光點是一檔股票，顏色是這個產業的平均漲跌;強的浮在上面、弱的沉到下面，核心是大盤分數。
+// 外圈是今天大盤的走勢。冰藍色的線只是骨架，不代表漲跌。模擬帳戶用同一顆:一團是一天、一顆是一筆交易。
+// 用顯示卡畫(WebGL，沒有外部套件)，離開畫面或切到背景就停，跑不順自動降解析度。
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const Ring = (() => {
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'), TAU = Math.PI * 2, MAX = 720;
-  cv.setAttribute('aria-hidden', 'true');
-  let W = 0, H = 0, raf = 0, last = 0, clock = 0, born = 0, seen = true, up = .5, dn = .5, gUp = .5, gDn = .5, count = 420, prog = 0, focus = null, fAt = 0, fly = [], qi = 0, energy = 0, spin = 0, yaw = 0, q = 1, slow = 0, cnt = 0;
-  const glow = (c, core) => { const s = document.createElement('canvas'); s.width = s.height = 32; const x = s.getContext('2d'), r = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-    r.addColorStop(0, core); r.addColorStop(.22, c); r.addColorStop(.5, c + '40'); r.addColorStop(1, c + '00'); x.fillStyle = r; x.fillRect(0, 0, 32, 32); return s; };
-  const UP = glow('#ff5a4d', '#ffd9c2'), DN = glow('#22dcae', '#d6fff3'), FL = glow('#7d8bb5', '#cfd8f5');
-  const sparks = Array.from({length: 54}, (_, i) => ({k: (i * .618) % 1, a: (i * 2.399) % TAU, r: .25 + (i * .37) % .7, v: .22 + (i % 5) * .05}));
-  const R = () => Math.min(W * .39, H * .385);
-  const ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
-  function paint(){
-    const t = clock, r = R(), cx = W / 2, cy = H / 2, n = Math.max(60, Math.round(Math.min(MAX, count) * q)), intro = REDUCED.matches ? 1 : ease((t - born) / 1.5);
-    up += (gUp - up) * .05; dn += (gDn - dn) * .05; energy *= .94;
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-    const halo = (y, c, a) => { const h = g.createRadialGradient(cx, cy + y, 0, cx, cy + y, r * 1.35); h.addColorStop(0, c + a); h.addColorStop(1, c + '00'); g.fillStyle = h; g.fillRect(0, 0, W, H); };
-    halo(-r * .55, '#ff5a4d', up > dn ? '3a' : '1c'); halo(r * .55, '#22dcae', dn > up ? '3a' : '1c');
-    const tilt = .32, ct = Math.cos(tilt), st = Math.sin(tilt), P = [], big = W < 520 ? .95 : 1.3;
-    // 一道光波順著大盤方向掃過去:漲多往上、跌多往下
-    const beat = REDUCED.matches ? 9 : (t * .38 % 1) * 3.4 - 1.5, front = up > dn ? -beat : beat;
-    for(let i = 0; i < n; i++){
-      const y0 = (i + .5) / n * 2 - 1, th = i * 2.39996 + yaw, rr = Math.sqrt(1 - y0 * y0);
-      const x = Math.cos(th) * rr, z0 = Math.sin(th) * rr, swell = Math.sin(th * 2 + t * 1.3) * .035 + Math.sin(th * 3 - t * .9) * .025;
-      const v = (y0 + 1) / 2 + swell * Math.min(1, 4 * Math.min(up, dn)), kind = v < up ? 0 : v > 1 - dn ? 1 : 2;
-      const hit = Math.exp(-(((y0 - front) / .17) ** 2));
-      const br = 1 + hit * .07 + .035 * Math.sin(t * 1.6 + i * 1.7) + energy * .09 * Math.sin(i * 7) + (1 - intro) * (1.2 + (i * .618 % 1) * 2.4);
-      const y = y0 * ct - z0 * st, z = y0 * st + z0 * ct, per = 1 + z * .16, px = cx + x * r * br * per, py = cy + y * r * br * per;
-      const dc = Math.hypot(px - cx, (py - cy) * 1.25) / r, fade = Math.min(1, Math.max(.1, (dc - .3) * 2.4));     // 中間讓給文字
-      const al = Math.min(1, (.16 + .84 * ((z + 1) / 2) ** 1.5) * (1 + hit * 1.4)) * fade * intro * (kind === 2 ? .6 : 1);
-      P.push([px, py, z, kind, fade]); g.globalAlpha = al;
-      const s = (2.3 + 4.2 * (z + 1) / 2) * big * (1 + energy * .4 + hit * .75);
-      g.drawImage(kind === 0 ? UP : kind === 1 ? DN : FL, px - s, py - s, s * 2, s * 2);
+  const box = document.createElement('div'), cv = document.createElement('canvas'), hud = document.createElement('canvas'), g = hud.getContext('2d');
+  box.className = 'holo'; box.append(cv, hud); box.setAttribute('aria-hidden', 'true');
+  const TAU = Math.PI * 2, SLOTS = 36, UPC = 36, DNC = 37, WIRE = 38, CORE = 39, ICE = [.2, .56, 1], UP = [1, .3, .2], DN = [.05, .92, .4];
+  const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const ball = (s, r) => { const y = rnd(s) * 2 - 1, a = rnd(s + .37) * TAU, q = Math.sqrt(1 - y * y); return [Math.cos(a) * q * r, y * r, Math.sin(a) * q * r]; };
+  const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+  const VS = `precision highp float;
+  attribute vec4 A,B; attribute vec3 C; uniform mat3 R; uniform vec4 V,T; uniform vec3 F; uniform vec4 Z; uniform vec3 K[40]; uniform vec4 L[40]; varying vec3 c;
+  void main(){
+    int k=int(A.x+.5), j=int(A.z+.5); float t=T.x, s=C.x, id=C.y, kind=C.z, on=abs(A.x-Z.x)<.5?1.:0.;
+    vec3 p=K[k]*A.y+K[j]*A.w;
+    if(B.w>.5) p=normalize(p+1e-4)*mix(length(K[k]),length(K[j]),s)*(1.+.2*sin(3.1416*s));
+    p+=B.xyz*(1.+T.z*on*1.1);
+    if(kind<3.5){
+      p+=.011*vec3(sin(t*1.7+id*40.+p.y*6.),sin(t*1.3+id*70.+p.z*6.),sin(t*1.9+id*55.+p.x*6.));
+      p*=1.+.012*sin(t*1.25)+T.w*.05*sin(id*30.);
+      float q=smoothstep(id*.45,id*.45+.55,T.y); q=1.-(1.-q)*(1.-q)*(1.-q);
+      vec3 h=fract(sin(vec3(id*91.7,id*47.3+1.,id*73.1+2.))*43758.5)-.5; float w=(1.-q)*4.+(1.-q)*t*.6;
+      vec3 e=h*3.1+p*.25+.12*vec3(sin(t*3.+id*90.),cos(t*2.6+id*80.),sin(t*2.2+id*60.)); e.xz=mat2(cos(w),-sin(w),sin(w),cos(w))*e.xz;
+      p=mix(e,p,q);
     }
-    // 相鄰的光點連成螺旋網，只畫正面、同色的，每色一次畫完
-    if(q > .5) for(let c = 0; c < 2; c++){
-      g.beginPath();
-      for(let i = 0; i + 34 < n; i++) for(const s of [21, 34]){ const a = P[i], b = P[i + s]; if(a[3] === c && b[3] === c && a[2] > .05 && b[2] > .05 && a[4] > .25){ g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } }
-      g.globalAlpha = .2 * intro; g.lineWidth = .7; g.strokeStyle = c ? '#22dcae' : '#ff5a4d'; g.stroke();
-    }
-    // 上升與下沉的光流:哪一邊多，哪一邊的流就多
-    g.lineWidth = 1.4; g.lineCap = 'round';
-    const share = up / Math.max(.01, up + dn);
-    sparks.forEach((s, i) => {
-      const red = (i + .5) / sparks.length < share, d = red ? -1 : 1, k = (s.k + t * s.v) % 1, x = cx + Math.cos(s.a + t * .15) * r * s.r, y = cy + d * r * (Math.sqrt(1 - s.r * s.r) * .9 + k * .62), l = 5 + 13 * k;
-      g.globalAlpha = Math.sin(k * Math.PI) * .7 * intro; g.strokeStyle = red ? '#ff8a6b' : '#5ff0cc';
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - d * l); g.stroke();
+    vec3 v=R*p-F; float per=2.7/max(.7,2.7-v.z*.8), f=clamp(v.z*.5+.5,0.,1.);
+    gl_Position=vec4(v.xy*V.xy*per+V.zw,0.,1.);
+    vec4 a=L[k], b=L[j]; float d=mix(.13,1.,f*f), x, g; vec3 ice=L[38].rgb;
+    if(kind<.5){ x=fract(s*.5-t*.42*(.6+id)+id*9.); g=exp(-pow((x-.5)*11.,2.)); c=mix(a.rgb,ice,.12*s)*(.2+1.1*g)*abs(a.w)*A.z*.1; }
+    else if(kind<1.5){ float dir=a.w<0.?1.:-1.; x=fract(dir*s*.9-t*(.3+.35*id)+id*7.); g=exp(-pow((x-.5)*13.,2.)); c=mix(a.rgb,b.rgb,s)*(.13+1.8*g)*(1.-.72*s*s)*abs(a.w); }
+    else if(kind<2.5){ x=fract(s*.8-t*(.16+.2*id)+id*5.); g=exp(-pow((x-.5)*15.,2.)); c=mix(ice,mix(a.rgb,b.rgb,s),.7)*(.13+1.5*g)*max(abs(a.w),abs(b.w)); }
+    else if(kind<3.5){ x=fract(s*.6-t*.12*(.4+id)+id*5.); g=exp(-pow((x-.5)*16.,2.)); c=ice*(.13+1.*g); }
+    else c=a.rgb*abs(a.w)*s;
+    if(kind<3.5){ float dim=mix(1.,on>.5?(kind<.5?4.5:1.6):(kind>2.5?.25:.1),Z.x<-.5?0.:T.z); c*=d*dim*(1.+T.w*.8)*mix(1.,smoothstep(.12,.62,length(v.xy)),Z.z); }
+    if(Z.y>0.){ gl_PointSize=min(90.,s*Z.y*per*(1.+T.z*on*.35)); if(kind<.5) c=a.rgb*abs(a.w)*d*mix(1.,on>.5?1.3:.12,Z.x<-.5?0.:T.z)*(.75+.35*sin(t*2.+id*50.))*mix(1.,smoothstep(.12,.62,length(v.xy)),Z.z); else if(kind<3.5) c=a.rgb*abs(a.w)*.62*mix(1.,.25,Z.x<-.5?0.:T.z)*(1.-Z.z); }
+  }`;
+  const FS = `precision mediump float; varying vec3 c; uniform float M; void main(){ float i=1.; if(M>.5){ vec2 d=gl_PointCoord-.5; float r=dot(d,d)*4.; i=(exp(-r*5.)*.42+exp(-r*42.)*1.5)*smoothstep(1.,.7,r); } vec3 o=c*i; gl_FragColor=vec4(o,max(o.r,max(o.g,o.b))); }`;
+  const QV = 'attribute vec2 A; varying vec2 u; void main(){ u=A*.5+.5; gl_Position=vec4(A,0.,1.); }';
+  const QF = 'precision mediump float; varying vec2 u; uniform sampler2D X; uniform vec2 D; uniform float G; void main(){ vec4 o=texture2D(X,u)*.227; o+=(texture2D(X,u+D*1.385)+texture2D(X,u-D*1.385))*.316; o+=(texture2D(X,u+D*3.23)+texture2D(X,u-D*3.23))*.0703; gl_FragColor=o*G; }';
+  let gl = null, main, blur, U = {}, buf = {}, fb = [], fw = 0, fh = 0, sig = '', rsig = '';
+  let W = 0, H = 0, raf = 0, last = 0, clock = 0, seen = true, dpr = 1, q = 1, slow = 0, cnt = 0, bloom = true;
+  let G = [], lit = 1e9, prog = 0, trace = [], core = 0, hole = 0, big = false, focus = null, fAt = 0, fly = [], qi = 0, energy = 0, form = 0, labels = {};
+  let yaw = .6, pitch = .18, spin = 0, vp = 0, zoom = 1, zt = 1, sel = -1, burst = 0, F = [0, 0, 0], touched = -9, tap = null, turn = null;
+  // ---- 結構:只有產業或檔數變了才重建 ----
+  function build(){
+    const s = G.map(x => x.id + ':' + x.n).join() || '-'; if(!gl || s === sig) return; sig = s;
+    const ln = [], pt = [], near = G.map((a, i) => G.map((b, j) => [Math.hypot(...a.t.map((v, k) => v - b.t[k])), j]).filter(x => x[1] !== i).sort((x, y) => x[0] - y[0]).slice(0, 3).map(x => x[1]));
+    const strand = (n, f) => { for(let i = 0; i < n; i++) ln.push(...f(i / n), ...f((i + 1) / n)); };
+    const wob = (seed, amp) => { const a = ball(seed, amp), b = ball(seed + 3.1, amp * .55); return s => { const u = Math.sin(s * Math.PI), v = Math.sin(s * TAU); return [0, 1, 2].map(i => a[i] * u + b[i] * v); }; };
+    G.forEach((x, k) => {
+      const N = [[0, 0, 0]], den = 10 * Math.min(1, 4.2 / Math.sqrt(x.n));      // 檔數多的團把線畫淡一點，才看得出一顆一顆
+      for(let m = 0; m < x.n; m++){
+        const sd = k * 131.7 + m * 1.618 + 1, o = ball(sd, x.r * (.22 + .78 * Math.cbrt(rnd(sd + 9)))), id = rnd(sd + 5);
+        const pa = N.reduce((b, c) => { const d = Math.hypot(...c.map((v, i) => v - o[i])) + Math.hypot(...c) * .35; return d < b[0] ? [d, c] : b; }, [9, N[0]])[1], w = wob(sd + 20, x.r * .16);
+        strand(5, s => { const z = w(s); return [k, 1, den, 0, ...o.map((v, i) => v + (pa[i] - v) * s + z[i]), 0, s, id, 0]; });
+        for(let h = 0; h < 3; h++){ const e = ball(sd + 40 + h, x.r * (.16 + .2 * rnd(sd + h))), y = wob(sd + 60 + h, x.r * .05); strand(3, s => { const z = y(s); return [k, 1, den, 0, ...o.map((v, i) => v + e[i] * s + z[i]), 0, 1 - s, id, 0]; }); }
+        pt.push(k, 1, k, 0, ...o, 0, 5.5 + 5 * rnd(sd + 7), id, 0); N.push(o);
+      }
+      for(let m = 0; m < 5; m++){ const w = wob(k * 17 + m + 500, .2); strand(16, s => [k, 1 - s, CORE, s, ...w(s), 0, s, rnd(k * 7 + m + 80), 1]); }
+      for(const j of near[k]) for(let m = 0; m < 3; m++){ const w = wob(k * 23 + j * 3 + m + 900, .13); strand(14, s => [k, 1 - s, j, s, ...w(s), 1, s, rnd(k * 5 + j + m + 90), 2]); }
     });
-    // 時間圈
-    const cr = r * 1.24; g.lineWidth = 1.5; g.strokeStyle = '#8b9bff'; g.globalAlpha = .16; g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.stroke();
-    if(prog > 0){ const e = -Math.PI / 2 + TAU * Math.min(1, prog) * intro; g.globalAlpha = .85; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, cr, -Math.PI / 2, e); g.stroke();
-      if(prog < 1){ g.globalAlpha = 1; g.drawImage(FL, cx + Math.cos(e) * cr - 9, cy + Math.sin(e) * cr - 9, 18, 18); } }
-    g.globalCompositeOperation = 'source-over'; g.textBaseline = 'middle';
-    // 正在看的那一檔:光球上亮起來的那顆
-    if(focus){
-      const a = ease((t - fAt) / .7), d = focus.up ? -1 : 1, fx = cx + r * .66, fy = cy + d * r * .6, col = focus.up ? '#ff8d80' : '#6ff2d3';
-      g.strokeStyle = col;
-      for(let k = 0; k < 2; k++){ const p = REDUCED.matches ? .4 : (t * .55 + k * .5) % 1; g.globalAlpha = (1 - p) * .8 * a; g.lineWidth = 1.5; g.beginPath(); g.arc(fx, fy, 5 + p * 24, 0, TAU); g.stroke(); }
-      g.globalAlpha = a; g.drawImage(focus.up ? UP : DN, fx - 17, fy - 17, 34, 34); label(focus.text, fx + 6, fy + d * 27, col, a);
+    // 皮質:冰藍色的細線在外殼上蜿蜒，讓整顆看起來是一個腦
+    for(let m = 0; m < 300; m++){ let p = ball(m + 2000, 1), d = ball(m + 2300, 1); const r = .74 + .3 * rnd(m + 2600), id = rnd(m + 2700); const step = i => { const e = ball(m * 31 + i + 3000, .9); d = d.map((v, n) => v * .72 + e[n] * .5); const l = Math.hypot(...p.map((v, n) => v + d[n] * .13)); p = p.map((v, n) => (v + d[n] * .13) / l); return p.map((v, n) => v * r * [1.02, .93, .98][n]); };
+      let a = p.map((v, n) => v * r * [1.02, .93, .98][n]); for(let i = 0; i < 12; i++){ const b = step(i); ln.push(WIRE, 0, WIRE, 0, ...a, 0, i / 12, id, 3, WIRE, 0, WIRE, 0, ...b, 0, (i + 1) / 12, id, 3); a = b; } }
+    // 還沒有資料:一團沒有收斂的冰藍色光點，不代表任何股票
+    if(!G.length) for(let m = 0; m < 520; m++) pt.push(WIRE, 0, WIRE, 0, ...ball(m + 7000, 1), 0, 4 + 5 * rnd(m), rnd(m + 7300), 0);
+    // 核心:一小團打結的線
+    for(let m = 0; m < 60; m++){ const a = ball(m + 5000, .2), b = ball(m + 5100, .2), id = rnd(m + 5200); strand(8, s => { const u = s * TAU; return [CORE, 0, 5, 0, ...a.map((v, i) => v * Math.cos(u) + b[i] * Math.sin(u)), 0, s, id, 0]; }); }
+    pt.push(CORE, 0, CORE, 0, 0, 0, 0, 0, 64, .5, 2, CORE, 0, CORE, 0, 0, 0, 0, 0, 20, .2, 2);
+    put('ln', ln); put('pt', pt);
+  }
+  // 外圈:刻度是 09:00 到 13:30(一格 3 分鐘)，往外往內的光柱是大盤全體平均漲跌
+  function rings(){
+    const s = [prog.toFixed(3), trace.length, (trace[trace.length - 1] || [])[1], big].join(); if(!gl || s === rsig) return; rsig = s;
+    const a = [], b = [], seg = (o, k, r1, a1, r2, a2, i1, i2 = i1) => { const P = (r, t) => [Math.sin(t) * r, Math.cos(t) * r, 0]; o.push(k, 0, k, 0, ...P(r1, a1), 0, i1, 0, 4, k, 0, k, 0, ...P(r2, a2), 0, i2, 0, 4); };
+    for(let i = 0; i < 90; i++){ const t = i / 90 * TAU, on = i / 90 < prog, long = i % 10 === 0; seg(a, WIRE, 1.33, t, long ? 1.41 : 1.365, t, on ? 1.1 : .28); }
+    for(let i = 0; i < 180; i++) seg(a, WIRE, 1.33, i / 180 * TAU, 1.33, (i + 1) / 180 * TAU, i / 180 < prog ? .75 : .16);
+    const top = Math.max(1, ...trace.map(x => Math.abs(x[1])));
+    trace.forEach((x, i) => { const k = x[1] >= 0 ? UPC : DNC, t = x[0] * TAU, r = 1.24 + x[1] / top * .11, n = trace[i + 1]; seg(a, k, 1.24, t, r, t, .15, .75); if(n) seg(a, k, r, t, 1.24 + n[1] / top * .11, n[0] * TAU, 1); });
+    for(const [r, from, to, i] of [[1.12, .1, 2.2, .5], [1.12, 2.7, 3.3, .8], [1.12, 4, 5.6, .35], [1.16, .4, .7, .9], [1.16, 3.6, 4.9, .4]]) for(let m = 0; m < 40; m++) seg(b, WIRE, r, from + (to - from) * m / 40, r, from + (to - from) * (m + 1) / 40, i);
+    put('ra', a); put('rb', b);
+  }
+  function put(k, a){ const b = buf[k] = buf[k] || {b: gl.createBuffer()}; gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); b.n = a.length / 11; }
+  // 角度用代號固定，更新時才不會亂跳;高度是強弱排名，慢慢移過去
+  function place(){
+    const ord = [...G].sort((a, b) => b.v - a.v);
+    G.forEach((x, i) => { const y = G.length > 1 ? (1 - 2 * (ord.indexOf(x) + .5) / G.length) * .9 : .25, a = (parseInt(x.id, 10) || i) * 2.39996, r = Math.sqrt(1 - y * y); x.t = [Math.cos(a) * r, y, Math.sin(a) * r]; });
+    for(let it = 0; it < 50; it++) for(const a of G) for(const b of G){ if(a === b) continue; const dx = a.t[0] - b.t[0], dz = a.t[2] - b.t[2], d = Math.hypot(dx, a.t[1] - b.t[1], dz) || .01, w = (a.r + b.r) * 1.25; if(d < w){ const f = (w - d) / d * .18; a.t[0] += (dx || .01) * f; a.t[2] += (dz || .01) * f; const r = Math.sqrt(1 - a.t[1] ** 2), l = Math.hypot(a.t[0], a.t[2]) || 1; a.t[0] *= r / l; a.t[2] *= r / l; } }
+    G.forEach(x => { const s = 1 - x.r * .75; x.t = [x.t[0] * s, x.t[1] * s * .94, x.t[2] * s]; x.c = x.c || [...x.t]; });
+  }
+  const shade = (v, s) => mix([.45, .72, 1], v > 0 ? UP : DN, Math.min(1, Math.abs(v) / s));
+  function init(){
+    gl = cv.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance'}); if(!gl) return;
+    const prg = (v, f) => { const p = gl.createProgram(); for(const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]){ const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); } ['A', 'B', 'C'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || '繪圖程式錯誤'); return p; };
+    try{ main = prg(VS, FS); blur = prg(QV, QF); }catch(e){ console.warn(e.message); gl = null; return; }
+    U = {}; for(const n of ['R', 'V', 'T', 'F', 'Z', 'K', 'L', 'M']) U[n] = gl.getUniformLocation(main, n); for(const n of ['X', 'D', 'G']) U[n + 'q'] = gl.getUniformLocation(blur, n);
+    buf = {}; fb = []; fw = 0; sig = rsig = ''; buf.quad = {b: gl.createBuffer()}; gl.bindBuffer(gl.ARRAY_BUFFER, buf.quad.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+  }
+  // 手機切到背景時顯示卡資源會被收回，回來要重建
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; }); cv.addEventListener('webglcontextrestored', () => { init(); wake(); });
+  const rot = (y, x) => { const cy = Math.cos(y), sy = Math.sin(y), cx = Math.cos(x), sx = Math.sin(x); return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]; };       // 直行存放
+  const mul = (m, p) => [0, 1, 2].map(i => m[i] * p[0] + m[i + 3] * p[1] + m[i + 6] * p[2]);
+  const Rp = () => (big ? Math.min(W * .345, H * .31) : Math.min(W * .345, H * .355)) * zoom, mid = () => [W / 2, big ? H * .43 : hole ? H / 2 : H * .53];
+  function seat(p, m){ const v = mul(m, p).map((x, i) => x - F[i]), per = 2.7 / Math.max(.7, 2.7 - v[2] * .8), c = mid(), r = Rp(); return [c[0] + v[0] * per * r, c[1] - v[1] * per * r, v[2]]; }
+  function draw(k, mode){ const b = buf[k]; if(!b || !b.n) return; gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 44, 16); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 44, 32); gl.drawArrays(mode, 0, b.n); }
+  function scene(m, scale){
+    const c = mid(), r = Rp(), t = clock;
+    gl.useProgram(main); for(const i of [0, 1, 2]) gl.enableVertexAttribArray(i);
+    gl.uniformMatrix3fv(U.R, false, m); gl.uniform4f(U.V, r * 2 / W, r * 2 / H, c[0] / W * 2 - 1, 1 - c[1] / H * 2); gl.uniform4f(U.T, t, form, burst, energy); gl.uniform3f(U.F, ...F); gl.uniform4f(U.Z, sel, 0, hole, 0);
+    const K = new Float32Array(120), L = new Float32Array(160), set = (i, col, w) => L.set([...col, w], i * 4);
+    G.forEach((x, i) => { K.set(x.c, i * 3); const a = i < lit ? .62 + .5 * Math.min(1, Math.abs(x.v) / x.s) : .07; set(i, x.flat ? ICE : shade(x.v, x.s * .45), x.v < 0 ? -a : a); });
+    set(UPC, UP, 1); set(DNC, DN, 1); set(WIRE, ICE, 1); set(CORE, core ? mix(shade(core, 60), [1, 1, 1], .12) : ICE, .55 + Math.abs(core) / 160 + .12 * Math.sin(t * 2.4));
+    gl.uniform3fv(U.K, K); gl.uniform4fv(U.L, L);
+    gl.uniform1f(U.M, 0); draw('ln', gl.LINES);
+    gl.uniform1f(U.M, 1); gl.uniform4f(U.Z, sel, scale * Math.min(1.5, .55 + r / 260), hole, 0); draw('pt', gl.POINTS);
+    // 外圈正對著你，跟著手勢微微傾斜;內側兩道弧像陀螺儀一樣轉
+    const f = 1 - burst; if(f < .02) return;
+    gl.uniform1f(U.M, 0); gl.uniform4f(U.Z, -1, 0, 0, 0); gl.uniform3f(U.F, 0, 0, 0); set(WIRE, ICE, f * Math.min(1, form * 1.4)); set(UPC, UP, f * form); set(DNC, DN, f * form); gl.uniform4fv(U.L, L);
+    gl.uniformMatrix3fv(U.R, false, rot(Math.sin(yaw) * .16, pitch * .35)); draw('ra', gl.LINES);
+    const z = a => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1], mm = (a, b) => [0, 3, 6].flatMap(o => mul(a, b.slice(o, o + 3)));
+    for(const [a, x, s] of [[.5, 1.15, .32], [-.7, -1.05, -.24]]){ gl.uniformMatrix3fv(U.R, false, mm(rot(a, x), z(t * s))); draw('rb', gl.LINES); }
+  }
+  function quad(tex, dx, dy, gain){ gl.useProgram(blur); gl.bindBuffer(gl.ARRAY_BUFFER, buf.quad.b); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform2f(U.Dq, dx, dy); gl.uniform1f(U.Gq, gain); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  function target(){
+    const w = Math.max(2, cv.width >> 2), h = Math.max(2, cv.height >> 2); if(w === fw && h === fh) return; fw = w; fh = h; fb.forEach(x => { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); });
+    fb = [0, 1].map(() => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for(const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f}; });
+  }
+  function paint(){
+    if(!W) return; const m = rot(yaw, pitch); if(!gl) { hudPaint(m); return; }
+    build(); rings();
+    const to = (f, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); };
+    if(bloom){ target(); to(fb[0].f, fw, fh); scene(m, dpr / 4 * 1.5); for(const s of [1, 2.2]){ to(fb[1].f, fw, fh); quad(fb[0].t, s / fw, 0, 1.03); to(fb[0].f, fw, fh); quad(fb[1].t, 0, s / fh, 1.03); } }
+    to(null, cv.width, cv.height); scene(m, dpr); if(bloom) quad(fb[0].t, 0, 0, 1.25);
+    hudPaint(m);
+  }
+  // ---- 標籤:引線從神經團拉到兩側 ----
+  function hudPaint(m){
+    g.clearRect(0, 0, W, H); if(form > .75 && !hole){
+      const ord = G.filter(x => !x.flat).sort((a, b) => b.v - a.v), k = big ? 3 : 2, on = sel >= 0 ? [] : ord.length > 2 * k ? [...ord.slice(0, k), ...ord.slice(-k)] : ord, S = on.map(x => ({x, p: seat(x.c, m)}));
+      const lo = big ? 74 : H * .36, hi = H - (big ? H * .32 : 66);
+      for(const right of [false, true]){ let y0 = lo; S.filter(s => s.p[0] >= W / 2 === right).sort((a, b) => a.p[1] - b.p[1]).forEach((s, i, all) => { s.y = Math.max(y0, Math.min(s.p[1], hi - (all.length - 1 - i) * 42)); y0 = s.y + 42; s.right = right; }); }
+      const keep = {}; g.textBaseline = 'middle';
+      for(const s of S){ const id = s.x.id, tx = s.right ? W - 8 : 8, old = labels[id] || {x: tx, y: s.y, a: 0, k: s.right ? 1 : 0}, z = .13;
+        const L = keep[id] = {x: old.x + (tx - old.x) * z, y: old.y + (s.y - old.y) * z, a: old.a + (1 - old.a) * .08, k: old.k + ((s.right ? 1 : 0) - old.k) * z}, col = s.x.v > 0 ? '#ff8d7a' : s.x.v < 0 ? '#5df0b4' : '#a9d4ff', val = pct(s.x.v, 1);
+        g.font = '500 13px -apple-system,"PingFang TC","Noto Sans TC",sans-serif'; const w = Math.max(g.measureText(s.x.name).width, g.measureText(val).width + 8), lx = L.x - w * L.k, a = L.a * (.55 + .45 * Math.min(1, Math.max(0, s.p[2] + .6)));
+        g.globalAlpha = a; g.strokeStyle = 'rgba(120,190,255,.55)'; g.lineWidth = 1; const ex = lx + w * (1 - L.k), by = L.y + 17;
+        g.beginPath(); g.moveTo(lx, by); g.lineTo(lx + w, by); g.moveTo(ex, by); g.lineTo(ex + (s.p[0] - ex) * .35, by); g.lineTo(s.p[0], s.p[1]); g.stroke(); g.beginPath(); g.arc(s.p[0], s.p[1], 5, 0, TAU); g.stroke();
+        g.shadowColor = '#02060e'; g.shadowBlur = 6; g.fillStyle = '#d9ecff'; g.fillText(s.x.name, lx, L.y - 9); g.fillStyle = col; g.font = '650 14px -apple-system,"PingFang TC","Noto Sans TC",sans-serif'; g.fillText(val, lx + (w - g.measureText(val).width) * L.k, L.y + 7); g.shadowBlur = 0; }
+      labels = keep;
+      const fx = focus && sel < 0 ? G.find(x => x.name === focus.cat) : null;
+      if(fx){ const p = seat(fx.c, m), a = ease((clock - fAt) / .7), col = focus.up ? '#ff8d7a' : '#5df0b4'; g.strokeStyle = col;
+        for(let k = 0; k < 2; k++){ const e = REDUCED.matches ? .4 : (clock * .5 + k * .5) % 1; g.globalAlpha = (1 - e) * .9 * a; g.lineWidth = 1.5; g.beginPath(); g.arc(p[0], p[1], 6 + e * 26, 0, TAU); g.stroke(); } }
     }
-    fly = fly.filter(f => t - f.t0 < f.life);
-    for(const f of fly){ const k = (t - f.t0) / f.life, e = ease(k); label(f.text, f.x, f.y + f.d * e * r * .55, f.d < 0 ? '#ff8d80' : '#6ff2d3', Math.min(1, k * 8, (1 - k) * 3)); }
+    const R = Rp(); fly = fly.filter(f => clock - f.t0 < f.life); g.font = '650 13px -apple-system,sans-serif'; g.textBaseline = 'middle';
+    for(const f of fly){ const k = (clock - f.t0) / f.life; g.globalAlpha = Math.min(1, k * 8, (1 - k) * 3); g.fillStyle = f.d < 0 ? '#ff8d7a' : '#5df0b4'; g.fillText(f.text, f.x - g.measureText(f.text).width / 2, f.y + f.d * ease(k) * R * .55); }
     g.globalAlpha = 1;
   }
-  function label(text, x, y, col, a){
-    g.font = '650 13px -apple-system,"PingFang TC","Noto Sans TC",sans-serif';
-    const w = g.measureText(text).width + 18, X = Math.min(W - w / 2 - 4, Math.max(w / 2 + 4, x)), Y = Math.min(H - 15, Math.max(15, y));
-    g.globalAlpha = a; g.fillStyle = 'rgba(6,9,20,.88)'; g.beginPath(); g.roundRect ? g.roundRect(X - w / 2, Y - 13, w, 26, 13) : g.rect(X - w / 2, Y - 13, w, 26); g.fill();
-    g.fillStyle = col; g.fillText(text, X - w / 2 + 9, Y + .5);
-  }
-  function emit(text, isUp, life = 2.4){
-    if(REDUCED.matches || !W || fly.length > 7) return;
-    const n = qi++, d = isUp ? -1 : 1; fly.push({text, d, x: W / 2 + (((n * .618) % 1) - .5) * R() * 1.9, y: H / 2 + d * R() * .62, t0: clock, life});
+  function emit(text, isUp, life = 2.4){ if(REDUCED.matches || !W || fly.length > 7) return; const n = qi++, d = isUp ? -1 : 1; fly.push({text, d, x: W / 2 + (((n * .618) % 1) - .5) * Rp() * 1.7, y: H / 2 + d * Rp() * .6, t0: clock, life}); }
+  function step(dt){
+    clock += dt; energy *= .94; spin *= .955; vp *= .93; zoom += (zt - zoom) * .12;
+    const on = sel >= 0 && G[sel]; burst += ((on ? 1 : 0) - burst) * .09; if(!on && burst < .01) burst = 0;
+    form = Math.min(1, Math.max(0, form + (G.length ? dt / 1.7 : -dt)));
+    if(G.length === 0) form = Math.min(form, .02);
+    if(turn){ yaw += (turn[0] - yaw) * .1; pitch += (turn[1] - pitch) * .1; if(Math.abs(turn[0] - yaw) < .004) turn = null; }
+    else { yaw += ((on ? .1 : .16) + spin) * dt; pitch += vp * dt; if(!on && !ptr.size) pitch += (.18 + .07 * Math.sin(clock * .3) - pitch) * .01; }
+    pitch = Math.max(-1.35, Math.min(1.35, pitch));
+    G.forEach(x => { x.c = mix(x.c, x.t, .035); });
+    const f = on ? mul(rot(yaw, pitch), on.c) : [0, 0, 0]; F = mix(F, f, on && !turn ? .3 : .12);
   }
   function frame(now){
     raf = 0; if(!cv.isConnected || document.hidden || !seen) return;
-    raf = requestAnimationFrame(frame);
-    if(now - last < 24) return;
-    if(now - last > 42) slow++;
-    if(++cnt >= 50){ if(slow > 25 && q > .45) q *= .75; cnt = slow = 0; }
-    const dt = Math.min(.05, (now - last) / 1000); clock += dt; last = now; spin *= .95; yaw += (.16 + spin) * dt;
-    paint();
+    raf = requestAnimationFrame(frame); const gap = now - last; if(gap < (big || ptr.size ? 12 : 22)) return;
+    if(gap > 40) slow++; if(++cnt >= 45){ if(slow > 22){ if(q > .5){ q *= .75; size(); } else bloom = false; } cnt = slow = 0; }
+    last = now; step(Math.min(.05, gap / 1000)); paint();
   }
-  function wake(){ if(!cv.isConnected || !W) return; if(REDUCED.matches){ up = gUp; dn = gDn; paint(); return; } if(!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function size(){ const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if(!b.width) return; W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); paint(); wake(); }
-  if(window.ResizeObserver) new ResizeObserver(size).observe(cv);
-  if(window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if(seen) wake(); }).observe(cv);
+  function wake(){
+    if(!cv.isConnected || !W) return;
+    if(REDUCED.matches){ form = G.length ? 1 : 0; burst = sel >= 0 ? 1 : 0; zoom = zt; if(turn){ [yaw, pitch] = turn; turn = null; } G.forEach(x => { x.c = [...x.t]; }); F = sel >= 0 && G[sel] ? mul(rot(yaw, pitch), G[sel].c) : [0, 0, 0]; for(const k in labels) labels[k].a = 1; for(let i = 0; i < 60; i++) hudPaint(rot(yaw, pitch)); paint(); return; }
+    if(!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function size(){
+    const b = box.getBoundingClientRect(); if(!b.width) return; W = box.clientWidth; H = box.clientHeight; const d = Math.min(2, devicePixelRatio || 1); dpr = Math.max(.75, d * q);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); hud.width = Math.round(W * d); hud.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0); if(!gl && !main) init(); paint(); wake();
+  }
+  if(window.ResizeObserver) new ResizeObserver(() => { if(box.clientWidth !== W || box.clientHeight !== H) size(); }).observe(box);
+  if(window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if(seen) wake(); }).observe(box);
   document.addEventListener('visibilitychange', wake);
-  // 左右拖曳可以轉動光球;上下滑還是捲頁面
-  cv.style.touchAction = 'pan-y'; let px = null;
-  cv.addEventListener('pointerdown', e => { px = e.clientX; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if(px === null) return; yaw -= (e.clientX - px) / R(); spin = -(e.clientX - px) * .35; px = e.clientX; });
-  for(const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { px = null; });
+  // ---- 手勢:撥就轉(小顆時上下滑還是捲頁面)、兩指張開放大、點一團看細節 ----
+  const ptr = new Map(); let moved = 0, pinch = 0;
+  const gapOf = () => { const [a, b] = [...ptr.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  hud.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); if(ptr.size === 1) moved = 0; if(ptr.size === 2) pinch = gapOf() / zt; turn = null; hud.setPointerCapture(e.pointerId); wake(); });
+  hud.addEventListener('pointermove', e => {
+    const p = ptr.get(e.pointerId); if(!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+    if(ptr.size === 2){ if(big) zt = Math.max(.7, Math.min(4, gapOf() / pinch)); return; }
+    const r = Math.max(110, Rp()); yaw += dx / r; spin = dx * .3; if(big){ pitch += dy / r; vp = dy * .3; } if(REDUCED.matches) wake();
+  });
+  const up = e => {
+    if(!ptr.delete(e.pointerId) || e.type !== 'pointerup' || moved > 8 || ptr.size || !tap) return;
+    const b = box.getBoundingClientRect(), m = rot(yaw, pitch), x = (e.clientX - b.left) * W / b.width, y = (e.clientY - b.top) * H / b.height;
+    const hit = G.map(o => ({o, p: seat(o.c, m)})).filter(h => h.p[2] > -.15).map(h => ({o: h.o, d: Math.hypot(h.p[0] - x, h.p[1] - y) - h.o.r * Rp() * .5})).filter(h => h.d < 28).sort((a, b) => a.d - b.d)[0]; tap(hit ? hit.o.id : null);
+  };
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
+  hud.addEventListener('wheel', e => { if(!big) return; e.preventDefault(); zt = Math.max(.7, Math.min(4, zt * Math.exp(-e.deltaY * .002))); wake(); }, {passive: false});
   return {
-    mount(slot){ if(slot && cv.parentNode !== slot){ slot.prepend(cv); size(); } },
+    mount(slot){ if(slot && box.parentNode !== slot){ slot.prepend(box); size(); } },
     set(o){
-      if('split' in o){ gUp = o.split; gDn = 'down' in o ? o.down : 1 - o.split; }
-      if('count' in o) count = o.count;
-      if('prog' in o) prog = o.prog;
-      if('focus' in o && (o.focus && o.focus.text) !== (focus && focus.text)){ if(o.focus && !REDUCED.matches) spin = 5; focus = o.focus; fAt = clock; }
+      if('groups' in o){ const old = Object.fromEntries(G.map(x => [x.id, x.c])), pick = sel >= 0 && G[sel] ? G[sel].id : null, top = Math.max(.5, ...o.groups.map(x => Math.abs(x.v)));
+        G = o.groups.slice(-SLOTS).map(x => ({...x, s: x.s || top, r: .035 + .052 * Math.cbrt(x.n), c: old[x.id]})); place(); if(pick !== null) sel = G.findIndex(x => x.id === pick); }
+      if('prog' in o) prog = o.prog; if('trace' in o) trace = o.trace; if('core' in o) core = o.core; if('hole' in o) hole = o.hole ? 1 : 0; if('lit' in o) lit = o.lit;
+      if('big' in o && big !== o.big){ big = o.big; hud.style.touchAction = big ? 'none' : 'pan-y'; if(!big) zt = 1; labels = {}; }
+      if('focus' in o && (o.focus && o.focus.key) !== (focus && focus.key)){ if(o.focus && !REDUCED.matches) spin = 3; focus = o.focus; fAt = clock; }
       if(REDUCED.matches) wake();
     },
-    clear(){ fly = []; focus = null; born = clock; }, emit, kick(){ energy = Math.min(1, energy + .35); }
+    // 轉到正面、其他變暗、這一團炸開
+    select(id){ const i = G.findIndex(x => x.id === id); if(i === sel) return; sel = i; labels = {}; if(i < 0){ zt = 1; return wake(); }
+      const c = G[i].t, a = Math.atan2(-c[0], c[2]); turn = [yaw + Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)), Math.max(-1.1, Math.min(1.1, Math.asin(c[1] / (Math.hypot(...c) || 1)) * .8))]; zt = Math.min(3.1, .42 / G[i].r + .9); spin = vp = 0; energy = .6; wake(); },
+    clear(){ fly = []; focus = null; labels = {}; lit = 1e9; sel = -1; zt = 1; turn = null; }, emit, kick(){ energy = Math.min(1, energy + .3); }, onTap(f){ tap = f; }, collapse(){ form = 0; }, where: () => Object.fromEntries(G.map(x => [x.id, x.t]))
   };
 })();
 // 統計數字改變時滾動過去(價格、停損停利不做動畫，永遠直接顯示)
@@ -480,22 +608,22 @@ function stat(rows){
 
 // ---------- 畫面 ----------
 let LAST_HTML = '';
-const VIEWS = { radar: () => viewHome(), all: () => viewAll(), picks: () => viewPicks(), journal: () => viewJournal(), sim: () => viewSim(), team: () => viewTeam(), rules: () => viewRules(), ai: () => viewAI(), more: () => viewMore() };
+const VIEWS = { radar: () => viewHome(), brain: () => viewBrain(), all: () => viewAll(), picks: () => viewPicks(), journal: () => viewJournal(), sim: () => viewSim(), team: () => viewTeam(), rules: () => viewRules(), ai: () => viewAI(), more: () => viewMore() };
 function render(){
   const inMore = ['ai', 'team', 'rules', 'more'].includes(VIEW);
-  document.querySelectorAll('#nav button').forEach(b => { const on = b.dataset.v === VIEW || (b.dataset.v === 'more' && inMore); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-  renderTop(); document.getElementById('navAll').textContent = word() + '清單'; document.body.classList.toggle('halt', dayRisk().halt);
+  document.querySelectorAll('#nav button').forEach(b => { const on = b.dataset.v === VIEW || (b.dataset.v === 'radar' && VIEW === 'brain') || (b.dataset.v === 'more' && inMore); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  renderTop(); document.getElementById('navAll').textContent = word() + '清單'; document.body.classList.toggle('halt', dayRisk().halt); document.body.classList.toggle('inlab', VIEW === 'brain');
   const m = document.getElementById('main');
   let html;
   try{ html = VIEWS[VIEW](); }catch(e){ html = `<div class="card"><div class="empty">這一頁顯示失敗:${esc(e.message)}</div></div>`; }
-  html = haltBar() + html;
+  if(VIEW !== 'brain') html = haltBar() + html;
   const key = VIEW + html;
   if(key !== LAST_HTML){               // 內容沒變就不重畫，捲動位置、焦點、動畫都不會被打斷
     LAST_HTML = key; stopReplay();
-    const opened = new Set([...m.querySelectorAll('details[data-k][open]')].map(x => x.dataset.k)), sc = [...m.querySelectorAll('.scroll')].map(x => x.scrollLeft);
+    const opened = new Set([...m.querySelectorAll('details[data-k][open]')].map(x => x.dataset.k)), sc = [...m.querySelectorAll('.scroll')].map(x => x.scrollLeft), chips = (m.querySelector('.labc') || {}).scrollLeft;
     m.innerHTML = html;
     m.querySelectorAll('details[data-k]').forEach(x => { if(opened.has(x.dataset.k)) x.open = true; });
-    m.querySelectorAll('.scroll').forEach((x, i) => { if(sc[i]) x.scrollLeft = sc[i]; });
+    m.querySelectorAll('.scroll').forEach((x, i) => { if(sc[i]) x.scrollLeft = sc[i]; }); if(chips) m.querySelectorAll('.labc').forEach(x => { x.scrollLeft = chips; }); const chip = m.querySelector('.labc .on'); if(chip) chip.parentNode.scrollLeft = chip.offsetLeft - chip.parentNode.clientWidth / 2 + chip.offsetWidth / 2;
     stackTables(m); tickNums(m); bind();
   }
   const slot = document.getElementById('ring');
@@ -504,7 +632,8 @@ function render(){
 // 換頁:支援的瀏覽器用轉場，不支援就直接換
 function go(v, after, back){
   if(!back && v !== VIEW) history.pushState(null, '', v === 'radar' ? location.pathname + location.search : '#' + v);
-  const f = () => { VIEW = v; Ring.clear(); SHOW = 30; render(); window.scrollTo(0, 0); if(after) after(); };
+  const f = () => { VIEW = v; if(v !== 'brain') SEC = null; Ring.clear(); SHOW = 30; render(); window.scrollTo(0, 0); if(after) after();
+    const m = document.getElementById('main'); m.classList.remove('proj'); if(v !== 'brain'){ void m.offsetWidth; m.classList.add('proj'); } };      // 換頁時整頁由上往下投影出來一次
   if(document.startViewTransition && !REDUCED.matches) { const t = document.startViewTransition(f); for(const p of [t.ready, t.finished]) p.catch(() => {}); } else f();
   if(v === 'sim') setTimeout(replay, 260);
 }
@@ -590,10 +719,25 @@ let PICK = null, AUTO = !REDUCED.matches;        // AUTO:自動輪播，一碰�
 const curPick = xs => xs.find(p => pkey(p) === PICK) || xs[0];
 function setPick(k, byUser){ PICK = k; if(byUser) AUTO = false; render(); }
 function stepPick(d, byUser){ if(!byUser && !AUTO) return; const xs = topPicks(); if(xs.length) setPick(pkey(xs[(xs.indexOf(curPick(xs)) + d + xs.length) % xs.length]), byUser); }
+// 大盤走勢給外圈用:[走到今天的幾成, 全體平均漲跌%]
+const dayTrace = () => { const d = RADAR && MDAY[RADAR.date]; return ((d && d.series) || []).filter(x => isNum(x[3])).map(x => [Math.min(1, (hmMin(x[0]) - 540) / 270), x[3]]); };
+const sectors = () => ((RADAR && RADAR.stats && RADAR.stats.cats) || []).filter(c => isNum(c.avg));
+let SEC = null;          // 全螢幕時點開的產業代號
 function radarRing(){
-  const st = RADAR && RADAR.stats; if(!st){ Ring.set({split: .5, prog: 0, count: 420, focus: null}); return; }
-  const n = Math.max(1, st.up + st.down + (st.flat || 0)), p = curPick(topPicks());
-  Ring.set({split: st.up / n, down: st.down / n, count: n, prog: clockText().p, focus: p ? {text: `${p.name} ${pct(p.pct, 1)}`, up: p.side === 'long'} : null});
+  const st = RADAR && RADAR.stats, p = st && curPick(topPicks()), big = VIEW === 'brain';
+  Ring.set({big, hole: false, groups: sectors().map(c => ({id: c.cat, name: c.name, n: c.n, v: c.avg, s: 3})), core: (st && st.mood && st.mood.score) || 0, prog: st ? clockText().p || (RADAR.date !== tpeToday() ? 1 : 0) : 0, trace: dayTrace(), focus: p ? {key: pkey(p), cat: p.cat, up: p.side === 'long'} : null});
+  Ring.select(big ? SEC : null);
+}
+Ring.onTap(id => { if(VIEW === 'sim') return; SEC = id; VIEW === 'brain' ? render() : go('brain'); });
+// 全螢幕的大盤腦:點一團神經，看這個產業最強最弱是誰、名單裡有哪幾檔
+function viewBrain(){
+  const cs = sectors(), st = RADAR && RADAR.stats, md = st && st.mood, c = cs.find(x => x.cat === SEC); if(!c) SEC = null;
+  const mine = c ? (RADAR.longs || []).concat(RADAR.shorts || []).filter(p => p.cat === c.name) : [], one = (l, x) => `<div><span>${l}</span><b>${esc(x[1])}</b><i class="num ${cls(x[2])}">${pct(x[2], 1)}</i></div>`;
+  return `<section class="lab" aria-label="大盤腦"><div class="ring" id="ring"></div>
+    <div class="labt"><div>${md ? `<b class="${cls(md.side)}">${esc(md.label)}</b><span class="num">${md.score > 0 ? '+' : ''}${md.score}</span>` : '<b>等開盤</b>'}</div><button class="btn" data-act="labx">${c ? '看全部' : '關閉'}</button></div>
+    <div class="labp">${c ? `<h2>${esc(c.name)} <b class="num ${cls(c.avg)}">${pct(c.avg)}</b><small>平均漲跌</small></h2><div class="labs"><div><span>檔數</span><b class="num">${c.n}</b></div>${one('最強', c.top)}${one('最弱', c.bot)}</div>${mine.length ? `<div class="labm">${mine.map(p => `<button class="btn" data-detail="${esc(pkey(p))}">${esc(p.name)} ${p.side === 'long' ? '偏多' : '偏空'}</button>`).join('')}</div>` : ''}`
+      : `<p>${cs.length ? '一團是一個產業，一顆光點是一檔股票，顏色是產業平均漲跌。強的在上面，弱的在下面。用手轉、兩指放大、點一團炸開看。' : '開盤後，這團雲會收斂成今天的大盤。'}</p>`}
+      <div class="labc" role="group" aria-label="產業">${cs.map(x => `<button data-sec="${esc(x.cat)}" aria-pressed="${x.cat === SEC}" class="${x.cat === SEC ? 'on' : ''}">${esc(x.name)} <span class="num ${cls(x.avg)}">${pct(x.avg, 1)}</span></button>`).join('')}</div></div></section>`;
 }
 // 停損 → 進場 → 停利，長度就是距離(太懸殊時留位置給數字);左邊永遠是賠、右邊永遠是賺
 function track(pl, mini, last){
@@ -741,8 +885,10 @@ function verdict(){
 }
 function viewHome(){
   const st = RADAR && RADAR.stats, md = st && st.mood;
-  const orb = `<section class="mkt"><div class="ring" id="ring"><div class="core">${md ? `<b class="word ${md.side > 0 ? 'up' : md.side < 0 ? 'down' : ''}">${esc(md.label)}</b><span class="num">${tick('mood', md.score, {sign: 1})}${md.overheated ? '，過熱' : ''}</span>` : '<b class="word">等開盤</b>'}<small id="clock">${clockText().text}</small></div></div>
-    ${st ? `<div class="cnt"><span class="up"><b>${tick('up', st.up)}</b>漲</span><span class="down">跌<b>${tick('down', st.down)}</b></span></div>` : ''}</section>`;
+  const orb = `<section class="mkt"><div class="ring" id="ring"></div>
+    <div class="hud"><div class="word ${md ? cls(md.side) : ''}"><b>${md ? esc(md.label) : '等開盤'}</b>${md ? `<span class="num">${tick('mood', md.score, {sign: 1})}${md.overheated ? ' 過熱' : ''}</span>` : ''}<small id="clock">${clockText().text}</small></div>
+    ${st ? `<div class="cnt"><span class="up">漲 <b class="num">${tick('up', st.up)}</b></span><span class="down">跌 <b class="num">${tick('down', st.down)}</b></span></div>` : ''}</div>
+    <button class="btn xp" data-act="lab" aria-label="展開大盤腦"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>展開</button></section>`;
   return `<div class="home">${orb}<div class="side">${st ? radarAlerts() + ((topPicks()[0] || {}).vc === 'ok' ? verdict() : '') + deck() + riskBox() : '<div class="card"><div class="empty">09:01 開盤後開始更新</div></div>'}</div></div>`;
 }
 // ---------- 推薦清單:全部名單、產業、情緒走勢 ----------
@@ -882,8 +1028,8 @@ function curve(r){
     <div class="ends num"><span>${esc(mmdd(r.start))} 測試資金 ${r.capital.toLocaleString()}</span><span>${esc(mmdd(r.days[r.days.length - 1].date))}</span></div></div>`;
 }
 function simRing(){
-  const r = simData(); if(PLAYING) return;
-  Ring.set({split: r && r.trades ? r.wins / r.trades : .5, count: 420, prog: r && r.trades ? 1 : 0, focus: null});
+  const r = simData(); if(PLAYING) return; const ds = (r && r.days) || [];
+  Ring.set({big: false, hole: true, focus: null, core: 0, lit: 1e9, prog: ds.length ? 1 : 0, groups: ds.map((d, i) => ({id: String(i + 1), name: mmdd(d.date), n: d.trades.length, v: d.net, flat: simFew(r)})), trace: simFew(r || {days: []}) ? [] : ds.map((d, i) => [(i + 1) / ds.length, d.equity - r.capital])});
 }
 function viewSim(){
   const strict = SIMK === 'strict', r = simData(), has = r && (r.days || []).length;
@@ -933,7 +1079,7 @@ function replay(){
   const seq = r.days.flatMap((d, i) => d.trades.map(t => ({t, d: d.date, i: i + 1}))), n = seq.length; if(!n) return;
   const $ = id => document.getElementById(id), dur = Math.min(8000, 1800 + n * 90), t0 = performance.now();
   let k = 0, eq = r.capital, win = 0, loss = 0, w = 0, lastLab = 0;
-  Ring.clear(); Ring.set({split: .5, prog: .001});
+  simRing(); Ring.clear(); Ring.set({lit: 0, prog: .001});
   const put = i => { const net = eq - r.capital;
     $('sE').textContent = Math.round(eq).toLocaleString(); $('sN').textContent = money(net); $('sN').className = cls(net); $('sW').textContent = '+' + Math.round(win).toLocaleString(); $('sL').textContent = Math.round(loss).toLocaleString();
     $('sT').textContent = k; $('sR').textContent = k ? (w / k * 100).toFixed(0) + '%' : '—'; $('sP').textContent = pct(net / r.capital * 100, 1); $('sP').className = cls(net); $('sG').textContent = i; };
@@ -943,7 +1089,7 @@ function replay(){
     const p = Math.min(1, (now - t0) / dur), upto = Math.floor(p * n); let cur = null;
     while(k < upto){ cur = seq[k++]; eq += cur.t.net; cur.t.net > 0 ? (win += cur.t.net, w++) : loss += cur.t.net;
       if(now - lastLab > 260){ lastLab = now; Ring.emit(`${cur.t.net > 0 ? '+' : ''}${cur.t.net.toLocaleString()}`, cur.t.net > 0, 1.7); } Ring.kick(); }
-    if(cur){ put(cur.i); $('sD').textContent = `${mmdd(cur.d)} 餘額`; Ring.set({split: w / k}); }
+    if(cur){ put(cur.i); $('sD').textContent = `${mmdd(cur.d)} 餘額`; Ring.set({lit: cur.i}); }
     Ring.set({prog: p}); $('eq').style.clipPath = `inset(-10px ${(1 - p) * 100}% -10px 0)`;
     if(p < 1) PLAYING = requestAnimationFrame(step); else { PLAYING = 0; $('eq').style.clipPath = ''; simRing(); }
   };
@@ -1182,6 +1328,8 @@ function bind(){
   on('[data-detail]', b => { const k = b.dataset.detail; go('all', () => { const d = document.querySelector(`details.prow[data-k="${CSS.escape(k)}"]`); if(d){ for(let f = d.parentElement; f; f = f.parentElement) if(f.matches('details.fold')) f.open = true; d.open = true; d.scrollIntoView({block: 'start'}); } }); });
   on('[data-act=auto]', () => { AUTO = !AUTO; render(); });
   recBind(on); callBind(on);
+  on('[data-act=lab]', () => go('brain')); on('[data-act=labx]', () => { if(SEC){ SEC = null; render(); } else go('radar'); });
+  on('[data-sec]', b => { SEC = SEC === b.dataset.sec ? null : b.dataset.sec; render(); });
   const dk = document.getElementById('deck'), run = dk && dk.querySelector('.run');
   if(run) run.onanimationend = () => stepPick(1);
   if(dk){ let x0 = null; dk.ontouchstart = e => { x0 = e.touches[0].clientX; };      // 左右滑換下一檔
@@ -1199,6 +1347,7 @@ function bind(){
   if(amt) amt.onchange = () => { const v = Number(amt.value); if(v > 0){ AMOUNT = v; store.set(AMT_KEY, String(v)); render(); } };
 }
 VIEW = viewFromUrl();
+window.addEventListener('keydown', e => { if(e.key === 'Escape' && VIEW === 'brain'){ if(SEC){ SEC = null; render(); } else go('radar'); } });
 window.addEventListener('popstate', () => go(viewFromUrl(), null, true));
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.v));
 render();
