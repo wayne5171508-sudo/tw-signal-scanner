@@ -14,6 +14,8 @@
 推薦只是機械式篩選,目前回測還沒有站得住的多空分數規則,決策員最多給到「僅觀察」;要不要做由你判斷,不構成買賣建議。
 """
 
+import gzip
+import json
 import os
 
 import bias
@@ -23,6 +25,8 @@ DATA_DIR = "data"
 OUT_FILE = os.path.join(DATA_DIR, "market_radar.json")
 DAY_DIR = os.path.join(DATA_DIR, "market")
 INDEX_FILE = os.path.join(DAY_DIR, "index.json")
+K5_DIR = os.path.join(DATA_DIR, "market_k5")
+FAR_PCT = 3.0              # 出現後曾經走 3% 以上才算「衝」
 STATE_FILE = os.path.join(DATA_DIR, "mkt_state_today.json")   # 均價線歷史、開盤區間(只放盤中迴圈那台機器,不進 repo)
 TOP_N = 15                 # 做多、做空各挑幾檔
 QUOTA, MAX_STOP = 900_000, 2.5   # 阿文一天當沖額度(元);停損最遠離進場幾 %。資金 10 萬是拿來虧的上限,不是買股票的錢
@@ -255,6 +259,59 @@ def deep_check(q, side, k5, flags, hlc, mood, state):
             "flags": fl, "rng": day_range(q, hlc.get(q["code"])), "flow": q.get("flow"), "book": q.get("book"), "debate": db}
 
 
+def save_k5(today, picks, k5):
+    """收盤時把今天上過榜的 5 分K 存一份(格式同 bars5m),網頁的「我看好這檔」要用它結算。
+    另開資料夾:bars5m、bars5m_top 會被模擬帳戶讀進去,放那裡會改到舊帳戶的成績。"""
+    path = os.path.join(K5_DIR, f"{today}.json.gz")
+    old = {}
+    if os.path.exists(path):
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            old = json.load(f)["stocks"]
+    new = dict(old)
+    for code in {k.split("#")[0] for k in picks}:
+        bars = (k5.get(code) or (None,))[0] or []
+        if len(bars) > len((old.get(code) or {}).get("b") or []):          # 這輪沒抓到或比較短,就留原本的
+            new[code] = {"b": [[b["t"], b["o"], b["h"], b["l"], b["c"]] for b in bars]}
+    if new == old:
+        return
+    os.makedirs(K5_DIR, exist_ok=True)
+    with open(path + ".tmp", "wb") as f:
+        f.write(gzip.compress(json.dumps({"date": today, "stocks": new}, separators=(",", ":")).encode(), mtime=0))
+    os.replace(path + ".tmp", path)
+
+
+def day_index(day):
+    """一天的名單成績摘要(index.json 的一格)。"""
+    series = [(x[0], x[3]) for x in day["series"] if x[3] is not None]          # [時間, 全市場平均漲跌%]
+    at = lambda t: next((v for tm, v in reversed(series) if tm <= t), None)
+    def summ(side):
+        ks = [(k, p) for k, p in day["picks"].items() if p["first"]["side"] == side]
+        ps = [p for _, p in ks]
+        xs = [p["close"]["net"] for p in ps if (p.get("close") or {}).get("net") is not None]
+        ys = [p["plan_exit"]["net"] for p in ps if (p.get("plan_exit") or {}).get("net") is not None]
+        zs = [x for x in (slip_net(k, p) for k, p in ks) if x is not None]
+        far = [(p["mfe"], p["mae"]) for p in ps if p.get("mfe") is not None and p.get("mae") is not None]
+        # 名單從出現到收盤的漲跌,和同一段時間全市場平均比(都照推薦方向算,沒扣成本):兩個一樣就是沒有選股能力
+        vs = []
+        for p in ps:
+            c = p.get("close") or {}
+            a, b = at(p["first"]["t"]), at(c.get("t") or "99:99")
+            if c.get("move") is not None and a is not None and b is not None:
+                vs.append((c["move"], (b - a) * side))
+        return {"n_slip": len(zs), "slip_avg": round(sum(zs) / len(zs), 3) if zs else None,      # 上面照計畫出場、再扣滑價
+                "slip_win": round(sum(z > 0 for z in zs) / len(zs) * 100, 1) if zs else None,
+                "n": len(ps), "n_close": len(xs),
+                "avg_net": round(sum(xs) / len(xs), 3) if xs else None, "win": round(sum(x > 0 for x in xs) / len(xs) * 100, 1) if xs else None,
+                # 照卡片停損/停利/13:20 出場的成績(收盤後才完整)
+                "n_plan": len(ys), "plan_avg": round(sum(ys) / len(ys), 3) if ys else None,
+                "plan_win": round(sum(y > 0 for y in ys) / len(ys) * 100, 1) if ys else None,
+                "n_far": len(far), "far_ok": sum(a >= FAR_PCT for a, _ in far), "far_bad": sum(b <= -FAR_PCT for _, b in far),
+                "n_vs": len(vs), "move": round(sum(a for a, _ in vs) / len(vs), 3) if vs else None, "mkt": round(sum(b for _, b in vs) / len(vs), 3) if vs else None}
+    st = day["stats"]
+    return {"closed": bool(day.get("closed")), "long": summ(1), "short": summ(-1),
+            "up": st["up"], "down": st["down"], "avg_pct": st["avg_pct"], "mood": (st.get("mood") or {}).get("score")}
+
+
 def record(run_time, m, picks, qs, st, k5):
     """每天的推薦紀錄:第一次被推薦的時間/價格/方向/分數/觀測員結果、名單進出、之後漲跌、收盤結果。"""
     today, hm = run_time.strftime("%Y-%m-%d"), run_time.strftime("%H:%M")
@@ -327,22 +384,11 @@ def record(run_time, m, picks, qs, st, k5):
         day["closed"] = True
     team._write(path, day)
     idx = _load(INDEX_FILE, {"days": {}})
-    ps = [p for k, p in day["picks"].items()]
-    def summ(side):
-        xs = [p["close"]["net"] for p in ps if p["first"]["side"] == side and (p.get("close") or {}).get("net") is not None]
-        ys = [p["plan_exit"]["net"] for p in ps if p["first"]["side"] == side and (p.get("plan_exit") or {}).get("net") is not None]
-        zs = [x for x in (slip_net(k, p) for k, p in day["picks"].items() if p["first"]["side"] == side) if x is not None]
-        return {"n_slip": len(zs), "slip_avg": round(sum(zs) / len(zs), 3) if zs else None,      # 上面照計畫出場、再扣滑價
-                "slip_win": round(sum(z > 0 for z in zs) / len(zs) * 100, 1) if zs else None,
-                "n": sum(p["first"]["side"] == side for p in ps), "n_close": len(xs),
-                "avg_net": round(sum(xs) / len(xs), 3) if xs else None, "win": round(sum(x > 0 for x in xs) / len(xs) * 100, 1) if xs else None,
-                # 照卡片停損/停利/13:20 出場的成績(收盤後才完整)
-                "n_plan": len(ys), "plan_avg": round(sum(ys) / len(ys), 3) if ys else None,
-                "plan_win": round(sum(y > 0 for y in ys) / len(ys) * 100, 1) if ys else None}
     idx["cost_pct"], idx["select_from"] = team.COST_PCT, SELECT_FROM
-    idx.setdefault("days", {})[today] = {"closed": bool(day.get("closed")), "long": summ(1), "short": summ(-1),
-                                         "up": st["up"], "down": st["down"], "avg_pct": st["avg_pct"], "mood": (st["mood"] or {}).get("score")}
+    idx.setdefault("days", {})[today] = day_index(day)
     team._write(INDEX_FILE, idx)
+    if m >= 270:
+        save_k5(today, day["picks"], k5)
     return day
 
 

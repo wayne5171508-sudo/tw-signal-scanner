@@ -2420,7 +2420,7 @@ function dtTools(q){
     if(left <= 0) return '<span style="color:var(--muted)">今天已虧到上限,不做</span>';
     if(one > quota * 10000) return '<span style="color:var(--muted)">1 張就超過一天額度</span>';
     const lots = Math.max(1, Math.floor(quota * 10000 / 3 / one)), loss = lots * 1000 * (dist + p * (2 * DT_FEE + DT_TAX));
-    return `停損 ${fmtNum(stop)}(${(dist / p * 100).toFixed(2)}%)→ <b>${lots}</b> 張,碰到停損約虧 ${Math.round(loss).toLocaleString('en-US')} 元(測試資金的 ${(loss / cap / 100).toFixed(1)}%)${loss > left ? ',<b>會超過今天還能虧的金額</b>' : ''}`;
+    return `停損 ${fmtNum(stop)}(${(dist / p * 100).toFixed(2)}%)→ <b>${lots}</b> 張,碰到停損約虧 ${Math.round(loss).toLocaleString('en-US')} 元(測試資金的 ${(loss / cap / 100).toFixed(1)}%)`;
   };
   const posHtml = `<div class="dtrow"><div class="dtlab">部位試算 <span style="color:var(--muted)">測試資金</span> <input type="number" min="1" step="10" value="${cap}" onchange="dtSet('dt_capital', this.value)" aria-label="測試資金(萬元)"> 萬,一天額度 <input type="number" min="1" step="10" value="${quota}" onchange="dtSet('dt_quota', this.value)" aria-label="一天當沖額度(萬元)"> 萬</div>
     <div style="font-size:12.5px;line-height:1.7"><div>做多:${size(supTarget, 'long')}</div><div>做空:${size(resTarget, 'short')}</div></div>
