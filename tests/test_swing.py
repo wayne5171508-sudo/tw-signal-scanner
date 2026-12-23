@@ -41,3 +41,9 @@ def test_cost_dividend_and_delist():
     assert one("1102", prep(W, {"1102": {x: 45.}})) > -.01
     for k in ("c", "o", "chg"): W[k].loc[x:, "1103"] = np.nan  # 從此沒交易
     assert one("1103", prep(W)) < -.1
+
+
+def test_limit_seven_percent_before_june_2015():
+    ref = pd.DataFrame({"1111": [100., 100.]}, index=["2015-05-29", "2015-06-01"])
+    assert list(swing.lim(ref, True)["1111"]) == [107., 110.]
+    assert list(swing.lim(ref, False)["1111"]) == [93., 90.]

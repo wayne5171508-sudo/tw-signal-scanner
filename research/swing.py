@@ -70,10 +70,14 @@ def run(P,rev,dis,a,b,picker,cost=True,k=K,reb=None):
     return pd.Series(out),names,float(np.mean(turn[1:]))
 def ann(x,per=12): return ((1+x).prod()**(per/len(x))-1)*100
 def tval(x): return x.mean()/x.std()*len(x)**.5
+def lim(ref,up):
+    """漲跌停價;2015-06-01 以前是 7%。"""
+    p=np.where(ref.index<"2015-06-01",.07,.10)[:,None]; x=ref.values*(1+p if up else 1-p); t=study.tick(x)
+    return pd.DataFrame(np.round((np.floor(x/t+1e-6) if up else np.ceil(x/t-1e-6))*t,2),ref.index,ref.columns)
 def prep(W,ex,dis):
     o,c,chg,val=W["o"],W["c"],W["chg"],W["val"]; ref,odd=fill_ref(c,o,chg,ex); ret=c/ref-1
     return {"o":o,"c":c,"ref":ref,"ret":ret,"lr":np.log1p(ret.clip(lower=-.99)),"av":val.fillna(0).rolling(20,min_periods=20).mean().shift(1),"pc":c.ffill(limit=5).shift(1),
-            "up":pd.DataFrame(study.lim(ref.values,True),c.index,c.columns),"dn":pd.DataFrame(study.lim(ref.values,False),c.index,c.columns),"dis":dis,"odd":odd}
+            "up":lim(ref,True),"dn":lim(ref,False),"dis":dis,"odd":odd}
 def allowed(P,i): return (P["av"].iloc[i]>=1e8)&(P["pc"].iloc[i]>=10)&~P["dis"].iloc[i]&P["o"].iloc[i].notna()&(P["o"].iloc[i]<P["up"].iloc[i]-1e-6)
 def bench(b50,reb):
     if b50 is None: return None
