@@ -23,7 +23,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:6px}
 .up{color:var(--up)} .down{color:var(--down)} .mut{color:var(--muted)} .warnc{color:var(--gold)} .goodc{color:var(--act)}
 /* 玻璃後面的光:首頁那顆腦的模糊快照，不另外跑動畫 */
-#fog{position:fixed;z-index:-1;left:0;top:0;width:48px;height:96px;filter:blur(5px);transform-origin:0 0;transform:scale(calc(100vw / 48px),calc(100vh / 96px));opacity:.75;pointer-events:none;transition:opacity .4s} body:not(:has(.home)) #fog{opacity:.36} .halt #fog{display:none}
+#fog{position:fixed;z-index:-1;left:0;top:0;width:48px;height:96px;filter:blur(5px);transform-origin:0 0;opacity:.75;pointer-events:none;transition:opacity .4s} body:not(:has(.home)) #fog{opacity:.36} .halt #fog{display:none}
 .app{display:flex;min-height:100vh}
 /* 導覽:桌機在左、手機在底部 */
 .nav{width:172px;flex:none;position:sticky;top:0;height:100vh;padding:22px 12px;display:flex;flex-direction:column;gap:4px}
@@ -542,7 +542,7 @@ const Ring = (() => {
     g.globalAlpha = 1;
   }
   function emit(text, isUp, life = 2.4){ if(REDUCED.matches || !W || fly.length > 7) return; const n = qi++, d = isUp ? -1 : 1; fly.push({text, d, x: W / 2 + (((n * .618) % 1) - .5) * Rp() * 1.7, y: H / 2 + d * Rp() * .6, t0: clock, life}); }
-  function toward(T, k){ const d = M.reduce((s, x, i) => s + x * T[i], 0); if(d < -.9) M = mm(rot(.05, .04), M); M = orth(mix(M, T, k)); return d > 2.9995; }      // 剛好差半圈時推一下，不然會卡住
+  function toward(T, k){ const d = M.reduce((s, x, i) => s + x * T[i], 0); if(d < -.9) M = mm(rot(k * .8, k * .6), M); M = orth(mix(M, T, k)); return d > 2.9995; }      // 剛好差半圈時推一下，不然會卡住
   function pulse(a){ wave = .04; amp = a; beat = clock + 9 - Math.abs(core) * .05; }
   function step(dt){
     const k = r => 1 - Math.exp(-dt * r); clock += dt; energy *= .94; zoom += (zt - zoom) * k(7.5); heat += ((ptr.size === 1 || over ? 1 : 0) - heat) * k(9);
@@ -561,7 +561,7 @@ const Ring = (() => {
   }
   function frame(now){
     raf = 0; if(!cv.isConnected || document.hidden || !seen) return;
-    raf = requestAnimationFrame(frame); const gap = now - last; if(gap < (big || ptr.size || Math.hypot(...w) > .08 ? 12 : 22)) return;
+    raf = requestAnimationFrame(frame); const gap = now - last; if(gap < (big || clock - free < 7 ? 12 : 22)) return;      // 手撥完到轉正這段跑滿 60 格，其他時候省電
     if(gap > 40) slow++; if(++cnt >= 45){ if(slow > 22){ if(q > .5){ q *= .75; size(); } else bloom = false; } cnt = slow = 0; }
     last = now; step(Math.min(.05, gap / 1000)); paint();
   }
@@ -577,6 +577,7 @@ const Ring = (() => {
   if(window.ResizeObserver) new ResizeObserver(() => { if(box.clientWidth !== W || box.clientHeight !== H) size(); }).observe(box);
   if(window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if(seen) wake(); }).observe(box);
   document.addEventListener('visibilitychange', wake);
+  const cover = () => { fog.canvas.style.transform = `scale(${innerWidth / 48},${innerHeight / 96})`; }; cover(); addEventListener('resize', cover);
   // ---- 手勢:往哪撥就往哪轉、放手會滑行、兩指張開放大、點一團看細節 ----
   const ptr = new Map(); let moved = 0, pinch = 0, at = 0;
   const aim = e => { const b = box.getBoundingClientRect(); hand = [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
@@ -588,7 +589,7 @@ const Ring = (() => {
     const r = Math.max(110, Rp()), n = performance.now(), v = 1000 / Math.max(8, n - at) / r; at = n; w = mix(w, [dy * v, dx * v].map(x => Math.max(-12, Math.min(12, x))), .4); M = orth(mm(rot(dx / r, dy / r), M)); if(REDUCED.matches) wake();
   });
   const up = e => {
-    if(!ptr.delete(e.pointerId)) return; if(performance.now() - at > 90) w = [0, 0]; if(e.type !== 'pointerup' || moved > 8 || ptr.size || !tap) return;      // 停住才放手就不滑
+    if(!ptr.delete(e.pointerId)) return; if(performance.now() - at > 90) w = [0, 0]; if(REDUCED.matches && sel < 0 && !ptr.size && moved > 8){ M = rot(Math.atan2(M[6], M[8]), .18); wake(); } if(e.type !== 'pointerup' || moved > 8 || ptr.size || !tap) return;      // 停住才放手就不滑
     aim(e); pulse(.8); const [x, y] = hand, m = M;
     const hit = G.map(o => ({o, p: seat(o.c, m)})).filter(h => h.p[2] > -.15).map(h => ({o: h.o, d: Math.hypot(h.p[0] - x, h.p[1] - y) - h.o.r * Rp() * .5})).filter(h => h.d < 28).sort((a, b) => a.d - b.d)[0]; tap(hit ? hit.o.id : null);
   };
@@ -599,7 +600,8 @@ const Ring = (() => {
     set(o){
       if('groups' in o){ const old = Object.fromEntries(G.map(x => [x.id, x.c])), pick = sel >= 0 && G[sel] ? G[sel].id : null, top = Math.max(.5, ...o.groups.map(x => Math.abs(x.v)));
         cut = Math.max(0, o.groups.length - SLOTS); G = o.groups.slice(-SLOTS).map(x => ({...x, s: x.s || top, r: .035 + .052 * Math.cbrt(x.n), c: old[x.id]})); place(); if(pick !== null) sel = G.findIndex(x => x.id === pick); }
-      if('prog' in o) prog = o.prog; if('trace' in o) trace = o.trace; if('core' in o) core = o.core; if('hole' in o) hole = o.hole ? 1 : 0; if('lit' in o) lit = o.lit - cut;
+      if('prog' in o) prog = o.prog; if('trace' in o) trace = o.trace; if('core' in o) core = o.core; if('hole' in o){ hole = o.hole ? 1 : 0; hud.style.touchAction = hole ? 'pan-y' : 'none'; }      // 模擬帳戶的球在頁面中間，上下滑要留給捲頁面
+      if('lit' in o) lit = o.lit - cut;
       if('big' in o && big !== o.big){ big = o.big; if(!big) zt = 1; labels = {}; }
       if('focus' in o && (o.focus && o.focus.key) !== (focus && focus.key)){ if(o.focus && !REDUCED.matches) w = [0, 3]; focus = o.focus; fAt = clock; }
       if('stamp' in o && o.stamp !== stamp){ if(stamp) pulse(1); stamp = o.stamp; }
