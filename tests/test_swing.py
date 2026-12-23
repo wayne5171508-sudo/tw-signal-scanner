@@ -20,6 +20,9 @@ def prep(W, ex=None):
 def test_no_signal_no_excess_and_no_lookahead():
     W = world(); P = prep(W)
     res, rd, pool, _, _ = swing.suite(P, {}, "2015-09-01", "2016-11-30")
+    assert {r['rule'] for r in res} >= {'sue_rev', 'volmom'}
+    d = list(P['c'].index); fake = {x: {c: 1. for c in P['c'].columns} for x in d}
+    tr = swing.trust11(P, fake, '2015-09-01', '2016-11-30', None); assert tr['avg_n'] == 5 and tr['net_ann'] < tr['gross_ann']
     assert abs(np.mean(rd)) < 3 * np.std(rd) / len(rd) ** .5 + .05
     R = swing.rebal_days(list(P["c"].index))[12]; i = list(P["c"].index).index(R)
     a = swing.rank_signals(P, {}, R, i)[0]["mom"]

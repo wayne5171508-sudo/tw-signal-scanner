@@ -42,6 +42,8 @@ def rank_signals(P,rev,R,i):
     M=pd.concat([g(k) for k in range(15)],axis=1); one=M[0]/M[12].where(M[12]>0)-1
     b=M[[12,13,14]].sum(axis=1,min_count=3); s["rev_yoy"]=(M[[0,1,2]].sum(axis=1,min_count=3)/b.where(b>0)-1).where(one>0)
     h=M[list(range(12))]; s["rev_high"]=one.where((M[0]>=h.max(axis=1))&(h.notna().sum(axis=1)==12))
+    dd=pd.concat([g(k)-g(k+12) for k in range(12)],axis=1); sd=dd.std(axis=1); s["sue_rev"]=(dd[0]/sd.where(sd>0)).where(dd.notna().sum(axis=1)==12)
+    v=ret.iloc[i-60:i]; up=np.expm1(lr.iloc[i-60:i].sum()); s["volmom"]=(up/v.std()).where((v.notna().sum()>=55)&(up>0))
     return s,M[0].notna()&M[12].notna()
 def run(P,rev,dis,a,b,picker,cost=True,k=K,reb=None):
     """回傳 每期 Series(以換股日為索引)、每期名單、換手率。每檔期間報酬 = 開盤進到下次換股開盤,續抱不收成本。"""
@@ -66,31 +68,43 @@ def run(P,rev,dis,a,b,picker,cost=True,k=K,reb=None):
             r.append(g-1)
         turn.append(len(set(cur)-prev)/max(1,len(cur))); prev=set(cur); out[R]=np.mean(r) if r else 0.; names[R]=cur
     return pd.Series(out),names,float(np.mean(turn[1:]))
-def ann(x): return ((1+x).prod()**(12/len(x))-1)*100
+def ann(x,per=12): return ((1+x).prod()**(per/len(x))-1)*100
 def tval(x): return x.mean()/x.std()*len(x)**.5
 def prep(W,ex,dis):
     o,c,chg,val=W["o"],W["c"],W["chg"],W["val"]; ref,odd=fill_ref(c,o,chg,ex); ret=c/ref-1
     return {"o":o,"c":c,"ref":ref,"ret":ret,"lr":np.log1p(ret.clip(lower=-.99)),"av":val.fillna(0).rolling(20,min_periods=20).mean().shift(1),"pc":c.ffill(limit=5).shift(1),
             "up":pd.DataFrame(study.lim(ref.values,True),c.index,c.columns),"dn":pd.DataFrame(study.lim(ref.values,False),c.index,c.columns),"dis":dis,"odd":odd}
+def allowed(P,i): return (P["av"].iloc[i]>=1e8)&(P["pc"].iloc[i]>=10)&~P["dis"].iloc[i]&P["o"].iloc[i].notna()&(P["o"].iloc[i]<P["up"].iloc[i]-1e-6)
+def bench(b50,reb):
+    if b50 is None: return None
+    idx=(b50.c/b50.ref).cumprod(); op=lambda R: idx.index.get_loc(R)-1     # 用換股日前一天收盤近似
+    return pd.Series({R:idx.iloc[op(reb[j+1])]/idx.iloc[op(R)]-1 for j,R in enumerate(reb[:-1])})
+def row(n,net,gross,pool,b5,names,tn,per=12):
+    ex=net-pool; eq=(1+net).cumprod(); yr=(ex.groupby(ex.index.str[:4]).mean()*100).round(2)
+    return dict(rule=n,periods=len(net),net_ann=round(ann(net,per),1),gross_ann=round(ann(gross,per),1),pool_ann=round(ann(pool,per),1),
+        b50_ann=None if b5 is None else round(ann(b5,per),1),ex_m=round(ex.mean()*100,2),t=round(tval(ex),2),mdd=round((eq/eq.cummax().clip(lower=1)-1).min()*100),turn=round(tn*100),avg_n=round(np.mean([len(x) for x in names.values()]),1),years=yr.to_dict())
+def trust11(P,trust,a,b,b50):
+    c=P["c"]; days=list(c.index); reb=[d for d in days if a<=d<=b][::11]
+    def pk(R,i):
+        x=pd.Series(trust[days[i-1]],dtype=float).reindex(c.columns)*c.iloc[i-1]; return list(x.where(allowed(P,i)&(x>0)).dropna().sort_values(ascending=False,kind="stable").index[:5])
+    (net,names,tn),gross=run(P,None,None,a,b,pk,reb=reb),run(P,None,None,a,b,pk,cost=False,reb=reb)[0]
+    pool=run(P,None,None,a,b,lambda R,i:list(c.columns[allowed(P,i)]),cost=False,reb=reb)[0]
+    return row("trust11",net,gross,pool,bench(b50,reb),names,tn,252/11)
 def suite(P,rev,a,b,only=None,b50=None):
     c=P["c"]; days=list(c.index); reb=[d for d in rebal_days(days) if a<=d<=b]; S,ok,hasrev={}, {}, {}
     for R in reb:
         i=days.index(R); S[R],hasrev[R]=rank_signals(P,rev,R,i)
-        ok[R]=(P["av"].iloc[i]>=1e8)&(P["pc"].iloc[i]>=10)&~P["dis"].iloc[i]&P["o"].iloc[i].notna()&(P["o"].iloc[i]<P["up"].iloc[i]-1e-6)
+        ok[R]=allowed(P,i)
         S[R]["combo"]=-(S[R]["rev_yoy"].where(ok[R]).rank(ascending=False)+S[R]["mom"].where(ok[R]).rank(ascending=False))
     pool={v:run(P,rev,None,a,b,lambda R,i:list(c.columns[ok[R]&(hasrev[R] if v else True)]),cost=False)[0] for v in(False,True)}
-    b5=None
-    if b50 is not None:
-        lr=(b50.c/b50.ref); idx=lr.cumprod(); op=lambda R: idx.index.get_loc(R)-1     # 用換股日前一天收盤近似
-        b5=pd.Series({R:idx.iloc[op(reb[j+1])]/idx.iloc[op(R)]-1 for j,R in enumerate(reb[:-1])})
+    b5=bench(b50,reb)
+    RV=("rev_yoy","rev_high","combo","sue_rev")
     res=[]
-    for n in("rev_yoy","rev_high","mom","hi120","lowvol","combo"):
+    for n in("rev_yoy","rev_high","mom","hi120","lowvol","combo","sue_rev","volmom"):
         if only and n not in only: continue
         pk=lambda R,i: list(S[R][n].where(ok[R]).dropna().sort_values(ascending=False,kind="stable").index[:K])
         net,names,tn=run(P,rev,None,a,b,pk); gross=run(P,rev,None,a,b,pk,cost=False)[0]
-        ex=net-pool[n in("rev_yoy","rev_high","combo")]; yr=(ex.groupby(ex.index.str[:4]).mean()*100).round(2)
-        eq=(1+net).cumprod(); res.append(dict(rule=n,periods=len(net),net_ann=round(ann(net),1),gross_ann=round(ann(gross),1),pool_ann=round(ann(pool[n in("rev_yoy","rev_high","combo")]),1),
-            b50_ann=None if b5 is None else round(ann(b5),1),ex_m=round(ex.mean()*100,2),t=round(tval(ex),2),mdd=round((eq/eq.cummax().clip(lower=1)-1).min()*100),turn=round(tn*100),avg_n=round(np.mean([len(x) for x in names.values()]),1),years=yr.to_dict()))
+        res.append(row(n,net,gross,pool[n in RV],b5,names,tn))
     rng=np.random.default_rng(1); rd=[]
     for _ in range(200 if not only else 0):
         x=run(P,rev,None,a,b,lambda R,i:list(rng.choice(c.columns[ok[R]],K,replace=False)),cost=False)[0]-pool[False]; rd.append(x.mean()*100)
@@ -105,6 +119,7 @@ def main(seg,only):
             if code in cols and len(z)==2: dis.loc[study.roc(z[0]):study.roc(z[1]),code]=True
     b50=bench0050(warm,b); x=e["0050"].reindex(b50.index); b50["ref"]=x.where(x.notna(),b50.ref)
     P=prep(W,e,dis); res,rd,pool,b5,n=suite(P,json.load(open("rev.json")),a,b,only,b50)
+    if not only or "trust11" in only: res.append(trust11(P,json.load(open("trust.json")),a,b,b50))
     print(seg,"交易日",len(idx),"池平均",n,"減資等不比價格數",P["odd"],"0050 缺參考價",int(b50.ref.isna().sum()))
     print("全池等權年化 %.1f  0050 含息年化 %.1f  相關 %.2f"%(ann(pool),ann(b5),pool.corr(b5)))
     if rd: print("隨機 200 次 每期超額平均 %.3f%% 標準差 %.3f"%(np.mean(rd),np.std(rd)))
