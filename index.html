@@ -10,7 +10,7 @@
 /* 左紅右綠:左邊永遠是多方/賺，右邊永遠是空方/賠(台股紅漲綠跌)。冰藍色只用在操作元件和骨架，不代表漲跌 */
 :root{
   color-scheme:dark;
-  --bg:#02060e; --panel:#071325; --raise:#0c2140; --line:#17365e; --text:#eaf5ff; --muted:#8ea8c6; --wire:rgba(96,180,255,.34);
+  --bg:#02060e; --panel:rgba(20,58,108,.38); --raise:rgba(46,108,186,.24); --line:rgba(96,164,240,.2); --glass:linear-gradient(155deg,rgba(150,210,255,.13),rgba(90,160,255,.03) 38%,rgba(60,130,240,.08)),rgba(5,16,36,.5); --text:#eaf5ff; --muted:#a4bcd8; --wire:rgba(96,180,255,.34);
   --up:#ff6a55; --up2:#ffb067; --down:#35e39c; --down2:#93ffd2; --act:#5cb8ff; --gold:#f5c451;
 }
 *{box-sizing:border-box}
@@ -22,6 +22,8 @@ a{color:inherit}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:6px}
 .up{color:var(--up)} .down{color:var(--down)} .mut{color:var(--muted)} .warnc{color:var(--gold)} .goodc{color:var(--act)}
+/* 玻璃後面的光:首頁那顆腦的模糊快照，不另外跑動畫 */
+#fog{position:fixed;z-index:-1;left:0;top:0;width:48px;height:96px;filter:blur(5px);transform-origin:0 0;transform:scale(calc(100vw / 48px),calc(100vh / 96px));opacity:.75;pointer-events:none;transition:opacity .4s} body:not(:has(.home)) #fog{opacity:.36} .halt #fog{display:none}
 .app{display:flex;min-height:100vh}
 /* 導覽:桌機在左、手機在底部 */
 .nav{width:172px;flex:none;position:sticky;top:0;height:100vh;padding:22px 12px;display:flex;flex-direction:column;gap:4px}
@@ -126,14 +128,16 @@ body.halt{--bg:#1d1503;--panel:#2a2008;--raise:#382b0d;--line:#4d3d17;background
 .hud{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none} .word b{display:block;font-size:clamp(50px,5.4vw,76px);font-weight:200;line-height:1.02;letter-spacing:.03em;color:#fff;text-shadow:0 0 18px var(--act),0 0 44px var(--act)}
 .word.up b{text-shadow:0 0 16px var(--up),0 0 44px var(--up)} .word.down b{text-shadow:0 0 16px var(--down),0 0 44px var(--down)} .word span{font-size:22px;font-weight:300;margin-right:10px;color:inherit} .word.up span{color:var(--up)} .word.down span{color:var(--down)} .word small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cnt{display:grid;text-align:right;font-size:14px} .cnt b{font-size:30px;font-weight:300;line-height:1.15;letter-spacing:-.02em;text-shadow:0 0 16px currentColor}
-.xp{position:absolute;right:0;bottom:2px;gap:6px;background:rgba(3,12,26,.7);border-color:var(--wire)} .xp svg{width:15px;height:15px;fill:none;stroke:var(--act);stroke-width:2}
+.xp{position:absolute;right:0;bottom:calc(var(--lap,0px) + 8px);gap:6px;background:rgba(10,34,68,.42);border-color:var(--wire)} .xp svg{width:15px;height:15px;fill:none;stroke:var(--act);stroke-width:2}
 .ring{view-transition-name:orb}
 ::view-transition-group(orb){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* 首頁名單是一片玻璃，疊在腦的下緣 */
+.home .deck{padding:16px 16px 14px;border:1px solid rgba(120,195,255,.2);border-top-color:rgba(190,230,255,.6);border-radius:18px;background:var(--glass);box-shadow:inset 0 1px 22px rgba(120,195,255,.1)}
 /* 全螢幕大盤腦 */
 .lab{position:fixed;inset:0 0 0 172px;z-index:5;overflow:hidden;background:radial-gradient(70% 50% at 50% 42%,rgba(28,92,180,.2),transparent 75%),var(--bg)} .lab .ring{position:absolute;inset:0;height:auto;margin:0}
 .labt small{display:block;font-size:13px;color:var(--muted)} .labt small.warnc{color:var(--gold)} .labt .stop{width:100%;margin:12px 0 0;padding:10px 14px} .labt .stop b{font-size:20px;font-weight:800} .labt .stop span{color:inherit} .halt .lab .ring{opacity:.4}
 .labt{flex-wrap:wrap;position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;pointer-events:none} .labt .btn{pointer-events:auto;background:rgba(3,12,26,.7);border-color:var(--wire)} .labt b{font-size:30px;font-weight:200;letter-spacing:.03em;margin-right:8px} .labt span{color:var(--muted)}
-.labp{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(2,6,14,.9) 34px)} .labp p{margin:0 0 12px;font-size:14px;color:#b9cfe8} .labp h2{margin:0 0 10px;font-size:26px;font-weight:300} .labp h2 b{font-weight:600} .labp h2 small{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
+.labp{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(3,12,28,.5) 34px,rgba(3,12,28,.72))} .labp p{margin:0 0 12px;font-size:14px;color:#b9cfe8} .labp h2{margin:0 0 10px;font-size:26px;font-weight:300} .labp h2 b{font-weight:600} .labp h2 small{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
 .labs{display:grid;grid-template-columns:.7fr 1fr 1fr;border:solid var(--wire);border-width:1px 0;margin-bottom:12px} .labs>div{padding:9px 10px;border-left:1px solid var(--wire);min-width:0} .labs>div:first-child{border:0;padding-left:0} .labs span,.labs i{display:block;font-style:normal;font-size:13px;color:var(--muted)} .labs i.up{color:var(--up)} .labs i.down{color:var(--down)} .labs b{font-size:17px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .labm{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px} .labc{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px} .labc button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 13px;border:1px solid var(--wire);background:rgba(8,28,56,.6);font-size:14px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))} .labc button.on{background:var(--act);color:#02060e} .labc .on span{color:inherit} .labc button:focus-visible{outline:2px solid var(--act);outline-offset:-3px}
 .inlab #top{display:none}
@@ -143,7 +147,7 @@ body.halt{--bg:#1d1503;--panel:#2a2008;--raise:#382b0d;--line:#4d3d17;background
 /* 內容 */
 h1{font-size:30px;font-weight:200;margin:0;letter-spacing:.04em;text-shadow:0 0 22px rgba(92,184,255,.75)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
-.card,.rbox{--n:14px;--cut:linear-gradient(45deg,transparent calc(50% - 1px),var(--wire) calc(50% - 1px) calc(50% + .5px),transparent calc(50% + .5px));border:1px solid rgba(96,180,255,.2);border-top-color:rgba(130,205,255,.55);background:var(--cut) right -1px top -1px/14px 14px no-repeat,var(--cut) left -1px bottom -1px/14px 14px no-repeat,radial-gradient(120% 90px at 30% 0,rgba(70,160,255,.17),transparent),rgba(6,18,38,.82);clip-path:polygon(0 0,calc(100% - var(--n)) 0,100% var(--n),100% 100%,var(--n) 100%,0 calc(100% - var(--n)))}
+.card,.rbox{--n:14px;--cut:linear-gradient(45deg,transparent calc(50% - 1px),var(--wire) calc(50% - 1px) calc(50% + .5px),transparent calc(50% + .5px));border:1px solid rgba(96,180,255,.2);border-top-color:rgba(130,205,255,.55);background:var(--cut) right -1px top -1px/14px 14px no-repeat,var(--cut) left -1px bottom -1px/14px 14px no-repeat,var(--glass);clip-path:polygon(0 0,calc(100% - var(--n)) 0,100% var(--n),100% 100%,var(--n) 100%,0 calc(100% - var(--n)))}
 .card{margin-bottom:16px;overflow:clip}
 .card h3{font-size:15px;margin:0;padding:14px 16px 8px}
 .card h3 small{color:var(--muted);font-weight:400;margin-left:6px;font-size:13px}
@@ -212,14 +216,14 @@ summary::-webkit-details-marker{display:none}
 .ask h2{margin:0;font-size:26px;font-weight:300;letter-spacing:.02em} .ask .lnk{padding:4px 0 10px;font-size:14px}
 .card .strip{margin-bottom:14px} .card .strip>div:first-child{padding-left:16px}
 /* 三組模擬帳戶並排 */
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px} .trio button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;padding:12px 10px;border-radius:4px;background:rgba(6,18,38,.82);border:1px solid rgba(96,180,255,.2);display:grid;gap:2px;font-size:13px;color:var(--muted)} .trio button.on{border-color:var(--act);background:var(--raise)} .trio button:focus-visible{outline:2px solid var(--act);outline-offset:2px} .trio b{font-size:14px;color:var(--text)} .trio i{font-style:normal;font-size:clamp(16px,4.6vw,24px);font-weight:750;letter-spacing:-.03em;line-height:1.3} .trio .few2 i{color:var(--muted)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px} .trio button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;padding:12px 10px;border-radius:4px;background:var(--glass);border:1px solid rgba(96,180,255,.2);display:grid;gap:2px;font-size:13px;color:var(--muted)} .trio button.on{border-color:var(--act);background:var(--raise)} .trio button:focus-visible{outline:2px solid var(--act);outline-offset:2px} .trio b{font-size:14px;color:var(--text)} .trio i{font-style:normal;font-size:clamp(16px,4.6vw,24px);font-weight:750;letter-spacing:-.03em;line-height:1.3} .trio .few2 i{color:var(--muted)}
 /* 帳戶曲線 */
 .curve{position:relative;padding:4px 0 8px} .curve svg{display:block;width:100%;height:130px;overflow:visible}
 .curve .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
 @media (max-width:980px){ .cols{grid-template-columns:1fr} }
 @media (max-width:760px){
   .app{display:block}
-  .nav{position:fixed;z-index:9;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#030a16;border-top:1px solid var(--wire)}
+  .nav{position:fixed;z-index:9;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(4,14,32,.9);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--wire)}
   .nav b.logo,.nav .d{display:none!important} .nav .m{display:flex}
   .nav button{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:12px;text-align:center}
   .nav button.on{background:none;color:var(--act)}
@@ -229,7 +233,8 @@ summary::-webkit-details-marker{display:none}
   .hero{grid-template-columns:1fr 1fr;grid-template-areas:"l r" "c c"}
   .pole.l{grid-area:l} .pole.r{grid-area:r} .pole .book{display:none}
   .ring{grid-area:c;height:300px;margin:-14px -14px 0}
-  .home{display:block;min-height:0} .mkt .ring{height:min(42vh,350px);margin:-4px -14px 0} .lab{inset:0 0 calc(63px + env(safe-area-inset-bottom)) 0}
+  .home{display:block;min-height:0} .mkt{--lap:46px} .mkt .ring{height:min(47vh,392px);margin:-4px -14px 0}
+  .side{position:relative;z-index:1;margin-top:calc(var(--lap2) * -1);--lap2:46px;view-transition-name:side} .lab{inset:0 0 calc(63px + env(safe-area-inset-bottom)) 0}
   .dir{font-size:22px;gap:8px} .dir svg{width:28px;height:28px} .who b{font-size:32px} .now{font-size:26px} .track{height:92px;margin-top:12px} .dots{margin:10px 0 12px}
   .strip>div{padding:10px 8px} .strip b{font-size:18px} .strip div>span{font-size:13px}
   .trow{grid-template-columns:22px repeat(3,minmax(0,1fr)) 40px;grid-template-areas:"s n n n r" ". e l t .";gap:3px 8px}
@@ -251,6 +256,7 @@ summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
+<canvas id="fog" width="48" height="96" aria-hidden="true"></canvas>
 <div class="app">
   <nav class="nav" id="nav" aria-label="主選單">
     <b class="logo">爆量雷達</b>
@@ -361,14 +367,18 @@ const sideChip = s => s === 'long' ? '<span class="chip long">做多</span>' : '
 // 用顯示卡畫(WebGL，沒有外部套件)，離開畫面或切到背景就停，跑不順自動降解析度。
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const Ring = (() => {
-  const box = document.createElement('div'), cv = document.createElement('canvas'), hud = document.createElement('canvas'), g = hud.getContext('2d');
-  box.className = 'holo'; box.append(cv, hud); box.setAttribute('aria-hidden', 'true'); hud.style.touchAction = 'pan-y';      // 小顆時左右撥是轉、上下滑還是捲頁面
+  const box = document.createElement('div'), cv = document.createElement('canvas'), hud = document.createElement('canvas'), g = hud.getContext('2d'), fog = document.getElementById('fog').getContext('2d');
+  box.className = 'holo'; box.append(cv, hud); box.setAttribute('aria-hidden', 'true'); hud.style.touchAction = 'none';      // 球上任何方向都是轉，捲頁面從下面的名單捲
   const TAU = Math.PI * 2, SLOTS = 36 /* shortcut: 最多畫 36 團，模擬帳戶超過 36 天只畫最近的，數字和曲線仍是全部 */, UPC = 36, DNC = 37, WIRE = 38, CORE = 39, ICE = [.2, .56, 1], UP = [1, .3, .2], DN = [.05, .92, .4];
   const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const ball = (s, r) => { const y = rnd(s) * 2 - 1, a = rnd(s + .37) * TAU, q = Math.sqrt(1 - y * y); return [Math.cos(a) * q * r, y * r, Math.sin(a) * q * r]; };
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+  // 方向是一個旋轉矩陣(直行存放)，手往哪撥就往哪轉，沒有上下限
+  const rot = (y, x) => { const cy = Math.cos(y), sy = Math.sin(y), cx = Math.cos(x), sx = Math.sin(x); return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]; };
+  const mul = (m, p) => [0, 1, 2].map(i => m[i] * p[0] + m[i + 3] * p[1] + m[i + 6] * p[2]), mm = (a, b) => [0, 3, 6].flatMap(o => mul(a, b.slice(o, o + 3)));
+  const orth = m => { const n = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); }, b = n(m.slice(3, 6)), d = m[0] * b[0] + m[1] * b[1] + m[2] * b[2], a = n([0, 1, 2].map(i => m[i] - b[i] * d)); return [...a, ...b, a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
   const VS = `precision highp float;
-  attribute vec4 A,B; attribute vec3 C; uniform mat3 R; uniform vec4 V,T; uniform vec3 F; uniform vec4 Z; uniform vec3 K[40]; uniform vec4 L[40]; varying vec3 c;
+  attribute vec4 A,B; attribute vec3 C; uniform mat3 R; uniform vec4 V,T; uniform vec3 F; uniform vec4 Z; uniform vec3 K[40]; uniform vec4 L[40]; uniform vec4 H; varying vec3 c;
   void main(){
     int k=int(A.x+.5), j=int(A.z+.5); float t=T.x, s=C.x, id=C.y, kind=C.z, on=abs(A.x-Z.x)<.5?1.:0.;
     vec3 p=K[k]*A.y+K[j]*A.w;
@@ -383,23 +393,26 @@ const Ring = (() => {
       p=mix(e,p,q);
     }
     vec3 v=R*p-F; float per=2.7/max(.7,2.7-v.z*.8), f=clamp(v.z*.5+.5,0.,1.);
+    float hot=0.; if(kind<3.5){ vec2 h=v.xy*per-H.xy; float tq=exp(-dot(h,h)*9.)*H.z; v.xy-=h*tq*.2; hot=tq*.9+(Z.w>0.?exp(-pow((length(p)-Z.w)*8.,2.))*H.w*2.1:0.); }
     gl_Position=vec4(v.xy*V.xy*per+V.zw,0.,1.);
-    vec4 a=L[k], b=L[j]; float d=mix(.13,1.,f*f), x, g; vec3 ice=L[38].rgb;
-    if(kind<.5){ x=fract(s*.5-t*.42*(.6+id)+id*9.); g=exp(-pow((x-.5)*11.,2.)); c=mix(a.rgb,ice,.12*s)*(.2+1.1*g)*abs(a.w)*A.z*.1; }
-    else if(kind<1.5){ float dir=a.w<0.?1.:-1.; x=fract(dir*s*.9-t*(.3+.35*id)+id*7.); g=exp(-pow((x-.5)*13.,2.)); c=mix(a.rgb,b.rgb,s)*(.13+1.8*g)*(1.-.72*s*s)*abs(a.w); }
+    vec4 a=L[k], b=L[j]; float d=mix(.2,1.,f*f), x, g; vec3 ice=L[38].rgb;
+    if(kind<.5){ x=fract(s*.5-t*.42*(.6+id)+id*9.); g=exp(-pow((x-.5)*11.,2.)); c=mix(a.rgb,ice,.12*s)*(.07+1.35*g)*abs(a.w)*A.z*.1; }
+    else if(kind<1.5){ float dir=a.w<0.?1.:-1.; x=fract(dir*s*.9-t*(.3+.35*id)+id*7.); g=exp(-pow((x-.5)*13.,2.)); c=mix(a.rgb,b.rgb,s)*(.09+2.*g)*(1.-.72*s*s)*abs(a.w); }
     else if(kind<2.5){ x=fract(s*.8-t*(.16+.2*id)+id*5.); g=exp(-pow((x-.5)*15.,2.)); c=mix(ice,mix(a.rgb,b.rgb,s),.7)*(.13+1.5*g)*max(abs(a.w),abs(b.w)); }
     else if(kind<3.5){ x=fract(s*.6-t*.12*(.4+id)+id*5.); g=exp(-pow((x-.5)*16.,2.)); c=ice*(.13+1.*g); }
     else c=a.rgb*abs(a.w)*s;
-    if(kind<3.5){ float dim=mix(1.,on>.5?(kind<.5?4.5:1.6):(kind>2.5?.25:.1),Z.x<-.5?0.:T.z); c*=d*dim*(1.+T.w*.8)*mix(1.,smoothstep(.12,.62,length(v.xy)),Z.z); }
-    if(Z.y>0.){ gl_PointSize=min(90.,s*Z.y*per*(1.+T.z*on*.35)); if(kind<.5) c=a.rgb*abs(a.w)*d*mix(1.,on>.5?1.3:.12,Z.x<-.5?0.:T.z)*(.75+.35*sin(t*2.+id*50.))*mix(1.,smoothstep(.12,.62,length(v.xy)),Z.z); else if(kind<3.5) c=a.rgb*abs(a.w)*.62*mix(1.,.25,Z.x<-.5?0.:T.z)*(1.-Z.z); }
+    if(kind<3.5){ float dim=mix(1.,on>.5?(kind<.5?4.5:1.6):(kind>2.5?.25:.1),Z.x<-.5?0.:T.z); c*=d*dim*(1.+T.w*.8+hot)*mix(1.,smoothstep(.12,.62,length(v.xy)),Z.z); }
+    if(Z.y>0.){ gl_PointSize=min(90.,s*Z.y*per*(1.+T.z*on*.35+hot*.16)); if(kind<.5) c=a.rgb*abs(a.w)*d*mix(1.,on>.5?1.9:.12,Z.x<-.5?0.:T.z)*(.75+.35*sin(t*2.+id*50.)+hot*.55)*mix(1.,smoothstep(.12,.62,length(v.xy)),Z.z); else if(kind<3.5) c=a.rgb*abs(a.w)*.62*mix(1.,.25,Z.x<-.5?0.:T.z)*(1.-Z.z); }
   }`;
-  const FS = `precision mediump float; varying vec3 c; uniform float M; void main(){ float i=1.; if(M>.5){ vec2 d=gl_PointCoord-.5; float r=dot(d,d)*4.; i=(exp(-r*5.)*.42+exp(-r*42.)*1.5)*smoothstep(1.,.7,r); } vec3 o=c*i; gl_FragColor=vec4(o,max(o.r,max(o.g,o.b))); }`;
+  const FS = `precision mediump float; varying vec3 c; uniform float M; void main(){ float i=1.; if(M>.5){ vec2 d=gl_PointCoord-.5; float r=dot(d,d)*4.; i=(exp(-r*6.)*.26+exp(-r*46.)*1.9)*smoothstep(1.,.7,r); } vec3 o=c*i; gl_FragColor=vec4(o,max(o.r,max(o.g,o.b))); }`;
   const QV = 'attribute vec2 A; varying vec2 u; void main(){ u=A*.5+.5; gl_Position=vec4(A,0.,1.); }';
   const QF = 'precision mediump float; varying vec2 u; uniform sampler2D X; uniform vec2 D; uniform float G; void main(){ vec4 o=texture2D(X,u)*.227; o+=(texture2D(X,u+D*1.385)+texture2D(X,u-D*1.385))*.316; o+=(texture2D(X,u+D*3.23)+texture2D(X,u-D*3.23))*.0703; gl_FragColor=o*G; }';
-  let gl = null, main, blur, U = {}, buf = {}, fb = [], fw = 0, fh = 0, sig = '', rsig = '';
+  // 光束:只有最亮的地方從核心往外拉長，整片都拉會糊掉
+  const QR = 'precision mediump float; varying vec2 u; uniform sampler2D X; uniform vec2 D; uniform float G; void main(){ vec2 p=u, s=(D-u)*.05; vec4 o=vec4(0.); float w=.13; for(int i=0;i<18;i++){ p+=s; vec4 e=texture2D(X,p); o+=e*smoothstep(.34,.95,e.a)*w; w*=.92; } gl_FragColor=o*G; }';
+  let gl = null, main, blur, ray, U = {}, buf = {}, fb = [], fw = 0, fh = 0, sig = '', rsig = '';
   let W = 0, H = 0, raf = 0, last = 0, clock = 0, seen = true, dpr = 1, q = 1, slow = 0, cnt = 0, bloom = true;
   let G = [], cut = 0, lit = 1e9, prog = 0, trace = [], core = 0, hole = 0, big = false, focus = null, fAt = 0, fly = [], qi = 0, energy = 0, form = 0, labels = {};
-  let yaw = .6, pitch = .18, spin = 0, vp = 0, zoom = 1, zt = 1, sel = -1, burst = 0, F = [0, 0, 0], touched = -9, tap = null, turn = null;
+  let M = rot(.6, .18), w = [0, 0], free = -9, wave = 0, amp = 0, beat = 3, stamp = null, hand = [0, 0], heat = 0, over = false, lap = 0, fogAt = -9, zoom = 1, zt = 1, sel = -1, burst = 0, F = [0, 0, 0], tap = null, turn = null;
   // ---- 結構:只有產業或檔數變了才重建 ----
   function build(){
     const s = G.map(x => x.id + ':' + x.n).join() || '-'; if(!gl || s === sig) return; sig = s;
@@ -451,53 +464,65 @@ const Ring = (() => {
   function init(){
     gl = cv.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance'}); if(!gl) return;
     const prg = (v, f) => { const p = gl.createProgram(); for(const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]){ const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); } ['A', 'B', 'C'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || '繪圖程式錯誤'); return p; };
-    try{ main = prg(VS, FS); blur = prg(QV, QF); }catch(e){ console.warn(e.message); gl = null; return; }
-    U = {}; for(const n of ['R', 'V', 'T', 'F', 'Z', 'K', 'L', 'M']) U[n] = gl.getUniformLocation(main, n); for(const n of ['X', 'D', 'G']) U[n + 'q'] = gl.getUniformLocation(blur, n);
+    try{ main = prg(VS, FS); blur = prg(QV, QF); ray = prg(QV, QR); }catch(e){ console.warn(e.message); gl = null; return; }
+    U = {}; for(const n of ['R', 'V', 'T', 'F', 'Z', 'K', 'L', 'M', 'H']) U[n] = gl.getUniformLocation(main, n); for(const n of ['X', 'D', 'G']){ U[n + 'q'] = gl.getUniformLocation(blur, n); U[n + 'r'] = gl.getUniformLocation(ray, n); }
     buf = {}; fb = []; fw = 0; sig = rsig = ''; buf.quad = {b: gl.createBuffer()}; gl.bindBuffer(gl.ARRAY_BUFFER, buf.quad.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
   }
   // 手機切到背景時顯示卡資源會被收回，回來要重建
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; }); cv.addEventListener('webglcontextrestored', () => { init(); wake(); });
-  const rot = (y, x) => { const cy = Math.cos(y), sy = Math.sin(y), cx = Math.cos(x), sx = Math.sin(x); return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]; };       // 直行存放
-  const mul = (m, p) => [0, 1, 2].map(i => m[i] * p[0] + m[i + 3] * p[1] + m[i + 6] * p[2]);
-  const Rp = () => (big ? Math.min(W * .345, H * .31) : Math.min(W * .345, H * .355)) * zoom, mid = () => [W / 2, big ? H * .43 : hole ? H / 2 : H * .53];
+  const Rp = () => (big ? Math.min(W * .365, H * .31) : hole ? Math.min(W * .345, H * .355) : Math.min(W * .355, H * .36)) * zoom, mid = () => [W / 2, big ? H * .43 : hole ? H / 2 : H * .51];
   function seat(p, m){ const v = mul(m, p).map((x, i) => x - F[i]), per = 2.7 / Math.max(.7, 2.7 - v[2] * .8), c = mid(), r = Rp(); return [c[0] + v[0] * per * r, c[1] - v[1] * per * r, v[2]]; }
   function draw(k, mode){ const b = buf[k]; if(!b || !b.n) return; gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 44, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 44, 16); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 44, 32); gl.drawArrays(mode, 0, b.n); }
   function scene(m, scale){
     const c = mid(), r = Rp(), t = clock;
     gl.useProgram(main); for(const i of [0, 1, 2]) gl.enableVertexAttribArray(i);
-    gl.uniformMatrix3fv(U.R, false, m); gl.uniform4f(U.V, r * 2 / W, r * 2 / H, c[0] / W * 2 - 1, 1 - c[1] / H * 2); gl.uniform4f(U.T, t, form, burst, energy); gl.uniform3f(U.F, ...F); gl.uniform4f(U.Z, sel, 0, hole, 0);
+    gl.uniformMatrix3fv(U.R, false, m); gl.uniform4f(U.V, r * 2 / W, r * 2 / H, c[0] / W * 2 - 1, 1 - c[1] / H * 2); gl.uniform4f(U.T, t, form, burst, energy); gl.uniform3f(U.F, ...F); gl.uniform4f(U.Z, sel, 0, hole, wave); gl.uniform4f(U.H, (hand[0] - c[0]) / r, (c[1] - hand[1]) / r, heat, amp);
     const K = new Float32Array(120), L = new Float32Array(160), set = (i, col, w) => L.set([...col, w], i * 4);
     G.forEach((x, i) => { K.set(x.c, i * 3); const a = i < lit ? .62 + .5 * Math.min(1, Math.abs(x.v) / x.s) : .07; set(i, x.flat ? ICE : shade(x.v, x.s * .45), x.v < 0 ? -a : a); });
     set(UPC, UP, 1); set(DNC, DN, 1); set(WIRE, ICE, 1); set(CORE, core ? mix(shade(core, 60), [1, 1, 1], .12) : ICE, .55 + Math.abs(core) / 160 + .12 * Math.sin(t * 2.4));
     gl.uniform3fv(U.K, K); gl.uniform4fv(U.L, L);
     gl.uniform1f(U.M, 0); draw('ln', gl.LINES);
-    gl.uniform1f(U.M, 1); gl.uniform4f(U.Z, sel, scale * Math.min(1.5, .55 + r / 260), hole, 0); draw('pt', gl.POINTS);
+    gl.uniform1f(U.M, 1); gl.uniform4f(U.Z, sel, scale * Math.min(1.5, .55 + r / 260), hole, wave); draw('pt', gl.POINTS);
     // 外圈正對著你，跟著手勢微微傾斜;內側兩道弧像陀螺儀一樣轉
     const f = 1 - burst; if(f < .02) return;
-    gl.uniform1f(U.M, 0); gl.uniform4f(U.Z, -1, 0, 0, 0); gl.uniform3f(U.F, 0, 0, 0); set(WIRE, ICE, f * Math.min(1, form * 1.4)); set(UPC, UP, f * form); set(DNC, DN, f * form); gl.uniform4fv(U.L, L);
-    gl.uniformMatrix3fv(U.R, false, rot(Math.sin(yaw) * .16, pitch * .35)); draw('ra', gl.LINES);
-    const z = a => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1], mm = (a, b) => [0, 3, 6].flatMap(o => mul(a, b.slice(o, o + 3)));
+    gl.uniform1f(U.M, 0); gl.uniform4f(U.Z, -1, 0, 0, 0); gl.uniform3f(U.F, 0, 0, 0); set(WIRE, ICE, f * Math.min(1, form * 1.4) * (1 + 1.6 * amp * Math.exp(-(((wave - 1.3) * 5) ** 2)))); set(UPC, UP, f * form); set(DNC, DN, f * form); gl.uniform4fv(U.L, L);
+    gl.uniformMatrix3fv(U.R, false, rot(M[6] * .16, M[5] * .3)); draw('ra', gl.LINES);
+    const z = a => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1];
     for(const [a, x, s] of [[.5, 1.15, .32], [-.7, -1.05, -.24]]){ gl.uniformMatrix3fv(U.R, false, mm(rot(a, x), z(t * s))); draw('rb', gl.LINES); }
   }
-  function quad(tex, dx, dy, gain){ gl.useProgram(blur); gl.bindBuffer(gl.ARRAY_BUFFER, buf.quad.b); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform2f(U.Dq, dx, dy); gl.uniform1f(U.Gq, gain); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  function quad(tex, dx, dy, gain, k = 'q'){ gl.useProgram(k === 'q' ? blur : ray); gl.bindBuffer(gl.ARRAY_BUFFER, buf.quad.b); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform2f(U['D' + k], dx, dy); gl.uniform1f(U['G' + k], gain); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function target(){
     const w = Math.max(2, cv.width >> 2), h = Math.max(2, cv.height >> 2); if(w === fw && h === fh) return; fw = w; fh = h; fb.forEach(x => { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); });
     fb = [0, 1].map(() => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for(const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f}; });
   }
   function paint(){
-    if(!W) return; const m = rot(yaw, pitch); if(!gl) { hudPaint(m); return; }
+    if(!W) return; const m = M; if(!gl) { hudPaint(m); return; }
     build(); rings();
     const to = (f, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); };
-    if(bloom){ target(); to(fb[0].f, fw, fh); scene(m, dpr / 4 * 1.5); for(const s of [1, 2.2]){ to(fb[1].f, fw, fh); quad(fb[0].t, s / fw, 0, 1.03); to(fb[0].f, fw, fh); quad(fb[1].t, 0, s / fh, 1.03); } }
-    to(null, cv.width, cv.height); scene(m, dpr); if(bloom) quad(fb[0].t, 0, 0, 1.25);
+    if(bloom){ target(); to(fb[0].f, fw, fh); scene(m, dpr / 4 * 1.5); for(const s of [1, 2.2]){ to(fb[1].f, fw, fh); quad(fb[0].t, s / fw, 0, 1.03); to(fb[0].f, fw, fh); quad(fb[1].t, 0, s / fh, 1.03); } const c = mid(); to(fb[1].f, fw, fh); quad(fb[0].t, c[0] / W, 1 - c[1] / H, .25 + Math.abs(core) / 130, 'r'); }      // 光束強度跟著大盤分數
+    to(null, cv.width, cv.height); scene(m, dpr); if(bloom){ quad(fb[0].t, 0, 0, .5 + .45 * Math.max(burst, hole)); quad(fb[1].t, 0, 0, 1); }
+    // 留一張小快照當整個網站玻璃後面的光(要緊接在畫完之後拿，不然是空的)
+    if(!hole && form > .9 && (REDUCED.matches || clock - fogAt > .3)){ fogAt = clock; fog.clearRect(0, 0, 48, 96); fog.drawImage(cv, 0, 0, 48, 96); }
     hudPaint(m);
+  }
+  // 薄薄一層水晶殼，加上手指附近的電弧
+  function shell(m){
+    const [x, y] = mid(), R = Rp() * 1.09, a = (1 - burst) * Math.min(1, form * 1.5); g.globalAlpha = 1; if(a > .02){
+      let s = g.createRadialGradient(x, y, R * .6, x, y, R); s.addColorStop(0, 'rgba(92,184,255,0)'); s.addColorStop(.8, 'rgba(92,184,255,.07)'); s.addColorStop(.97, 'rgba(165,222,255,.3)'); s.addColorStop(1, 'rgba(190,232,255,0)');
+      g.globalAlpha = a; g.fillStyle = s; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+      g.save(); g.translate(x, y); g.rotate(-.62 + m[6] * .2); g.translate(0, -R * .74); g.scale(1, .3); s = g.createRadialGradient(0, 0, 0, 0, 0, R * .46); s.addColorStop(0, 'rgba(225,244,255,.2)'); s.addColorStop(1, 'rgba(225,244,255,0)'); g.fillStyle = s; g.beginPath(); g.arc(0, 0, R * .46, 0, TAU); g.fill(); g.restore(); }
+    if(wave > .1 && a > .02){ g.globalAlpha = a * amp * .8 * (1 - wave / 1.8); g.strokeStyle = '#c9ecff'; for(const [d, l] of [[0, 1.6], [.05, .8], [.11, .5]]){ g.lineWidth = l; g.beginPath(); g.arc(x, y, Math.max(1, (wave - d) * R / 1.09), 0, TAU); g.stroke(); } }
+    if(heat < .03 || form < .9 || REDUCED.matches) return; const [hx, hy] = hand; g.lineWidth = 1.2; g.strokeStyle = '#bfe6ff';
+    G.map(o => seat(o.c, m)).filter(p => p[2] > -.3).map(p => [Math.hypot(p[0] - hx, p[1] - hy), p]).sort((p, q) => p[0] - q[0]).slice(0, 4).forEach(([d, p], j) => {
+      const al = heat * .75 * (1 - d / R); if(al <= 0 || d < 4) return; g.globalAlpha = al; g.beginPath(); g.moveTo(hx, hy);
+      for(let i = 1; i <= 8; i++){ const s = i / 8, o = Math.sin(s * Math.PI) * d * .13 * Math.sin(i * 2.3 + clock * 7 + j * 2.1); g.lineTo(hx + (p[0] - hx) * s - (p[1] - hy) / d * o, hy + (p[1] - hy) * s + (p[0] - hx) / d * o); } g.stroke(); });
   }
   // ---- 標籤:引線從神經團拉到兩側 ----
   function hudPaint(m){
-    g.clearRect(0, 0, W, H); if(form > .75 && !hole){
+    g.clearRect(0, 0, W, H); shell(m); if(form > .75 && !hole){
       const ord = G.filter(x => !x.flat).sort((a, b) => b.v - a.v), k = big ? 3 : 2, on = sel >= 0 ? [] : ord.length > 2 * k ? [...ord.slice(0, k), ...ord.slice(-k)] : ord, S = on.map(x => ({x, p: seat(x.c, m)}));
-      const lo = big ? 74 : H * .36, hi = H - (big ? H * .32 : 66);
+      const lo = big ? 74 : H * .36, hi = H - (big ? H * .32 : 66 + lap);
       for(const right of [false, true]){ let y0 = lo; S.filter(s => s.p[0] >= W / 2 === right).sort((a, b) => a.p[1] - b.p[1]).forEach((s, i, all) => { s.y = Math.max(y0, Math.min(s.p[1], hi - (all.length - 1 - i) * 42)); y0 = s.y + 42; s.right = right; }); }
       const keep = {}; g.textBaseline = 'middle';
       for(const s of S){ const id = s.x.id, tx = s.right ? W - 8 : 8, old = labels[id] || {x: tx, y: s.y, a: 0, k: s.right ? 1 : 0}, z = .13;
@@ -516,50 +541,57 @@ const Ring = (() => {
     g.globalAlpha = 1;
   }
   function emit(text, isUp, life = 2.4){ if(REDUCED.matches || !W || fly.length > 7) return; const n = qi++, d = isUp ? -1 : 1; fly.push({text, d, x: W / 2 + (((n * .618) % 1) - .5) * Rp() * 1.7, y: H / 2 + d * Rp() * .6, t0: clock, life}); }
+  function toward(T, k){ const d = M.reduce((s, x, i) => s + x * T[i], 0); if(d < -.9) M = mm(rot(.05, .04), M); M = orth(mix(M, T, k)); return d > 2.9995; }      // 剛好差半圈時推一下，不然會卡住
+  function pulse(a){ wave = .04; amp = a; beat = clock + 9 - Math.abs(core) * .05; }
   function step(dt){
-    clock += dt; energy *= .94; spin *= .955; vp *= .93; zoom += (zt - zoom) * .12;
+    const k = r => 1 - Math.exp(-dt * r); clock += dt; energy *= .94; zoom += (zt - zoom) * k(7.5); heat += ((ptr.size === 1 || over ? 1 : 0) - heat) * k(9);
+    // 能量波:大盤分數越極端越密越強;新資料進來、點一下也會推一波
+    if(wave > 0){ wave += dt * 1.05; if(wave > 1.8) wave = 0; } else if(core && form >= 1 && clock > beat) pulse(.25 + Math.abs(core) / 150);
     const on = sel >= 0 && G[sel]; burst += ((on ? 1 : 0) - burst) * .09; if(!on && burst < .01) burst = 0;
     form = Math.min(1, Math.max(0, form + (G.length ? dt / 1.7 : -dt)));
     if(G.length === 0) form = Math.min(form, .02);
-    if(turn){ yaw += (turn[0] - yaw) * .1; pitch += (turn[1] - pitch) * .1; if(Math.abs(turn[0] - yaw) < .004) turn = null; }
-    else { yaw += ((on ? .1 : .16) + spin) * dt; pitch += vp * dt; if(!on && !ptr.size) pitch += (.18 + .07 * Math.sin(clock * .3) - pitch) * .01; }
-    pitch = Math.max(-1.35, Math.min(1.35, pitch));
+    if(ptr.size) free = clock;      // 按著就只跟手指
+    else if(turn){ if(toward(turn, k(6))) turn = null; }
+    else { M = mm(mm(rot(w[1] * dt, w[0] * dt), M), rot((on ? .1 : .16) * dt, 0)); w = w.map(x => x * (1 - k(1.9)));
+      // 放手 2.5 秒後慢慢轉正:強的在上、弱的在下，一直倒著會看錯
+      const rest = clock - free - 2.5; if(!on && rest > 0) toward(rot(Math.atan2(M[6], M[8]), .18 + .07 * Math.sin(clock * .3)), k(2.2) * Math.min(1, rest)); M = orth(M); }
     G.forEach(x => { x.c = mix(x.c, x.t, .035); });
-    const f = on ? mul(rot(yaw, pitch), on.c) : [0, 0, 0]; F = mix(F, f, on && !turn ? .3 : .12);
+    const f = on ? mul(M, on.c) : [0, 0, 0]; F = mix(F, f, on && !turn ? .3 : .12);
   }
   function frame(now){
     raf = 0; if(!cv.isConnected || document.hidden || !seen) return;
-    raf = requestAnimationFrame(frame); const gap = now - last; if(gap < (big || ptr.size ? 12 : 22)) return;
+    raf = requestAnimationFrame(frame); const gap = now - last; if(gap < (big || ptr.size || Math.hypot(...w) > .08 ? 12 : 22)) return;
     if(gap > 40) slow++; if(++cnt >= 45){ if(slow > 22){ if(q > .5){ q *= .75; size(); } else bloom = false; } cnt = slow = 0; }
     last = now; step(Math.min(.05, gap / 1000)); paint();
   }
   function wake(){
     if(!cv.isConnected || !W) return;
-    if(REDUCED.matches){ form = G.length ? 1 : 0; burst = sel >= 0 ? 1 : 0; zoom = zt; if(turn){ [yaw, pitch] = turn; turn = null; } G.forEach(x => { x.c = [...x.t]; }); F = sel >= 0 && G[sel] ? mul(rot(yaw, pitch), G[sel].c) : [0, 0, 0]; for(const k in labels) labels[k].a = 1; for(let i = 0; i < 60; i++) hudPaint(rot(yaw, pitch)); paint(); return; }
+    if(REDUCED.matches){ form = G.length ? 1 : 0; burst = sel >= 0 ? 1 : 0; zoom = zt; if(turn){ M = turn; turn = null; } G.forEach(x => { x.c = [...x.t]; }); F = sel >= 0 && G[sel] ? mul(M, G[sel].c) : [0, 0, 0]; for(const k in labels) labels[k].a = 1; for(let i = 0; i < 60; i++) hudPaint(M); paint(); return; }
     if(!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function size(){
-    const b = box.getBoundingClientRect(); if(!b.width) return; W = box.clientWidth; H = box.clientHeight; const d = Math.min(2, devicePixelRatio || 1); dpr = Math.max(.75, d * q);
+    const b = box.getBoundingClientRect(); if(!b.width) return; W = box.clientWidth; H = box.clientHeight; lap = parseFloat(getComputedStyle(box).getPropertyValue('--lap')) || 0; const d = Math.min(2, devicePixelRatio || 1); dpr = Math.max(.75, d * q);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); hud.width = Math.round(W * d); hud.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0); if(!gl && !main) init(); paint(); wake();
   }
   if(window.ResizeObserver) new ResizeObserver(() => { if(box.clientWidth !== W || box.clientHeight !== H) size(); }).observe(box);
   if(window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if(seen) wake(); }).observe(box);
   document.addEventListener('visibilitychange', wake);
-  // ---- 手勢:撥就轉(小顆時上下滑還是捲頁面)、兩指張開放大、點一團看細節 ----
-  const ptr = new Map(); let moved = 0, pinch = 0;
+  // ---- 手勢:往哪撥就往哪轉、放手會滑行、兩指張開放大、點一團看細節 ----
+  const ptr = new Map(); let moved = 0, pinch = 0, at = 0;
+  const aim = e => { const b = box.getBoundingClientRect(); hand = [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
   const gapOf = () => { const [a, b] = [...ptr.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-  hud.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); if(ptr.size === 1) moved = 0; if(ptr.size === 2) pinch = gapOf() / zt; turn = null; hud.setPointerCapture(e.pointerId); wake(); });
+  hud.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); if(ptr.size === 1) moved = 0; if(ptr.size === 2) pinch = gapOf() / zt; turn = null; w = [0, 0]; at = performance.now(); aim(e); hud.setPointerCapture(e.pointerId); wake(); });
   hud.addEventListener('pointermove', e => {
-    const p = ptr.get(e.pointerId); if(!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+    const p = ptr.get(e.pointerId); if(p || e.pointerType === 'mouse') aim(e); over = e.pointerType === 'mouse'; if(!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
     if(ptr.size === 2){ if(big) zt = Math.max(.7, Math.min(4, gapOf() / pinch)); return; }
-    const r = Math.max(110, Rp()); yaw += dx / r; spin = dx * .3; if(big){ pitch += dy / r; vp = dy * .3; } if(REDUCED.matches) wake();
+    const r = Math.max(110, Rp()), n = performance.now(), v = 1000 / Math.max(8, n - at) / r; at = n; w = mix(w, [dy * v, dx * v].map(x => Math.max(-12, Math.min(12, x))), .4); M = orth(mm(rot(dx / r, dy / r), M)); if(REDUCED.matches) wake();
   });
   const up = e => {
-    if(!ptr.delete(e.pointerId) || e.type !== 'pointerup' || moved > 8 || ptr.size || !tap) return;
-    const b = box.getBoundingClientRect(), m = rot(yaw, pitch), x = (e.clientX - b.left) * W / b.width, y = (e.clientY - b.top) * H / b.height;
+    if(!ptr.delete(e.pointerId)) return; if(performance.now() - at > 90) w = [0, 0]; if(e.type !== 'pointerup' || moved > 8 || ptr.size || !tap) return;      // 停住才放手就不滑
+    aim(e); pulse(.8); const [x, y] = hand, m = M;
     const hit = G.map(o => ({o, p: seat(o.c, m)})).filter(h => h.p[2] > -.15).map(h => ({o: h.o, d: Math.hypot(h.p[0] - x, h.p[1] - y) - h.o.r * Rp() * .5})).filter(h => h.d < 28).sort((a, b) => a.d - b.d)[0]; tap(hit ? hit.o.id : null);
   };
-  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up); hud.addEventListener('pointerleave', () => { over = false; });
   hud.addEventListener('wheel', e => { if(!big) return; e.preventDefault(); zt = Math.max(.7, Math.min(4, zt * Math.exp(-e.deltaY * .002))); wake(); }, {passive: false});
   return {
     mount(slot){ if(slot && box.parentNode !== slot){ ptr.clear(); slot.prepend(box); size(); } },
@@ -567,14 +599,15 @@ const Ring = (() => {
       if('groups' in o){ const old = Object.fromEntries(G.map(x => [x.id, x.c])), pick = sel >= 0 && G[sel] ? G[sel].id : null, top = Math.max(.5, ...o.groups.map(x => Math.abs(x.v)));
         cut = Math.max(0, o.groups.length - SLOTS); G = o.groups.slice(-SLOTS).map(x => ({...x, s: x.s || top, r: .035 + .052 * Math.cbrt(x.n), c: old[x.id]})); place(); if(pick !== null) sel = G.findIndex(x => x.id === pick); }
       if('prog' in o) prog = o.prog; if('trace' in o) trace = o.trace; if('core' in o) core = o.core; if('hole' in o) hole = o.hole ? 1 : 0; if('lit' in o) lit = o.lit - cut;
-      if('big' in o && big !== o.big){ big = o.big; hud.style.touchAction = big ? 'none' : 'pan-y'; if(!big) zt = 1; labels = {}; }
-      if('focus' in o && (o.focus && o.focus.key) !== (focus && focus.key)){ if(o.focus && !REDUCED.matches) spin = 3; focus = o.focus; fAt = clock; }
+      if('big' in o && big !== o.big){ big = o.big; if(!big) zt = 1; labels = {}; }
+      if('focus' in o && (o.focus && o.focus.key) !== (focus && focus.key)){ if(o.focus && !REDUCED.matches) w = [0, 3]; focus = o.focus; fAt = clock; }
+      if('stamp' in o && o.stamp !== stamp){ if(stamp) pulse(1); stamp = o.stamp; }
       if(REDUCED.matches) wake();
     },
     // 轉到正面、其他變暗、這一團炸開
     select(id){ const i = G.findIndex(x => x.id === id); if(i === sel) return; sel = i; labels = {}; if(i < 0){ zt = 1; return wake(); }
-      const c = G[i].t, a = Math.atan2(-c[0], c[2]); turn = [yaw + Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)), Math.max(-1.1, Math.min(1.1, Math.asin(c[1] / (Math.hypot(...c) || 1)) * .8))]; zt = Math.min(3.1, .42 / G[i].r + .9); spin = vp = 0; energy = .6; wake(); },
-    clear(){ fly = []; focus = null; labels = {}; lit = 1e9; sel = -1; zt = 1; turn = null; }, emit, kick(){ energy = Math.min(1, energy + .3); }, onTap(f){ tap = f; }, collapse(){ form = 0; }, peek: () => ({yaw, zoom: zt, fingers: ptr.size, lit, at: Object.fromEntries(G.map(x => [x.id, x.t]))})
+      const c = G[i].t; turn = rot(Math.atan2(-c[0], c[2]), Math.max(-1.1, Math.min(1.1, Math.asin(c[1] / (Math.hypot(...c) || 1)) * .8))); zt = Math.min(3.1, .42 / G[i].r + .9); w = [0, 0]; energy = .6; wake(); },
+    clear(){ fly = []; focus = null; labels = {}; lit = 1e9; sel = -1; zt = 1; turn = null; }, emit, kick(){ energy = Math.min(1, energy + .3); }, onTap(f){ tap = f; }, collapse(){ form = 0; }, peek: () => ({m: [...M], wave, zoom: zt, fingers: ptr.size, lit, at: Object.fromEntries(G.map(x => [x.id, x.t]))})
   };
 })();
 // 統計數字改變時滾動過去(價格、停損停利不做動畫，永遠直接顯示)
@@ -726,7 +759,7 @@ const sectors = () => ((RADAR && RADAR.stats && RADAR.stats.cats) || []).filter(
 let SEC = null;          // 全螢幕時點開的產業代號
 function radarRing(){
   const st = RADAR && RADAR.stats, p = st && curPick(topPicks()), big = VIEW === 'brain';
-  Ring.set({big, hole: false, groups: sectors().map(c => ({id: c.cat, name: c.name, n: c.n, v: c.avg, s: 3})).sort((a, b) => a.id.localeCompare(b.id)), core: (st && st.mood && st.mood.score) || 0, prog: st ? clockText().p || (RADAR.date !== tpeToday() ? 1 : 0) : 0, trace: dayTrace(), focus: p ? {key: pkey(p), cat: p.cat, up: p.side === 'long'} : null});
+  Ring.set({big, hole: false, groups: sectors().map(c => ({id: c.cat, name: c.name, n: c.n, v: c.avg, s: 3})).sort((a, b) => a.id.localeCompare(b.id)), core: (st && st.mood && st.mood.score) || 0, prog: st ? clockText().p || (RADAR.date !== tpeToday() ? 1 : 0) : 0, trace: dayTrace(), stamp: st ? RADAR.date + RADAR.as_of : null, focus: p ? {key: pkey(p), cat: p.cat, up: p.side === 'long'} : null});
   Ring.select(big ? SEC : null);
 }
 Ring.onTap(id => { if(VIEW === 'sim') return; SEC = id; VIEW === 'brain' ? render() : go('brain'); });

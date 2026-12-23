@@ -16,7 +16,7 @@
 - 全市場名單(market.py shortlist):先濾掉金融股、停損超過 2.5% 或設在漲跌停外的、1 張超過 90 萬的,再取前 15 檔(SELECT_FROM 起)。阿文的定義:一天當沖額度 90 萬、測試資金 10 萬是最多能虧的錢(不是買股票的錢)、停損用股價趴數不用固定金額;news.py update_live 每 5 分鐘抓即時重大訊息到 data/news_live.json,只給首頁擋單,不餵觀測員。
 - 我看好這檔(index.html callBtns/settleCall):阿文在手機按看多/看空,存 localStorage dt_calls,收盤後用下一根 5 分K 開盤價結算,算法要和 market.py plan_exit + slip_net 一致(tests/test_calls.py 會比對)。K 棒來自 data/market_k5/(market.py save_k5,收盤時存上榜股),不可改放 bars5m/bars5m_top,那兩個會被模擬帳戶讀進去。滿 30 筆且 20 天才列勝率。他貼「看好紀錄 {…}」就把那段 JSON 整份存成 data/calls_backup.json(覆蓋舊的,先確認筆數沒變少)推上 GitHub。
 - 策略研究在 research/(規則事前登記、沒過就停、結果全登);結果 data/research.json 顯示在「規則驗證」頁。
-- 網頁:index.html 是首頁 AI 版(阿文主要看,快狠準);首頁和 #brain 全螢幕的「量子腦」是 Ring(WebGL,無外部套件):一團=一個產業、一點=一檔、顏色=產業平均漲跌,外圈=今天大盤走勢,冰藍線只是骨架;模擬帳戶用同一顆(一團=一天、一點=一筆)。不可加沒有資料根據的讀數。classic.html 經典版細部分析;ai.html 只是轉址。
+- 網頁:index.html 是首頁 AI 版(阿文主要看,快狠準);首頁和 #brain 全螢幕的「量子腦」是 Ring(WebGL,無外部套件):一團=一個產業、一點=一檔、顏色=產業平均漲跌,外圈=今天大盤走勢,冰藍線只是骨架;方向是旋轉矩陣,任何方向都能轉,放手 2.5 秒後自動轉正(強在上弱在下是資料意義);#fog 是首頁腦的模糊快照,當全站玻璃後面的光,不另外跑動畫;卡片不用 backdrop-filter(手機會燙);模擬帳戶用同一顆(一團=一天、一點=一筆)。不可加沒有資料根據的讀數。classic.html 經典版細部分析;ai.html 只是轉址。
 
 ## 規則與坑
 - 改程式前先 git pull --rebase:盤中機器人每 2~3 分鐘推 data/。
