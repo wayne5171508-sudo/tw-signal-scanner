@@ -411,7 +411,7 @@ const Ring = (() => {
   const QR = 'precision mediump float; varying vec2 u; uniform sampler2D X; uniform vec2 D; uniform float G; void main(){ vec2 p=u, s=(D-u)*.05; vec4 o=vec4(0.); float w=.13; for(int i=0;i<18;i++){ p+=s; vec4 e=texture2D(X,p); o+=e*smoothstep(.34,.95,e.a)*w; w*=.92; } gl_FragColor=o*G; }';
   let gl = null, main, blur, ray, U = {}, buf = {}, fb = [], fw = 0, fh = 0, sig = '', rsig = '';
   let W = 0, H = 0, raf = 0, last = 0, clock = 0, seen = true, dpr = 1, q = 1, slow = 0, cnt = 0, bloom = true;
-  let G = [], cut = 0, lit = 1e9, prog = 0, trace = [], core = 0, hole = 0, big = false, focus = null, fAt = 0, fly = [], qi = 0, energy = 0, form = 0, labels = {};
+  let G = [], cut = 0, lit = 1e9, prog = 0, trace = [], core = 0, hole = 0, big = false, focus = null, fAt = 0, fly = [], qi = 0, energy = 0, form = 0, labels = {}, roof = 74;
   let M = rot(.6, .18), w = [0, 0], free = -9, wave = 0, amp = 0, beat = 3, stamp = null, hand = [0, 0], heat = 0, over = false, lap = 0, fogAt = -9, zoom = 1, zt = 1, sel = -1, burst = 0, F = [0, 0, 0], tap = null, turn = null;
   // ---- 結構:只有產業或檔數變了才重建 ----
   function build(){
@@ -522,7 +522,7 @@ const Ring = (() => {
   function hudPaint(m){
     g.clearRect(0, 0, W, H); shell(m); if(form > .75 && !hole){
       const ord = G.filter(x => !x.flat).sort((a, b) => b.v - a.v), k = big ? 3 : 2, on = sel >= 0 ? [] : ord.length > 2 * k ? [...ord.slice(0, k), ...ord.slice(-k)] : ord, S = on.map(x => ({x, p: seat(x.c, m)}));
-      const lo = big ? 74 : H * .36, hi = H - (big ? H * .32 : 66 + lap);
+      const lo = big ? roof : H * .36, hi = H - (big ? H * .32 : 66 + lap);
       for(const right of [false, true]){ let y0 = lo; S.filter(s => s.p[0] >= W / 2 === right).sort((a, b) => a.p[1] - b.p[1]).forEach((s, i, all) => { s.y = Math.max(y0, Math.min(s.p[1], hi - (all.length - 1 - i) * 42)); y0 = s.y + 42; s.right = right; }); }
       const keep = {}, drawn = []; g.textBaseline = 'middle';
       for(const s of S){ const id = s.x.id, tx = s.right ? W - 8 : 8, was = labels[id], old = was && was.right === s.right ? was : {x: tx, y: s.y, a: 0, k: s.right ? 1 : 0}, z = .13;      // 換邊就淡出淡入，不從球面上滑過去
@@ -571,7 +571,7 @@ const Ring = (() => {
     if(!raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function size(){
-    const b = box.getBoundingClientRect(); if(!b.width) return; W = box.clientWidth; H = box.clientHeight; lap = parseFloat(getComputedStyle(box).getPropertyValue('--lap')) || 0; const d = Math.min(2, devicePixelRatio || 1); dpr = Math.max(.75, d * q);
+    const b = box.getBoundingClientRect(); if(!b.width) return; W = box.clientWidth; H = box.clientHeight; const t = document.querySelector('.labt'); roof = t ? t.offsetTop + t.offsetHeight + 20 : 74; lap = parseFloat(getComputedStyle(box).getPropertyValue('--lap')) || 0; const d = Math.min(2, devicePixelRatio || 1); dpr = Math.max(.75, d * q);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); hud.width = Math.round(W * d); hud.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0); if(!gl && !main) init(); paint(); wake();
   }
   if(window.ResizeObserver) new ResizeObserver(() => { if(box.clientWidth !== W || box.clientHeight !== H) size(); }).observe(box);
