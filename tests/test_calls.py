@@ -80,3 +80,17 @@ def test_save_k5_keeps_longer_and_stays_out_of_paper_accounts(tmp_path, monkeypa
     market.save_k5("d", {"1": {}, "2": {}}, {"1": bar(10), "2": bar(54)})
     assert read() == {"1": 54, "2": 54}
     assert os.path.basename(market.K5_DIR) not in ("bars5m", "bars5m_top")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="沒有 node")
+def test_flipped_records_still_pay_slippage():
+    """翻向存成「代號#時間」,裡面有冒號;tick_of 遇到冒號回 0,兩邊都要照樣扣滑價。"""
+    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read().splitlines()
+    pick = lambda head: next(x for x in src if x.startswith(head))
+    js = "\n".join([pick("const isNum ="), pick("const tickOf ="), pick("const netSlip ="),
+                    "const p = {first: {price: 120}, close: {net: 1}};console.log(JSON.stringify(['2455', '2455#09:31'].map(code => netSlip({...p, code}))))"])
+    a, b = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert a == b == pytest.approx(1 - 2 * .5 / 120 * 100)
+    fs = {"price": 120.0, "side": 1, "t": "09:31", "plan": {}}
+    pk = {"first": fs, "plan_exit": {"exit": "time", "price": 121.0, "net": .6}}
+    assert market.slip_net("2455#09:31", pk) == market.slip_net("2455", pk) < .6

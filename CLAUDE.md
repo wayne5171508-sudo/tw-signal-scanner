@@ -14,7 +14,7 @@
 - 收盤後:bear.yml 15:30(證交所當天資料約 15:15 後才齊;bear_signals.py 利空回測 → daytrade_lab.py 當沖規則回測,1 分K 存 data-archive 分支);scan.yml 18:20 籌碼掃描(scan.py → data/日期.json、latest.json);sj_backfill.yml 永豐 1 分K 回補;watchdog.yml 補跑漏掉的排程;pages.yml 發布網站(repo 的 Pages 設定要是 build_type=workflow;盤中由 loop.py 每輪叫,新增會存 data/ 的工作要加進它的 workflow_run 名單);pages_retry.yml 發布失敗自動重跑(最多 3 次)。
 - 模擬帳戶(papertrade.py,每天收盤後):對照組、規則組、嚴格組(STRICT_START 起只往前跑,中途不改參數,滿 120 天才下結論;不可拿往回試算的損益調規則)。loss_review.py 在虧損日自動歸類原因並累計,只列「待驗證」的調整,不自動改規則。
 - 全市場名單(market.py shortlist):先濾掉金融股、停損超過 2.5% 或設在漲跌停外的、1 張超過 90 萬的,再取前 15 檔(SELECT_FROM 起)。阿文的定義:一天當沖額度 90 萬、測試資金 10 萬是最多能虧的錢(不是買股票的錢)、停損用股價趴數不用固定金額;news.py update_live 每 5 分鐘抓即時重大訊息到 data/news_live.json,只給首頁擋單,不餵觀測員。
-- 我看好這檔(index.html callBtns/settleCall):阿文在手機按看多/看空,存 localStorage dt_calls,收盤後用下一根 5 分K 開盤價結算,算法要和 market.py plan_exit + slip_net 一致(tests/test_calls.py 會比對)。K 棒來自 data/market_k5/(market.py save_k5,收盤時存上榜股),不可改放 bars5m/bars5m_top,那兩個會被模擬帳戶讀進去。滿 30 筆且 20 天才列勝率。
+- 我看好這檔(index.html callBtns/settleCall):阿文在手機按看多/看空,存 localStorage dt_calls,收盤後用下一根 5 分K 開盤價結算,算法要和 market.py plan_exit + slip_net 一致(tests/test_calls.py 會比對)。K 棒來自 data/market_k5/(market.py save_k5,收盤時存上榜股),不可改放 bars5m/bars5m_top,那兩個會被模擬帳戶讀進去。滿 30 筆且 20 天才列勝率。他貼「看好紀錄 {…}」就把那段 JSON 整份存成 data/calls_backup.json(覆蓋舊的,先確認筆數沒變少)推上 GitHub。
 - 策略研究在 research/(規則事前登記、沒過就停、結果全登);結果 data/research.json 顯示在「規則驗證」頁。
 - 網頁:index.html 是首頁 AI 版(阿文主要看,快狠準);classic.html 經典版細部分析;ai.html 只是轉址。
 
