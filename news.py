@@ -3,7 +3,7 @@
 爆量雷達 - 新聞分析員:公開資訊觀測站「重大訊息」(盤中 intraday.py 每 15 分鐘、收盤後 bear_signals.py 各抓一次)
 
 來源是證交所 / 櫃買中心 OpenAPI 的官方重大訊息(上市 t187ap04_L、上櫃 mopsfin_t187ap04_O)。
-這兩個來源只給「當天」的公告,所以每次抓到的都併進 data/news.json,保留最近 KEEP_DAYS 天,才看得到前幾天的消息。
+這兩個來源盤中只給「前一個交易日」的公告(2026-12-22 實測),當天的新公告看不到。每次抓到的都併進 data/news.json,保留最近 KEEP_DAYS 天,才看得到前幾天的消息。
 只留自選股;依主旨關鍵字粗分類,方便網頁標示事件風險。不是新聞解讀,也不是買賣建議。
 """
 
@@ -14,6 +14,9 @@ from datetime import datetime, timedelta
 
 import requests
 
+LIVE_FILE = os.path.join("data", "news_live.json")     # 全市場、當天即時;只給全市場名單和首頁用,自選股觀測員照舊(不動評估中的模擬帳戶)
+LIVE_URL = "https://mops.twse.com.tw/mops/api/home_page/t05sr01_1"   # 公開資訊觀測站「即時重大訊息」,一次給全市場當天的
+LIVE_REFRESH_MIN = 5
 NEWS_FILE = os.path.join("data", "news.json")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; personal-trading-dashboard/1.0)", "Accept": "application/json"}
 SOURCES = (("https://openapi.twse.com.tw/v1/opendata/t187ap04_L", "公司代號"),
@@ -104,6 +107,49 @@ def update_news(codes, now, load, write, force=False):
            "source": "公開資訊觀測站重大訊息(證交所/櫃買 OpenAPI)"}
     write(NEWS_FILE, out, indent=1)
     return out
+
+
+def _live_rows(payload):
+    """觀測站即時重大訊息 → [{code, date, time, title, cat}]。格式不對就丟例外,不能把「沒抓到」當成「沒有公告」。"""
+    if payload.get("code") != 200:
+        raise ValueError(f"code={payload.get('code')}")
+    out = []
+    for r in payload["result"]["data"]:
+        title = re.sub(r"\s+", " ", r["subject"]).strip()
+        out.append({"code": str(r["companyId"]).strip(), "date": roc_to_iso(r["date"]), "time": r["time"][:5], "title": title[:80], "cat": categorize(title)})
+    return out
+
+
+def update_live(now, load, write):
+    """全市場「昨天 13:30 收盤後到現在」的公告。每 LIVE_REFRESH_MIN 分鐘最多抓一次。
+    updated 只在即時來源成功時往前走,網頁靠它判斷查得夠不夠新;失敗就留著舊的。"""
+    today = now.strftime("%Y-%m-%d")
+    cur = load(LIVE_FILE, {}) or {}
+    cur = cur if cur.get("date") == today else {"date": today, "tried": None, "updated": None, "prev_ok": False, "prev": [], "items": []}
+    if cur["tried"] and (now - datetime.fromisoformat(cur["tried"])).total_seconds() < LIVE_REFRESH_MIN * 60:
+        return cur
+    cur["tried"] = now.isoformat(timespec="seconds")      # 失敗也等 5 分鐘,連不上時不會每輪都卡
+    if not cur["prev_ok"]:            # 前一個交易日收盤後的,一天抓成功一次就好
+        try:
+            rows = []
+            for url, ck in SOURCES:
+                r = requests.get(url, headers=HEADERS, timeout=5)
+                r.raise_for_status()
+                rows += [x for x in (normalize(y, ck) for y in r.json()) if x]
+            last = max((x["date"] for x in rows if x["date"] < today), default=None)
+            cur["prev"] = [{k: x[k] for k in ("code", "date", "time", "title", "cat")} for x in rows
+                           if last and x["date"] >= last and (x["date"] > last or x["time"] >= "13:30")]
+            cur["prev_ok"] = True
+        except Exception as e:  # noqa: BLE001
+            print(f"[警告] 前一日重大訊息失敗: {type(e).__name__}")
+    try:
+        r = requests.post(LIVE_URL, json={"count": 0, "marketKind": ""}, headers=HEADERS, timeout=5)
+        r.raise_for_status()
+        cur["items"], cur["updated"] = _live_rows(r.json()), now.isoformat(timespec="seconds")
+    except Exception as e:  # noqa: BLE001
+        print(f"[警告] 即時重大訊息失敗: {type(e).__name__}: {str(e)[:80]}")
+    write(LIVE_FILE, cur)
+    return cur
 
 
 def recent_for(news, code, today, days=2):

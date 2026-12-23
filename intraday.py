@@ -2667,6 +2667,13 @@ def main():
         except Exception as e:  # noqa: BLE001
             diag.warn(f"健康檢查失敗: {e}")
 
+    # 放最後、不丟背景:前面的結果都存好了,官方來源也不會被同時打,而且一定在 loop.py 提交 data/ 之前寫完
+    try:
+        import news
+        news.update_live(run_time, load_json_safe, write_json_atomic)
+    except Exception as e:  # noqa: BLE001  只給網頁看的加分資料
+        print(f"[警告] 即時重大訊息: {type(e).__name__}")
+
     n_quote = sum(1 for q in watchlist_out if q.get("last") is not None)
     print(f"[完成] {run_time:%Y-%m-%d %H:%M} 報價 {n_quote}/{len(watchlist_out)} 檔,日K {result['official_bars_status']}")
 

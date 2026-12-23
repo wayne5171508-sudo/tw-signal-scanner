@@ -1,0 +1,1 @@
+{"capital":100000,"limit":900000,"per_trade":null,"start":"2026-12-23","kind":"strict","rules":{"from":"09:15","to":"12:30","bars":6,"min_bars":3,"range_x":1.5,"min_stop_pct":1.0,"exit":"13:20","risk_pct":1.0,"day_pct":3.0,"min_rr":1.0,"mid_days":60,"mid_t":-1.0,"goal_days":120,"goal_t":2.0},"equity":100000,"net":0,"trades":0,"wins":0,"t":null,"state":"驗證中","days":[]}

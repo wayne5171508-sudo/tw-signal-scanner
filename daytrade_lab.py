@@ -33,6 +33,13 @@
   「有優勢」= 訓練段和驗證段扣成本後平均都 > 0,而且以「天」為單位的 t 值都 >= 2,驗證段至少 30 筆;
   而且同一組參數拿到「成交值前 200 大裡不在自選股的股票」驗證段也要賺錢(t >= 1、至少 30 筆),避免只是剛好適合自選股。
   FIXED_RULES 裡的觀察規則例外:不挑參數,登記日之前只當參考,登記日起的新資料要自己滿足上面驗證段的條件(含前 200 大)。
+  嚴格版(rules[*].strict,2026-12-22 加):用原本選出的同一組參數重算,修掉三個樂觀偏差,只拿來把 holds 收緊,不影響參數挑選:
+    1 選股:自選股和前 200 大合成一池,每天只算「前 20 個交易日平均成交值(5 分K 收盤 × 量)在存檔內排前 TOP_N」的股票,不看當天。
+      前面不足 20 個交易日、或能排名的不到 TOP_N 檔的日子,整天不計(排不出名次,硬算等於沒篩)。
+    2 滑價:進場、停損、13:20 出場都往不利方向加 1 檔;停利是限價單,不加。成交價不超出漲跌停。
+    3 鎖漲跌停:買不到、賣不掉的不進場;要出場卻鎖住就延到第一根沒鎖的 K 開盤,整天沒打開用最後收盤價並計入 stuck。
+    剩餘偏差:「過去熱門、現在退燒」的股票存檔裡沒有,補不回來(2026-12-22 抽 6 天對官方盤後資料,
+    全市場成交值前 200 大有 82.5%~100% 在存檔裡,越早越低);除權息日的昨收沒調整,漲跌停價會算錯;stuck 用收盤價計,低估買不回來的損失。
   另外算最大回撤(每天資金平均分給當天訊號、依日期累加的資金曲線從高點回落多少 %)、最差一天、最長連虧天數。
 
 產出:data/daytrade.json。這是歷史統計,不是預測,也不是買賣建議。
@@ -54,6 +61,7 @@ import cost
 import tradingday
 import bias
 import lab
+import team
 from sj_backfill import load_adds
 from intraday import (BIAS_LOG_FILE, DATA_DIR, GROUP_OF, HISTORY_FILE, TAIPEI, TPEX_ALL_URL, TWSE_ALL_URL, UNIVERSE_HEADERS,
                       load_json_safe, log_bias_day, write_json_atomic)
@@ -400,6 +408,120 @@ def cross_check(res, trades_top, split):
     return res
 
 
+# ---------- 嚴格版:當時的熱門股、滑價、鎖漲跌停(只會把 holds 收緊) ----------
+# 門檻在第一次跑之前就寫死,不依結果調整:名次沿用 TOP_N(專案原本對「熱門」的定義);
+# 20 天約一個月,和量能倍數 PACE_DAYS 同一個長度;至少一半的日子有資料,平均才不會被一兩天的爆量決定。
+HOT_DAYS, HOT_MIN_DAYS = 20, 10
+
+
+def hot_by_day(*sources):
+    """{日期: 當時成交值前 TOP_N 的代號集合},只用該日之前的資料。排不出名次的日子不在結果裡。
+    sources 是一或多份 {code: {日期: K棒}},合成一池排名。"""
+    tv = {}
+    for data in sources:
+        for code, days in data.items():
+            for d, bars in days.items():
+                tv.setdefault(d, {}).setdefault(code, sum(b["c"] * b["v"] for b in bars))
+    ds, out = sorted(tv), {}
+    for j in range(HOT_DAYS, len(ds)):
+        got = {}
+        for x in ds[j - HOT_DAYS:j]:
+            for code, v in tv[x].items():
+                got.setdefault(code, []).append(v)
+        avg = {c: sum(v) / len(v) for c, v in got.items() if len(v) >= HOT_MIN_DAYS}
+        if len(avg) >= TOP_N:
+            out[ds[j]] = set(sorted(avg, key=lambda c: (-avg[c], c))[:TOP_N])
+    return out
+
+
+def _locked(b, lim):
+    """整根 K 都在漲停(跌停)價。"""
+    return max(abs(b["h"] - lim), abs(b["l"] - lim)) < 0.005
+
+
+def simulate_strict(code, bars, i, side, stop, target, prev_close):
+    """和 simulate_detail 同樣的出場順序,加上滑價與鎖漲跌停。
+    回傳 (扣成本前報酬 %, 原因, 標記);標記 = None / "late" 鎖住延後才出場 / "stuck" 到收盤都沒打開。不能進場回傳 None。"""
+    up, dn = team.tick_floor(prev_close * 1.1, code), team.tick_ceil(prev_close * 0.9, code)
+    long_ = side == "long"
+    sgn = 1 if long_ else -1
+    buy = lambda p: max(p, min(p + team.tick_of(code, p), up))    # noqa: E731  max:昨收未調整(除權息)時不會變成有利價
+    sell = lambda p: min(p, max(p - team.tick_of(code, p), dn))   # noqa: E731
+    enter, leave = (buy, sell) if long_ else (sell, buy)
+    o = bars[i]["o"]
+    if _locked(bars[i], up if long_ else dn):
+        return None                                                # 多單遇漲停鎖買不到、空單遇跌停鎖賣不掉
+    if i and any(_locked(bars[i - 1], lim) and abs(o - lim) < 0.005 for lim in (up, dn)):
+        return None                                                # 前一根已鎖住、這根還開在同一價;不看這根之後有沒有打開,免得偷看
+    e = enter(o)
+    sp = e * (1 - sgn * stop / 100)
+    tp = e * (1 + sgn * target / 100) if target else None
+    ret = lambda p: sgn * (p / e - 1) * 100                         # noqa: E731
+    trap = dn if long_ else up                                     # 鎖在這個價就出不掉
+    why = None
+    end = max((k for k in range(i, len(bars)) if bars[k]["t"] <= LAST_BAR), default=None)   # 收盤出場那根
+    if end is None:
+        return None
+    for k in range(i, len(bars)):
+        b = bars[k]
+        if why:                                                    # 前面就該出場但鎖住,等第一根沒鎖的
+            if not _locked(b, trap):
+                return ret(leave(b["o"])), why, "late"
+            continue
+        adverse, best = (b["l"], b["h"]) if long_ else (b["h"], b["l"])
+        px = None
+        if k != i and sgn * (b["o"] - sp) <= 0:
+            why, px = "stop", b["o"]
+        elif sgn * (adverse - sp) <= 0:
+            why, px = "stop", sp
+        elif tp and sgn * (best - tp) >= 0:
+            return target, "target", None
+        elif k == end:
+            why, px = "close", b["c"]
+        if why and not _locked(b, trap):
+            return ret(leave(px)), why, None
+    return ret(bars[-1]["c"]), why, "stuck"
+
+
+def apply_strict(res, sources, split):
+    """用每條規則原本的 best 參數重算嚴格版,寫進 res[rule]["strict"],再把 holds 收緊成「原本的 holds 且嚴格版驗證段過同樣門檻」。
+    sources = [(data, closes, trades_for 收集的進場清單), ...]:自選股、前 200 大。切點沿用原本的。回傳當時熱門股名單。"""
+    hot = hot_by_day(*(s[0] for s in sources))
+    rows, marks, seen, prev = {}, {}, set(), {}
+    for n_src, (data, closes, entries) in enumerate(sources):
+        for rule, code, d, i in entries:
+            best = (res.get(rule) or {}).get("best")
+            if not best or code not in hot.get(d, ()) or (rule, code, d) in seen:
+                continue
+            seen.add((rule, code, d))
+            if (n_src, code, d) not in prev:
+                pc = closes.get(code) or {}
+                prev[(n_src, code, d)] = pc.get(max((x for x in pc if x < d), default=None))
+            got = simulate_strict(code, data[code][d], i, RULES[rule][1], best["stop"], best["target"], prev[(n_src, code, d)])
+            if got is None:
+                marks.setdefault(rule, []).append((d, "blocked"))
+                continue
+            r, why, mark = got
+            rows.setdefault(rule, []).append((d, r - COST_PCT, why, code))
+            if mark:
+                marks.setdefault(rule, []).append((d, mark))
+    for rule, r in res.items():
+        cut = r.get("since") or split
+        part = {}
+        for name, keep in (("train", lambda d: d < cut), ("test", lambda d: d >= cut)):  # noqa: B023
+            part[name] = _stats([x for x in rows.get(rule, ()) if keep(x[0])])
+            part[name].update({m: sum(1 for d, x in marks.get(rule, ()) if x == m and keep(d)) for m in ("blocked", "late", "stuck")})
+        r["strict"] = part
+        r["holds_before_strict"] = r["holds"]
+        r["holds"] = bool(r["holds"] and _test_ok(part["test"]))
+    return hot
+
+
+def _test_ok(te):
+    """嚴格版驗證段的門檻,和 evaluate 的驗證段一樣。"""
+    return te.get("n", 0) >= MIN_TEST_N and te["avg"] > 0 and (te["t"] or 0) >= T_MIN
+
+
 # ---------- 盤中觸發的實際成績 ----------
 
 def evaluate_live(log, data, rules_now, srcs=None, skip_day=None):
@@ -650,8 +772,9 @@ def simulate(bars, i, side, stop, target):
     return r, why
 
 
-def trades_for(data, prev_closes, bear_prev, ctx=None):
-    """每條規則每個參數組合的交易清單:{(rule, stop, target): [(日期, 扣成本後報酬%, 出場原因, code)]}"""
+def trades_for(data, prev_closes, bear_prev, ctx=None, entries=None):
+    """每條規則每個參數組合的交易清單:{(rule, stop, target): [(日期, 扣成本後報酬%, 出場原因, code)]}
+    有給 entries(list)就順便把進場點 (rule, code, 日期, K棒index) 記進去,嚴格版重算用,不必再算一次訊號。"""
     out = {}
     for code, days in data.items():
         pc = prev_closes.get(code) or {}
@@ -665,6 +788,8 @@ def trades_for(data, prev_closes, bear_prev, ctx=None):
                 i = entry_index(rule, bars, prev_close, prev_d in bear_prev.get(code, ()), series)
                 if i is None:
                     continue
+                if entries is not None:
+                    entries.append((rule, code, d, i))
                 for stop, target in _combos(rule):
                     r, why = simulate(bars, i, side, stop, target)
                     out.setdefault((rule, stop, target), []).append((d, r - COST_PCT, why, code))
@@ -794,7 +919,8 @@ def main():
                 bear_prev.setdefault(code, set()).add(b[i]["d"])
 
     ctx = score_context(data, closes, idx_days)
-    trades = trades_for(data, closes, bear_prev, ctx)
+    entries, entries_top = [], []
+    trades = trades_for(data, closes, bear_prev, ctx, entries)
     res, all_days, split = evaluate(trades)
 
     # 交叉驗證:成交值前 200 大裡不在自選股的股票,用同一組參數再測一次(5 分K 也每天存檔,樣本會累積)
@@ -807,12 +933,25 @@ def main():
             for d in sorted({d for days in data_top.values() for d in days if closed(d)}):
                 save_bars_day(d, data_top, closes_top, {}, BARS_DIR_TOP)
             merge_archive(data_top, closes_top, {}, load_bars_archive(BARS_DIR_TOP))
-            trades_top = trades_for(data_top, closes_top, {}, score_context(data_top, closes_top, idx_days))
+            trades_top = trades_for(data_top, closes_top, {}, score_context(data_top, closes_top, idx_days), entries_top)
             top_n, top_days = len(data_top), len({d for days in data_top.values() for d in days})
     except Exception as e:  # noqa: BLE001  交叉驗證失敗時只用自選股的結果,並在輸出標示
         print(f"[警告] 前 200 大交叉驗證失敗: {e}")
         trades_top = None
     cross_check(res, trades_top, split)
+
+    # 嚴格版只收緊 holds;算失敗也不能擋住原本的輸出(盤中要讀 best),那就一律當沒過
+    hot = None
+    try:
+        if res and trades_top is not None:                         # 沒有前 200 大就排不出名次
+            hot = apply_strict(res, [(data, closes, entries), (data_top, closes_top, entries_top)], split)
+    except Exception as e:  # noqa: BLE001
+        print(f"[警告] 嚴格版回測失敗: {type(e).__name__}: {e}")
+        hot = None
+    if hot is None:
+        for r in (res or {}).values():
+            r["holds_before_strict"] = r.get("holds_before_strict", r["holds"])
+            r["strict"], r["holds"] = None, False
 
     # 1 分K:自選股 + 前 200 大,存在排程機器上,由 bear.yml 推到 data-archive 分支(Yahoo 只給 7 天,每天存才會累積)
     try:
@@ -831,6 +970,10 @@ def main():
         "rules": res,
         "top_universe": {"date": top_info.get("date"), "basis": top_info.get("basis"), "stocks": top_n, "days": top_days,
                          "checked": trades_top is not None, "min_test_n": TOP_MIN_TEST_N, "t_min": TOP_T_MIN},
+        "strict": {"checked": hot is not None, "days": len(hot or {}), "first": min(hot or {}, default=None),
+                   "top_n": TOP_N, "hot_days": HOT_DAYS, "hot_min_days": HOT_MIN_DAYS, "slip_ticks": 1,
+                   "method": "自選股與前 200 大合成一池,每天只算前 20 個交易日平均成交值排前 200 的股票;進場、停損、收盤出場各加 1 檔滑價;鎖漲跌停延後出場",
+                   "note": "過去熱門、現在退燒的股票存檔裡沒有,結果仍偏樂觀。blocked=鎖住不能進場,late=鎖住延後出場,stuck=到收盤沒打開"},
         "bars1m_saved": saved_1m,
         "method": "5分K,觸發後下一根開盤成交;同根同時碰停損停利算停損;13:20 那根收盤強制出場;前 2/3 交易日挑參數,後 1/3 驗證",
         "note": "歷史統計,不是預測,不構成買賣建議。當沖風險高,實際成交會有滑價。",
@@ -856,6 +999,9 @@ def main():
         print(f"  {'站得住' if r['holds'] else '      '} {r['name']:<10} 停損{b.get('stop')} 停利{b.get('target')} "
               f"訓練 n={tr.get('n')} 平均{tr.get('avg')}% t={tr.get('t')} | 驗證 n={te.get('n')} 平均{te.get('avg')}% "
               f"t={te.get('t')} 勝率{te.get('win')}% 損益比{te.get('payoff')}")
+        st = (r["strict"] or {}).get("test") or {}
+        print(f"         嚴格版驗證 n={st.get('n')} 平均{st.get('avg')}% t={st.get('t')} 勝率{st.get('win')}% "
+              f"擋進場{st.get('blocked')} 延後{st.get('late')} 沒打開{st.get('stuck')}")
 
 
 if __name__ == "__main__":

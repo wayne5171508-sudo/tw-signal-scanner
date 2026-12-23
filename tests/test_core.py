@@ -1218,3 +1218,69 @@ def test_debate_sides_and_verdict():
     assert d["bear"][0]["t"].startswith("內盤 70%") and any("大盤偏空(-70)" == x["t"] for x in d["bear"])
     flip = market.team.debate(q, 1, parts, {"rr": 0.5}, sup=99.5)            # 同樣資料拿去做多:反方較強
     assert flip["vc"] == "bad" and flip["for_w"] < flip["against_w"]
+
+
+def test_index_missed_target_hides_entry():
+    """停利已經到過的標的要標「已錯過」(2026-12-22 瑞昱進場 850、停利 849 還被列為可進場)。"""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        pytest.skip("沒有 node")
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html"), encoding="utf-8").read()
+    fn = next(x for x in src.splitlines() if x.startswith("const missed ="))
+    js = ("const isNum = x => typeof x === 'number' && isFinite(x);\n" + fn + """
+const P = (side, entry, target) => ({side, entry, target});
+console.log(JSON.stringify([missed(P(1, 850, 849), 850), missed(P(1, 123.5, 123), 123.5), missed(P(1, 100, 103), 103.5), missed(P(-1, 100, 97), 96),
+  missed(P(1, 100, 103), 101), missed(P(-1, 100, 97), 99), missed(P(1, 100, null), 120), missed(null, 100)]))""")
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "[true,true,true,true,false,false,false,false]"
+
+
+def test_index_home_only_affordable_after_costs():
+    """首頁只放本金做得起、扣完費稅滑價還划算、沒有新公告的;跳動檔位要和 team.tick_of 一致。"""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        pytest.skip("沒有 node")
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html"), encoding="utf-8").read()
+    a, b = src.index("const slow = p =>"), src.index("// 全市場即時重大訊息")
+    miss = next(x for x in src.splitlines() if x.startswith("const missed ="))
+    js = ("const isNum = x => typeof x === 'number' && isFinite(x);\nconst MIDX = {cost_pct: .23}, DT = null, lsNum = (k, d) => d, freshNews = c => c === '9999' ? [1] : [];\n"
+          + src[a:b] + ("" if miss in src[a:b] else miss) + """
+const K = (code, entry, stop, target) => ({code, rng: 5, vc: 'na', last: entry, plan: {side: entry > stop ? 1 : -1, entry, stop, target}});
+console.log(JSON.stringify([[K('1111', 50, 50.5, 48), K('1111', 1735, 1776, 1600), K('1111', 50, 50.5, 49.5), K('9999', 50, 50.5, 48), K('1111', 50, 50.5, 50), {...K('1111', 50, 50.5, 48), rng: 2}].map(whyNot),
+  [5, 30, 60, 300, 700, 1500].map(p => tickOf('2330', p)), tickOf('0050', 60)]))""")
+    why, ticks, etf = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert why == ["", "本金不夠", "賺不夠賠", "有公告", "已錯過", "波動小"]
+    from team import tick_of
+    assert ticks == [tick_of("2330", p) for p in (5, 30, 60, 300, 700, 1500)] and etf == tick_of("0050", 60)
+
+
+def test_market_slip_net():
+    import market
+    fs = {"price": 50.0, "side": -1}
+    f = lambda ex, px: market.slip_net("1101#09:30", {"first": fs, "plan_exit": {"exit": ex, "price": px, "net": 0}})
+    assert f("target", 48.0) == round((1 - 48 / 49.9) * 100 - 0.23, 3)          # 停利是掛單,只有進場差 1 檔
+    assert f("stop", 50.5) == round((1 - 50.6 / 49.9) * 100 - 0.23, 3)
+    assert market.slip_net("1101", {"first": fs}) is None
+
+
+def test_news_live_failure_is_not_no_news(monkeypatch):
+    import datetime as D
+    import news
+    now, store = D.datetime(2026, 12, 23, 10, 0), {}
+    class Rsp:
+        def __init__(self, j): self.j = j
+        def raise_for_status(self): pass
+        def json(self): return self.j
+    prev = [{"公司代號": "1101", "主旨": t, "發言日期": d, "發言時間": h} for t, d, h in (("盤中", "1151222", "100000"), ("收盤後", "1151222", "170000"), ("更早", "1151221", "170000"))]
+    monkeypatch.setattr(news.requests, "get", lambda u, **k: Rsp(prev if u.endswith("_L") else []))
+    monkeypatch.setattr(news.requests, "post", lambda u, **k: Rsp({"code": 500}))
+    run = lambda t: news.update_live(t, lambda p, d: store.get(p, d), lambda p, x, **k: store.__setitem__(p, x))
+    r = run(now)
+    assert r["updated"] is None and [x["title"] for x in r["prev"]] == ["收盤後"]      # 沒查到就不能有更新時間
+    ok = {"code": 200, "result": {"data": [{"date": "115/12/23", "companyId": "2330", "subject": "澄清\r\n報導", "time": "09:31"}]}}
+    monkeypatch.setattr(news.requests, "post", lambda u, **k: Rsp(ok))
+    assert run(now)["updated"] is None                                             # 失敗也等 5 分鐘再試,不會每輪都卡
+    r = run(now + D.timedelta(minutes=5))
+    assert r["updated"] and r["items"][0]["title"] == "澄清 報導" and r["items"][0]["date"] == "2026-12-23"

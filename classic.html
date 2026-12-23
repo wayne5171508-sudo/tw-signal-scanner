@@ -2408,7 +2408,7 @@ function dtTools(q){
   const beHtml = `<div class="dtrow"><div class="dtlab">以現價 ${fmtNum(p)} 進場的損益兩平價</div>
     <div class="l2" style="display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12.5px"><span>做多要賣在 <b class="up">${fmtNum(beLong)}</b> 以上</span><span>做空要買回在 <b class="down">${fmtNum(beShort)}</b> 以下</span><span style="color:var(--muted)">來回成本約 ${((2 * DT_FEE + DT_TAX) * 100).toFixed(2)}%</span></div></div>`;
   // 3) 部位試算:停損用卡片上的支撐(做多)/壓力(做空)
-  const cap = dtGet('dt_capital', 100), risk = dtGet('dt_risk', 1);
+  const cap = dtGet('dt_capital', 10), risk = dtGet('dt_risk', 1);
   const {resTarget, supTarget} = effectiveLevels(q, false);
   const size = (stop, side) => {
     if(num(stop) === null) return '<span style="color:var(--muted)">沒有可用的停損位置</span>';
@@ -2467,7 +2467,7 @@ function teamCheck(q, mood){
   if(conflict && !pick.length) ck[ck.length - 1] = {r: '機會', s: 'warn', t: ck[ck.length - 1].t + ',而且剛觸發的多空訊號互相矛盾'};
   // 2 新聞分析員
   const nw = q.news || [];
-  ck.push({r: '消息', s: nw.length ? 'warn' : 'ok', t: nw.length ? `${nw[0].date.slice(5)} ${nw[0].cat}:${nw[0].title.slice(0, 28)}${nw[0].title.length > 28 ? '…' : ''}(事件可能放大波動)` : '近兩天沒有重大訊息'});
+  ck.push({r: '消息', s: nw.length ? 'warn' : 'ok', t: nw.length ? `${nw[0].date.slice(5)} ${nw[0].cat}:${nw[0].title.slice(0, 28)}${nw[0].title.length > 28 ? '…' : ''}(事件可能放大波動)` : '前一個交易日沒有重大訊息(不含今天的公告)'});
   // 3 市場情緒員
   if(!mood || !side) ck.push({r: '情緒', s: 'na', t: mood ? `大盤${mood.label}(${mood.score > 0 ? '+' : ''}${mood.score})` : '沒有大盤資料'});
   else ck.push({r: '情緒', s: mood.side === side ? 'ok' : mood.side === -side ? 'warn' : 'na', t: `大盤${mood.label}(${mood.score > 0 ? '+' : ''}${mood.score})` + (mood.side === -side ? ',方向和個股相反' : mood.side === side ? ',方向一致' : '') + (mood.overheated ? ',爆量家數偏多、市場過熱' : '')});
@@ -2691,7 +2691,7 @@ function tmPanel(q){
 
 // ================= 每日風控上限(設定與今天的損益只存在這台裝置的 localStorage) =================
 // 每天最多虧多少、最多做幾筆、幾點以後不再新進場、最低損益比。超過就在交易小組檢查裡擋下(出場永遠不擋)。
-const RISK_DEF = {maxLoss: 5000, maxTrades: 5, lastEntry: '12:30', minRR: 1.5};
+const RISK_DEF = {maxLoss: 3000, maxTrades: 5, lastEntry: '12:30', minRR: 1.5};
 const riskToday = () => new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Taipei'});
 function riskCfg(){ try { return Object.assign({}, RISK_DEF, JSON.parse(localStorage.getItem('dt_risk_cfg') || '{}')); } catch(e){ return Object.assign({}, RISK_DEF); } }
 function riskDay(){ try { const d = JSON.parse(localStorage.getItem('dt_day') || '{}'); return d.date === riskToday() ? d : {date: riskToday(), pnl: 0, trades: 0}; } catch(e){ return {date: riskToday(), pnl: 0, trades: 0}; } }

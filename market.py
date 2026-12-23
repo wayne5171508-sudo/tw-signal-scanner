@@ -319,7 +319,10 @@ def record(run_time, m, picks, qs, st, k5):
     def summ(side):
         xs = [p["close"]["net"] for p in ps if p["first"]["side"] == side and (p.get("close") or {}).get("net") is not None]
         ys = [p["plan_exit"]["net"] for p in ps if p["first"]["side"] == side and (p.get("plan_exit") or {}).get("net") is not None]
-        return {"n": sum(p["first"]["side"] == side for p in ps), "n_close": len(xs),
+        zs = [x for x in (slip_net(k, p) for k, p in day["picks"].items() if p["first"]["side"] == side) if x is not None]
+        return {"n_slip": len(zs), "slip_avg": round(sum(zs) / len(zs), 3) if zs else None,      # 上面照計畫出場、再扣滑價
+                "slip_win": round(sum(z > 0 for z in zs) / len(zs) * 100, 1) if zs else None,
+                "n": sum(p["first"]["side"] == side for p in ps), "n_close": len(xs),
                 "avg_net": round(sum(xs) / len(xs), 3) if xs else None, "win": round(sum(x > 0 for x in xs) / len(xs) * 100, 1) if xs else None,
                 # 照卡片停損/停利/13:20 出場的成績(收盤後才完整)
                 "n_plan": len(ys), "plan_avg": round(sum(ys) / len(ys), 3) if ys else None,
@@ -355,6 +358,17 @@ def plan_exit(fs, bars):
         mv = team._move(sg, e, px)
         return {"t": t, "price": px, "exit": how, "move": mv, "net": round(mv - team.COST_PCT, 3) if mv is not None else None}
     return None
+
+
+def slip_net(key, pk):
+    """照計畫出場再扣滑價的報酬(%):進場差 1 檔;停損和 13:20 出場再差 1 檔;停利是掛單,不另外扣。沒有結果回 None。"""
+    fs, pe, code = pk["first"], pk.get("plan_exit"), key.split("#")[0]
+    if not pe or not fs.get("price") or pe.get("net") is None:
+        return None
+    sg = fs["side"]
+    e = fs["price"] + sg * team.tick_of(code, fs["price"])
+    x = pe["price"] - (0 if pe["exit"] == "target" else sg * team.tick_of(code, pe["price"]))
+    return round((x / e - 1) * 100 * sg - team.COST_PCT, 3)
 
 
 def confirmed(picks, state, known, m):
