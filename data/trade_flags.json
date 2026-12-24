@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "fetched_at": "2026-12-24T01:58:08",
+ "fetched_at": "2026-12-24T02:27:45",
  "daytrade_list_date": "2026-12-24",
  "status": {
   "twse_daytrade": "ok",
@@ -8,7 +8,7 @@
   "twse_punish": "ok",
   "tpex_punish": "ok",
   "twse_notice": "ok",
-  "tpex_notice": "fail",
+  "tpex_notice": "ok",
   "twse_accum": "ok",
   "tpex_accum": "ok",
   "twse_change": "ok"
@@ -42,10 +42,18 @@
    "daytrade": true
   },
   "4979": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-23",
+    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達62.97%，當日之前一個營業日當日沖銷成交量占總成交量達75.01%（第十三款)"
+   }
   },
   "3105": {
-   "daytrade": true
+   "daytrade": true,
+   "notice": {
+    "date": "2026-12-23",
+    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達73.31%，當日之前一個營業日當日沖銷成交量占總成交量達76.97%（第十三款)"
+   }
   },
   "6173": {
    "daytrade": true
@@ -252,6 +260,5 @@
    "daytrade": true
   }
  },
- "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。",
- "retry_at": "2026-12-24T10:27:35.158785+08:00"
+ "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。"
 }
