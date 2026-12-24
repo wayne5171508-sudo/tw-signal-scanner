@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-23T15:30:21.416480+08:00",
- "latest_bar": "2026-12-23",
+ "as_of": "2026-12-24T15:30:40.081561+08:00",
+ "latest_bar": "2026-12-24",
  "stocks": 73,
  "fetched_fresh": 73,
  "errors": [],
@@ -460,11 +460,11 @@
   "entry_windows_source": "fresh"
  },
  "period": [
-  "2025-11-27",
-  "2026-12-16"
+  "2025-11-28",
+  "2026-12-17"
  ],
- "holdout_from": "2026-08-13",
- "recent_from": "2026-06-24",
+ "holdout_from": "2026-08-14",
+ "recent_from": "2026-06-25",
  "baseline": {
   "t1": {
    "n": 14454,
@@ -476,12 +476,12 @@
   },
   "t5": {
    "n": 14162,
-   "lose": 57.2
+   "lose": 57.1
   },
   "rr5": {
-   "up": 9.3,
+   "up": 9.31,
    "dn": 7.19,
-   "rr": 1.29
+   "rr": 1.3
   }
  },
  "signals": {
@@ -489,12 +489,12 @@
    "name": "爆量長黑",
    "desc": "量 >= 20日中位數 2 倍、跌 >= 3%、黑K實體 >= 振幅 60%",
    "t1": {
-    "n": 273,
-    "days": 117,
-    "ex": -0.63,
-    "lose": 59.0,
-    "lose_gap": 3.5,
-    "t": -2.0
+    "n": 275,
+    "days": 118,
+    "ex": -0.61,
+    "lose": 58.9,
+    "lose_gap": 3.4,
+    "t": -1.96
    },
    "t3": {
     "n": 273,
@@ -509,7 +509,7 @@
     "days": 116,
     "ex": -1.57,
     "lose": 65.4,
-    "lose_gap": 8.2,
+    "lose_gap": 8.3,
     "t": -1.65
    },
    "train": {
@@ -517,7 +517,7 @@
     "days": 68,
     "ex": -1.9,
     "lose": 66.1,
-    "lose_gap": 8.9,
+    "lose_gap": 9.0,
     "t": -2.0
    },
    "test": {
@@ -525,16 +525,16 @@
     "days": 48,
     "ex": -0.94,
     "lose": 64.1,
-    "lose_gap": 6.9,
+    "lose_gap": 7.0,
     "t": -0.13
    },
    "recent": {
-    "n": 156,
-    "days": 74,
-    "ex": -1.29,
-    "lose": 63.5,
-    "lose_gap": 6.3,
-    "t": -0.6
+    "n": 154,
+    "days": 73,
+    "ex": -1.18,
+    "lose": 63.0,
+    "lose_gap": 5.9,
+    "t": -0.48
    },
    "rr5": {
     "up": 9.73,
@@ -548,56 +548,56 @@
    "name": "量大下跌(現行出場)",
    "desc": "量 >= 2 倍且跌 >= 0.5%,也就是網頁現在的「出場」標籤",
    "t1": {
-    "n": 787,
+    "n": 792,
     "days": 189,
     "ex": -0.22,
-    "lose": 57.1,
-    "lose_gap": 1.6,
-    "t": -1.06
+    "lose": 57.2,
+    "lose_gap": 1.7,
+    "t": -1.13
    },
    "t3": {
-    "n": 782,
+    "n": 784,
     "days": 187,
-    "ex": -0.45,
-    "lose": 59.2,
-    "lose_gap": 3.0,
+    "ex": -0.44,
+    "lose": 59.1,
+    "lose_gap": 2.9,
     "t": -0.2
    },
    "t5": {
     "n": 777,
     "days": 185,
-    "ex": -0.62,
+    "ex": -0.63,
     "lose": 60.7,
-    "lose_gap": 3.5,
-    "t": -0.37
+    "lose_gap": 3.6,
+    "t": -0.5
    },
    "train": {
-    "n": 478,
+    "n": 479,
     "days": 105,
-    "ex": -0.9,
-    "lose": 62.3,
-    "lose_gap": 5.1,
-    "t": -2.04
+    "ex": -0.95,
+    "lose": 62.4,
+    "lose_gap": 5.3,
+    "t": -2.65
    },
    "test": {
-    "n": 299,
+    "n": 298,
     "days": 80,
-    "ex": -0.16,
-    "lose": 58.2,
+    "ex": -0.12,
+    "lose": 58.1,
     "lose_gap": 1.0,
-    "t": 1.47
+    "t": 1.63
    },
    "recent": {
-    "n": 460,
+    "n": 456,
     "days": 113,
-    "ex": -0.65,
-    "lose": 60.4,
-    "lose_gap": 3.2,
-    "t": 0.72
+    "ex": -0.53,
+    "lose": 59.9,
+    "lose_gap": 2.8,
+    "t": 1.01
    },
    "rr5": {
-    "up": 10.27,
-    "dn": 8.29,
+    "up": 10.26,
+    "dn": 8.28,
     "rr": 1.24
    },
    "status": "inactive",
@@ -607,12 +607,12 @@
    "name": "放量跌破季線",
    "desc": "收盤由季線上方跌到下方,量 >= 1.5 倍",
    "t1": {
-    "n": 79,
-    "days": 57,
-    "ex": -0.63,
-    "lose": 68.4,
-    "lose_gap": 12.9,
-    "t": -0.81
+    "n": 81,
+    "days": 58,
+    "ex": -0.54,
+    "lose": 67.9,
+    "lose_gap": 12.4,
+    "t": -0.7
    },
    "t3": {
     "n": 79,
@@ -627,7 +627,7 @@
     "days": 57,
     "ex": -0.81,
     "lose": 64.6,
-    "lose_gap": 7.4,
+    "lose_gap": 7.5,
     "t": -0.78
    },
    "train": {
@@ -635,7 +635,7 @@
     "days": 29,
     "ex": -0.98,
     "lose": 66.7,
-    "lose_gap": 9.5,
+    "lose_gap": 9.6,
     "t": -0.43
    },
    "test": {
@@ -643,16 +643,16 @@
     "days": 28,
     "ex": -0.65,
     "lose": 62.5,
-    "lose_gap": 5.3,
+    "lose_gap": 5.4,
     "t": -0.79
    },
    "recent": {
-    "n": 56,
-    "days": 40,
-    "ex": -1.14,
-    "lose": 66.1,
-    "lose_gap": 8.9,
-    "t": -1.28
+    "n": 55,
+    "days": 39,
+    "ex": -1.21,
+    "lose": 67.3,
+    "lose_gap": 10.2,
+    "t": -1.35
    },
    "rr5": {
     "up": 8.77,
@@ -666,55 +666,55 @@
    "name": "收盤跌破20日最低收",
    "desc": "收盤低於前20日最低收盤價",
    "t1": {
-    "n": 1528,
+    "n": 1546,
     "days": 139,
     "ex": -0.13,
-    "lose": 55.1,
-    "lose_gap": -0.4,
-    "t": -0.78
+    "lose": 55.3,
+    "lose_gap": -0.2,
+    "t": -0.82
    },
    "t3": {
-    "n": 1526,
-    "days": 138,
+    "n": 1523,
+    "days": 137,
     "ex": -0.39,
-    "lose": 56.6,
-    "lose_gap": 0.4,
-    "t": -1.95
+    "lose": 56.5,
+    "lose_gap": 0.3,
+    "t": -1.99
    },
    "t5": {
-    "n": 1526,
-    "days": 138,
+    "n": 1523,
+    "days": 137,
     "ex": -0.75,
     "lose": 57.8,
-    "lose_gap": 0.6,
-    "t": -3.13
+    "lose_gap": 0.7,
+    "t": -3.09
    },
    "train": {
-    "n": 706,
-    "days": 77,
+    "n": 703,
+    "days": 76,
     "ex": -1.28,
     "lose": 60.5,
-    "lose_gap": 3.3,
-    "t": -4.95
+    "lose_gap": 3.4,
+    "t": -4.89
    },
    "test": {
     "n": 820,
     "days": 61,
     "ex": -0.29,
     "lose": 55.5,
-    "lose_gap": -1.7,
+    "lose_gap": -1.6,
     "t": 0.49
    },
    "recent": {
-    "n": 1228,
-    "days": 84,
-    "ex": -0.27,
-    "lose": 55.0,
+    "n": 1225,
+    "days": 83,
+    "ex": -0.25,
+    "lose": 54.9,
     "lose_gap": -2.2,
-    "t": -0.33
+    "t": -0.21
    },
    "rr5": {
-    "up": 9.65,
+    "up": 9.66,
     "dn": 8.61,
     "rr": 1.12
    },
@@ -725,57 +725,57 @@
    "name": "跳空缺口未補",
    "desc": "開盤低於昨日最低,收盤仍低於昨日最低",
    "t1": {
-    "n": 1601,
+    "n": 1608,
     "days": 129,
     "ex": -0.1,
     "lose": 53.2,
     "lose_gap": -2.3,
-    "t": -1.18
+    "t": -1.16
    },
    "t3": {
-    "n": 1597,
-    "days": 128,
+    "n": 1594,
+    "days": 127,
     "ex": -0.28,
     "lose": 56.0,
     "lose_gap": -0.2,
     "t": -2.12
    },
    "t5": {
-    "n": 1596,
+    "n": 1594,
     "days": 127,
     "ex": -0.45,
-    "lose": 57.1,
-    "lose_gap": -0.1,
-    "t": -3.11
+    "lose": 57.2,
+    "lose_gap": 0.1,
+    "t": -2.78
    },
    "train": {
-    "n": 763,
+    "n": 761,
     "days": 74,
-    "ex": -0.78,
-    "lose": 59.8,
-    "lose_gap": 2.6,
-    "t": -2.78
+    "ex": -0.79,
+    "lose": 60.1,
+    "lose_gap": 3.0,
+    "t": -2.85
    },
    "test": {
     "n": 833,
     "days": 53,
-    "ex": -0.15,
-    "lose": 54.6,
+    "ex": -0.13,
+    "lose": 54.5,
     "lose_gap": -2.6,
-    "t": -1.49
+    "t": -0.57
    },
    "recent": {
-    "n": 1170,
+    "n": 1149,
     "days": 78,
-    "ex": -0.32,
-    "lose": 55.5,
-    "lose_gap": -1.7,
-    "t": -2.25
+    "ex": -0.28,
+    "lose": 55.3,
+    "lose_gap": -1.8,
+    "t": -1.7
    },
    "rr5": {
-    "up": 10.19,
+    "up": 10.2,
     "dn": 8.25,
-    "rr": 1.23
+    "rr": 1.24
    },
    "status": "watch",
    "status_reason": "有跑輸傾向,但還沒全部過關"
@@ -786,10 +786,10 @@
    "t1": {
     "n": 589,
     "days": 153,
-    "ex": -0.0,
+    "ex": 0.0,
     "lose": 57.0,
     "lose_gap": 1.5,
-    "t": 0.69
+    "t": 0.74
    },
    "t3": {
     "n": 588,
@@ -797,44 +797,44 @@
     "ex": -0.25,
     "lose": 58.2,
     "lose_gap": 2.0,
-    "t": 0.41
+    "t": 0.45
    },
    "t5": {
-    "n": 571,
+    "n": 582,
     "days": 150,
-    "ex": -0.19,
-    "lose": 58.5,
-    "lose_gap": 1.3,
-    "t": 0.31
+    "ex": -0.33,
+    "lose": 59.1,
+    "lose_gap": 2.0,
+    "t": 0.18
    },
    "train": {
-    "n": 288,
+    "n": 289,
     "days": 86,
     "ex": -0.61,
-    "lose": 59.7,
-    "lose_gap": 2.5,
-    "t": 0.2
+    "lose": 59.9,
+    "lose_gap": 2.8,
+    "t": 0.18
    },
    "test": {
-    "n": 283,
+    "n": 293,
     "days": 64,
-    "ex": 0.23,
-    "lose": 57.2,
-    "lose_gap": 0.0,
-    "t": 0.27
+    "ex": -0.06,
+    "lose": 58.4,
+    "lose_gap": 1.3,
+    "t": 0.04
    },
    "recent": {
-    "n": 389,
+    "n": 399,
     "days": 90,
-    "ex": -0.08,
-    "lose": 57.1,
-    "lose_gap": -0.1,
-    "t": 0.12
+    "ex": -0.27,
+    "lose": 57.6,
+    "lose_gap": 0.5,
+    "t": 0.06
    },
    "rr5": {
-    "up": 8.73,
-    "dn": 7.57,
-    "rr": 1.15
+    "up": 8.65,
+    "dn": 7.69,
+    "rr": 1.13
    },
    "status": "inactive",
    "status_reason": "和一般日子差不多,不能當利空"
@@ -843,43 +843,43 @@
    "name": "放量跌破20日低",
    "desc": "收盤低於前20日最低價,量 >= 1.5 倍",
    "t1": {
-    "n": 205,
-    "days": 64,
-    "ex": -0.0,
-    "lose": 54.1,
-    "lose_gap": -1.4,
-    "t": 0.54
+    "n": 204,
+    "days": 63,
+    "ex": -0.02,
+    "lose": 54.4,
+    "lose_gap": -1.1,
+    "t": 0.33
    },
    "t3": {
-    "n": 205,
-    "days": 64,
+    "n": 204,
+    "days": 63,
     "ex": -0.18,
-    "lose": 57.6,
-    "lose_gap": 1.4,
-    "t": -0.22
+    "lose": 57.4,
+    "lose_gap": 1.2,
+    "t": -0.21
    },
    "t5": {
-    "n": 205,
-    "days": 64,
-    "ex": -0.67,
-    "lose": 57.6,
-    "lose_gap": 0.4,
-    "t": -0.95
+    "n": 204,
+    "days": 63,
+    "ex": -0.66,
+    "lose": 57.4,
+    "lose_gap": 0.3,
+    "t": -0.91
    },
    "train": {
-    "n": 84,
-    "days": 36,
-    "ex": -0.47,
-    "lose": 58.3,
-    "lose_gap": 1.1,
-    "t": -1.95
+    "n": 83,
+    "days": 35,
+    "ex": -0.44,
+    "lose": 57.8,
+    "lose_gap": 0.7,
+    "t": -1.89
    },
    "test": {
     "n": 121,
     "days": 28,
     "ex": -0.81,
     "lose": 57.0,
-    "lose_gap": -0.2,
+    "lose_gap": -0.1,
     "t": 0.78
    },
    "recent": {
@@ -887,12 +887,12 @@
     "days": 43,
     "ex": -0.29,
     "lose": 55.4,
-    "lose_gap": -1.8,
+    "lose_gap": -1.7,
     "t": -0.04
    },
    "rr5": {
-    "up": 10.86,
-    "dn": 7.6,
+    "up": 10.91,
+    "dn": 7.61,
     "rr": 1.43
    },
    "status": "inactive",
@@ -902,12 +902,12 @@
    "name": "高檔爆量不漲",
    "desc": "量 >= 2.5 倍、漲跌 < 1%、最高價在60日高點 3% 內",
    "t1": {
-    "n": 71,
-    "days": 53,
-    "ex": 0.43,
-    "lose": 52.1,
-    "lose_gap": -3.4,
-    "t": 1.22
+    "n": 72,
+    "days": 54,
+    "ex": 0.37,
+    "lose": 52.8,
+    "lose_gap": -2.7,
+    "t": 1.09
    },
    "t3": {
     "n": 71,
@@ -922,7 +922,7 @@
     "days": 53,
     "ex": 0.23,
     "lose": 57.7,
-    "lose_gap": 0.5,
+    "lose_gap": 0.6,
     "t": 0.65
    },
    "train": {
@@ -930,7 +930,7 @@
     "days": 37,
     "ex": 0.22,
     "lose": 54.9,
-    "lose_gap": -2.3,
+    "lose_gap": -2.2,
     "t": 0.37
    },
    "test": {
@@ -938,7 +938,7 @@
     "days": 16,
     "ex": 0.27,
     "lose": 65.0,
-    "lose_gap": 7.8,
+    "lose_gap": 7.9,
     "t": 0.62
    },
    "recent": {
@@ -946,7 +946,7 @@
     "days": 22,
     "ex": 2.57,
     "lose": 51.9,
-    "lose_gap": -5.3,
+    "lose_gap": -5.2,
     "t": 1.56
    },
    "rr5": {
@@ -969,19 +969,19 @@
     "t": 0.43
    },
    "t3": {
-    "n": 164,
-    "days": 92,
-    "ex": 0.02,
-    "lose": 56.7,
-    "lose_gap": 0.5,
-    "t": 1.08
+    "n": 165,
+    "days": 93,
+    "ex": 0.01,
+    "lose": 57.0,
+    "lose_gap": 0.8,
+    "t": 1.07
    },
    "t5": {
     "n": 164,
     "days": 92,
     "ex": 0.08,
     "lose": 59.1,
-    "lose_gap": 1.9,
+    "lose_gap": 2.0,
     "t": 0.74
    },
    "train": {
@@ -989,7 +989,7 @@
     "days": 61,
     "ex": 0.08,
     "lose": 55.3,
-    "lose_gap": -1.9,
+    "lose_gap": -1.8,
     "t": 0.61
    },
    "test": {
@@ -997,7 +997,7 @@
     "days": 31,
     "ex": 0.08,
     "lose": 68.0,
-    "lose_gap": 10.8,
+    "lose_gap": 10.9,
     "t": 0.42
    },
    "recent": {
@@ -1005,7 +1005,7 @@
     "days": 41,
     "ex": 2.77,
     "lose": 57.6,
-    "lose_gap": 0.4,
+    "lose_gap": 0.5,
     "t": 1.97
    },
    "rr5": {
@@ -1040,7 +1040,7 @@
     "days": 34,
     "ex": 0.14,
     "lose": 55.7,
-    "lose_gap": -1.5,
+    "lose_gap": -1.4,
     "t": 0.66
    },
    "train": {
@@ -1048,7 +1048,7 @@
     "days": 19,
     "ex": 0.85,
     "lose": 48.0,
-    "lose_gap": -9.2,
+    "lose_gap": -9.1,
     "t": 0.54
    },
    "test": {
@@ -1056,7 +1056,7 @@
     "days": 15,
     "ex": -0.36,
     "lose": 61.1,
-    "lose_gap": 3.9,
+    "lose_gap": 4.0,
     "t": 0.38
    },
    "recent": {
@@ -1064,7 +1064,7 @@
     "days": 23,
     "ex": -0.11,
     "lose": 57.8,
-    "lose_gap": 0.6,
+    "lose_gap": 0.7,
     "t": 0.31
    },
    "rr5": {
@@ -1099,45 +1099,45 @@
     "label": "13:00-13:30"
    }
   ],
-  "first": "2023-12-21",
-  "last": "2026-12-22",
+  "first": "2023-12-22",
+  "last": "2026-12-23",
   "all": {
    "days": 725,
-   "stock_days": 52334,
+   "stock_days": 52336,
    "by_window": {
     "09": {
-     "n": 52334,
-     "cheap": 0.24,
-     "below_close": 41.6,
-     "t_cheap": 5.29,
-     "nxt": -0.03
+     "n": 52336,
+     "cheap": 0.25,
+     "below_close": 41.5,
+     "t_cheap": 5.39,
+     "nxt": -0.04
     },
     "10": {
-     "n": 52334,
+     "n": 52336,
      "cheap": 0.14,
-     "below_close": 40.8,
-     "t_cheap": 4.33,
+     "below_close": 40.7,
+     "t_cheap": 4.39,
      "nxt": 0.04
     },
     "11": {
-     "n": 52334,
+     "n": 52336,
      "cheap": 0.09,
      "below_close": 39.9,
-     "t_cheap": 3.96,
+     "t_cheap": 4.01,
      "nxt": 0.07
     },
     "12": {
-     "n": 52334,
+     "n": 52336,
      "cheap": 0.05,
-     "below_close": 39.5,
-     "t_cheap": 3.52,
+     "below_close": 39.4,
+     "t_cheap": 3.58,
      "nxt": 0.11
     },
     "13": {
-     "n": 52334,
+     "n": 52336,
      "cheap": 0.01,
      "below_close": 37.1,
-     "t_cheap": 1.93,
+     "t_cheap": 2.01,
      "nxt": 0.14
     }
    },
@@ -1152,38 +1152,38 @@
    "by_window": {
     "09": {
      "n": 2629,
-     "cheap": -0.07,
-     "below_close": 48.0,
-     "t_cheap": 0.91,
-     "nxt": 0.38
+     "cheap": -0.06,
+     "below_close": 47.9,
+     "t_cheap": 1.04,
+     "nxt": 0.36
     },
     "10": {
      "n": 2629,
-     "cheap": -0.25,
-     "below_close": 47.8,
-     "t_cheap": -0.17,
-     "nxt": 0.5
+     "cheap": -0.24,
+     "below_close": 47.7,
+     "t_cheap": -0.02,
+     "nxt": 0.48
     },
     "11": {
      "n": 2629,
      "cheap": -0.19,
-     "below_close": 45.9,
-     "t_cheap": -0.44,
-     "nxt": 0.41
+     "below_close": 45.7,
+     "t_cheap": -0.3,
+     "nxt": 0.39
     },
     "12": {
      "n": 2629,
-     "cheap": -0.07,
-     "below_close": 41.8,
-     "t_cheap": -0.18,
-     "nxt": 0.26
+     "cheap": -0.06,
+     "below_close": 41.7,
+     "t_cheap": -0.02,
+     "nxt": 0.24
     },
     "13": {
      "n": 2629,
-     "cheap": -0.0,
+     "cheap": 0.0,
      "below_close": 37.7,
-     "t_cheap": 0.29,
-     "nxt": 0.19
+     "t_cheap": 0.42,
+     "nxt": 0.17
     }
    },
    "ready": true,
@@ -1194,258 +1194,10 @@
  },
  "today": [
   {
-   "code": "2455",
-   "name": "全新",
-   "close": 266.5,
-   "pct": -9.97,
-   "signals": [
-    {
-     "key": "big_black",
-     "name": "爆量長黑",
-     "status": "watch",
-     "ex5": -1.57
-    },
-    {
-     "key": "vol_down",
-     "name": "量大下跌(現行出場)",
-     "status": "inactive",
-     "ex5": -0.62
-    },
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 2,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 256.5,
-    "target": 378.0,
-    "risk": 3.75,
-    "reward": 41.84,
-    "rr": 11.15
-   }
-  },
-  {
-   "code": "8358",
-   "name": "金居",
-   "close": 218.5,
-   "pct": -9.9,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    },
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 2,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 215.0,
-    "target": 344.0,
-    "risk": 1.6,
-    "reward": 57.44,
-    "rr": 35.86
-   }
-  },
-  {
-   "code": "1727",
-   "name": "中華化",
-   "close": 54.4,
-   "pct": -9.48,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    },
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 2,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 53.4,
-    "target": 76.6,
-    "risk": 1.84,
-    "reward": 40.81,
-    "rr": 22.2
-   }
-  },
-  {
-   "code": "8042",
-   "name": "金山電",
-   "close": 69.3,
-   "pct": -8.09,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    },
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 2,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 64.1,
-    "target": 98.6,
-    "risk": 7.5,
-    "reward": 42.28,
-    "rr": 5.63
-   }
-  },
-  {
-   "code": "6937",
-   "name": "天虹",
-   "close": 159.0,
-   "pct": -8.09,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    },
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 2,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 152.5,
-    "target": 205.5,
-    "risk": 4.09,
-    "reward": 29.25,
-    "rr": 7.15
-   }
-  },
-  {
-   "code": "8150",
-   "name": "南茂",
-   "close": 59.0,
-   "pct": -6.5,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    },
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 2,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 54.5,
-    "target": 80.9,
-    "risk": 7.63,
-    "reward": 37.12,
-    "rr": 4.87
-   }
-  },
-  {
-   "code": "3037",
-   "name": "欣興",
-   "close": 532.0,
-   "pct": -9.22,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    },
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 2,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 508.0,
-    "target": 858.0,
-    "risk": 4.51,
-    "reward": 61.28,
-    "rr": 13.58
-   }
-  },
-  {
-   "code": "3374",
-   "name": "精材",
-   "close": 240.0,
-   "pct": -8.92,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 221.0,
-    "target": 399.5,
-    "risk": 7.92,
-    "reward": 66.46,
-    "rr": 8.39
-   }
-  },
-  {
    "code": "2408",
    "name": "南亞科",
-   "close": 276.5,
-   "pct": -4.16,
+   "close": 270.0,
+   "pct": -2.35,
    "signals": [
     {
      "key": "close_20low",
@@ -1461,16 +1213,16 @@
    "rr": {
     "stop": 260.0,
     "target": 391.0,
-    "risk": 5.97,
-    "reward": 41.41,
-    "rr": 6.94
+    "risk": 3.7,
+    "reward": 44.81,
+    "rr": 12.1
    }
   },
   {
-   "code": "8021",
-   "name": "尖點",
-   "close": 192.0,
-   "pct": -9.86,
+   "code": "1727",
+   "name": "中華化",
+   "close": 53.9,
+   "pct": -0.92,
    "signals": [
     {
      "key": "close_20low",
@@ -1484,93 +1236,18 @@
    "level": "mid",
    "score": 0,
    "rr": {
-    "stop": 190.0,
-    "target": 333.0,
-    "risk": 1.04,
-    "reward": 73.44,
-    "rr": 70.5
-   }
-  },
-  {
-   "code": "8039",
-   "name": "台虹",
-   "close": 116.5,
-   "pct": -8.98,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 113.0,
-    "target": 177.5,
-    "risk": 3.0,
-    "reward": 52.36,
-    "rr": 17.43
-   }
-  },
-  {
-   "code": "6173",
-   "name": "信昌電",
-   "close": 128.5,
-   "pct": -9.19,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 125.5,
-    "target": 200.0,
-    "risk": 2.33,
-    "reward": 55.64,
-    "rr": 23.83
-   }
-  },
-  {
-   "code": "8111",
-   "name": "立碁",
-   "close": 49.5,
-   "pct": -6.43,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 45.5,
-    "target": 65.4,
-    "risk": 8.08,
-    "reward": 32.12,
-    "rr": 3.98
+    "stop": 53.4,
+    "target": 76.6,
+    "risk": 0.93,
+    "reward": 42.12,
+    "rr": 45.4
    }
   },
   {
    "code": "1815",
    "name": "富喬",
-   "close": 88.6,
-   "pct": -8.28,
+   "close": 86.9,
+   "pct": -1.92,
    "signals": [
     {
      "key": "close_20low",
@@ -1584,177 +1261,77 @@
    "level": "mid",
    "score": 0,
    "rr": {
-    "stop": 88.7,
+    "stop": 88.1,
     "target": 133.5,
     "note": "已跌破近20日低點,沒有下方支撐可當停損"
    }
   },
   {
-   "code": "6217",
-   "name": "中探針",
-   "close": 78.2,
-   "pct": -9.91,
+   "code": "8042",
+   "name": "金山電",
+   "close": 69.4,
+   "pct": 0.14,
    "signals": [
     {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
+     "key": "ma_bear",
+     "name": "均線空頭排列首日",
+     "status": "inactive",
+     "ex5": -0.33
     }
    ],
    "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
+   "n_watch": 0,
+   "level": "low",
    "score": 0,
    "rr": {
-    "stop": 74.2,
-    "target": 116.0,
-    "risk": 5.12,
-    "reward": 48.34,
-    "rr": 9.45
+    "stop": 64.1,
+    "target": 98.6,
+    "risk": 7.64,
+    "reward": 42.07,
+    "rr": 5.51
    }
   },
   {
-   "code": "1303",
-   "name": "南亞",
-   "close": 183.5,
-   "pct": -3.93,
+   "code": "3037",
+   "name": "欣興",
+   "close": 561.0,
+   "pct": 5.45,
    "signals": [
     {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
+     "key": "ma_bear",
+     "name": "均線空頭排列首日",
+     "status": "inactive",
+     "ex5": -0.33
     }
    ],
    "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
+   "n_watch": 0,
+   "level": "low",
    "score": 0,
    "rr": {
-    "stop": 168.0,
-    "target": 283.0,
-    "risk": 8.45,
-    "reward": 54.22,
-    "rr": 6.42
-   }
-  },
-  {
-   "code": "2481",
-   "name": "強茂",
-   "close": 83.5,
-   "pct": -7.84,
-   "signals": [
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 74.6,
-    "target": 108.5,
-    "risk": 10.66,
-    "reward": 29.94,
-    "rr": 2.81
-   }
-  },
-  {
-   "code": "2449",
-   "name": "京元電子",
-   "close": 162.5,
-   "pct": -4.41,
-   "signals": [
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 137.0,
-    "target": 215.5,
-    "risk": 15.69,
-    "reward": 32.62,
-    "rr": 2.08
-   }
-  },
-  {
-   "code": "4958",
-   "name": "臻鼎-KY",
-   "close": 260.5,
-   "pct": -6.46,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 244.0,
-    "target": 432.0,
-    "risk": 6.33,
-    "reward": 65.83,
-    "rr": 10.39
-   }
-  },
-  {
-   "code": "2327",
-   "name": "國巨",
-   "close": 319.0,
-   "pct": -6.04,
-   "signals": [
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 301.0,
-    "target": 416.0,
-    "risk": 5.64,
-    "reward": 30.41,
-    "rr": 5.39
+    "stop": 508.0,
+    "target": 858.0,
+    "risk": 9.45,
+    "reward": 52.94,
+    "rr": 5.6
    }
   },
   {
    "code": "3624",
    "name": "光頡",
    "close": 83.3,
-   "pct": -8.26,
+   "pct": 0.0,
    "signals": [
     {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
+     "key": "ma_bear",
+     "name": "均線空頭排列首日",
+     "status": "inactive",
+     "ex5": -0.33
     }
    ],
    "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
+   "n_watch": 0,
+   "level": "low",
    "score": 0,
    "rr": {
     "stop": 78.9,
@@ -1765,147 +1342,16 @@
    }
   },
   {
-   "code": "4991",
-   "name": "環宇-KY",
-   "close": 208.5,
-   "pct": -9.94,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 193.5,
-    "target": 318.5,
-    "risk": 7.19,
-    "reward": 52.76,
-    "rr": 7.33
-   }
-  },
-  {
-   "code": "2606",
-   "name": "裕民",
-   "close": 66.5,
-   "pct": -2.06,
-   "signals": [
-    {
-     "key": "gap_down",
-     "name": "跳空缺口未補",
-     "status": "watch",
-     "ex5": -0.45
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 62.0,
-    "target": 70.6,
-    "risk": 6.77,
-    "reward": 6.17,
-    "rr": 0.91
-   }
-  },
-  {
-   "code": "1802",
-   "name": "台玻",
-   "close": 50.0,
-   "pct": -5.66,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 48.7,
-    "target": 71.7,
-    "risk": 2.6,
-    "reward": 43.4,
-    "rr": 16.69
-   }
-  },
-  {
-   "code": "2049",
-   "name": "上銀",
-   "close": 379.0,
-   "pct": -7.79,
-   "signals": [
-    {
-     "key": "big_black",
-     "name": "爆量長黑",
-     "status": "watch",
-     "ex5": -1.57
-    },
-    {
-     "key": "vol_down",
-     "name": "量大下跌(現行出場)",
-     "status": "inactive",
-     "ex5": -0.62
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 252.5,
-    "target": 420.0,
-    "risk": 33.38,
-    "reward": 10.82,
-    "rr": 0.32
-   }
-  },
-  {
-   "code": "2368",
-   "name": "金像電",
-   "close": 587.0,
-   "pct": -9.13,
-   "signals": [
-    {
-     "key": "close_20low",
-     "name": "收盤跌破20日最低收",
-     "status": "watch",
-     "ex5": -0.75
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 1,
-   "level": "mid",
-   "score": 0,
-   "rr": {
-    "stop": 566.0,
-    "target": 1050.0,
-    "risk": 3.58,
-    "reward": 78.88,
-    "rr": 22.05
-   }
-  },
-  {
-   "code": "3264",
-   "name": "欣銓",
-   "close": 140.0,
-   "pct": -5.41,
+   "code": "6140",
+   "name": "訊達",
+   "close": 32.0,
+   "pct": -8.44,
    "signals": [
     {
      "key": "ma_bear",
      "name": "均線空頭排列首日",
      "status": "inactive",
-     "ex5": -0.19
+     "ex5": -0.33
     }
    ],
    "n_active": 0,
@@ -1913,155 +1359,24 @@
    "level": "low",
    "score": 0,
    "rr": {
-    "stop": 127.0,
-    "target": 185.0,
-    "risk": 9.29,
-    "reward": 32.14,
-    "rr": 3.46
-   }
-  },
-  {
-   "code": "2630",
-   "name": "亞航",
-   "close": 31.0,
-   "pct": -4.62,
-   "signals": [
-    {
-     "key": "vol_down",
-     "name": "量大下跌(現行出場)",
-     "status": "inactive",
-     "ex5": -0.62
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 0,
-   "level": "low",
-   "score": 0,
-   "rr": {
-    "stop": 26.2,
-    "target": 35.4,
-    "risk": 15.48,
-    "reward": 14.19,
-    "rr": 0.92
-   }
-  },
-  {
-   "code": "4919",
-   "name": "新唐",
-   "close": 117.5,
-   "pct": -4.86,
-   "signals": [
-    {
-     "key": "vol_down",
-     "name": "量大下跌(現行出場)",
-     "status": "inactive",
-     "ex5": -0.62
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 0,
-   "level": "low",
-   "score": 0,
-   "rr": {
-    "stop": 81.8,
-    "target": 123.5,
-    "risk": 30.38,
-    "reward": 5.11,
-    "rr": 0.17
-   }
-  },
-  {
-   "code": "3051",
-   "name": "力特",
-   "close": 28.0,
-   "pct": -5.08,
-   "signals": [
-    {
-     "key": "vol_down",
-     "name": "量大下跌(現行出場)",
-     "status": "inactive",
-     "ex5": -0.62
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 0,
-   "level": "low",
-   "score": 0,
-   "rr": {
-    "stop": 16.0,
-    "target": 31.35,
-    "risk": 42.86,
-    "reward": 11.96,
-    "rr": 0.28
-   }
-  },
-  {
-   "code": "2379",
-   "name": "瑞昱",
-   "close": 856.0,
-   "pct": 0.71,
-   "signals": [
-    {
-     "key": "top_no_rise",
-     "name": "高檔爆量不漲",
-     "status": "inactive",
-     "ex5": 0.23
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 0,
-   "level": "low",
-   "score": 0,
-   "rr": {
-    "stop": 607.0,
-    "target": 850.0,
-    "risk": 29.09,
-    "reward": 0,
-    "rr": 0.0
-   }
-  },
-  {
-   "code": "2365",
-   "name": "昆盈",
-   "close": 23.4,
-   "pct": -4.68,
-   "signals": [
-    {
-     "key": "break_ma60",
-     "name": "放量跌破季線",
-     "status": "inactive",
-     "ex5": -0.81
-    }
-   ],
-   "n_active": 0,
-   "n_watch": 0,
-   "level": "low",
-   "score": 0,
-   "rr": {
-    "stop": 18.95,
-    "target": 25.75,
-    "risk": 19.02,
-    "reward": 10.04,
-    "rr": 0.53
+    "stop": 29.75,
+    "target": 44.25,
+    "risk": 7.03,
+    "reward": 38.28,
+    "rr": 5.44
    }
   },
   {
    "code": "8033",
    "name": "雷虎",
-   "close": 136.5,
-   "pct": -5.54,
+   "close": 134.0,
+   "pct": -1.83,
    "signals": [
     {
      "key": "vol_down",
      "name": "量大下跌(現行出場)",
      "status": "inactive",
-     "ex5": -0.62
-    },
-    {
-     "key": "break_ma60",
-     "name": "放量跌破季線",
-     "status": "inactive",
-     "ex5": -0.81
+     "ex5": -0.63
     }
    ],
    "n_active": 0,
@@ -2069,11 +1384,36 @@
    "level": "low",
    "score": 0,
    "rr": {
-    "stop": 103.5,
-    "target": 144.5,
-    "risk": 24.18,
-    "reward": 5.86,
-    "rr": 0.24
+    "stop": 104.5,
+    "target": 147.5,
+    "risk": 22.01,
+    "reward": 10.07,
+    "rr": 0.46
+   }
+  },
+  {
+   "code": "2368",
+   "name": "金像電",
+   "close": 612.0,
+   "pct": 4.26,
+   "signals": [
+    {
+     "key": "ma_bear",
+     "name": "均線空頭排列首日",
+     "status": "inactive",
+     "ex5": -0.33
+    }
+   ],
+   "n_active": 0,
+   "n_watch": 0,
+   "level": "low",
+   "score": 0,
+   "rr": {
+    "stop": 566.0,
+    "target": 1050.0,
+    "risk": 7.52,
+    "reward": 71.57,
+    "rr": 9.52
    }
   }
  ]
