@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-24T12:40:35+08:00",
+  "checked_at": "2026-12-24T12:42:35+08:00",
   "trade_date": "2026-12-24",
   "ok": true,
   "items": [
@@ -7,7 +7,7 @@
       "key": "quotes",
       "name": "盤中報價",
       "ok": true,
-      "detail": "最後報價 12:40,距今 0 分鐘"
+      "detail": "最後報價 12:42,距今 0 分鐘"
     },
     {
       "key": "bars",
@@ -25,7 +25,7 @@
       "key": "news_live",
       "name": "即時重大訊息",
       "ok": true,
-      "detail": "最後成功 12:35"
+      "detail": "最後成功 12:40"
     },
     {
       "key": "amount",
