@@ -28,7 +28,7 @@
 - `papertrade.py`(模擬帳戶):對照組、規則組、嚴格組三個,每天收盤後照規則重算;嚴格組只做空、扣成本後賺賠比要大於 1,滿 120 天才下結論。
 - `news.py` 即時重大訊息:盤中每 5 分鐘抓全市場公告進 `data/news_live.json`,首頁有公告的就不列;`health.py` 會檢查有沒有斷。
 - `research/`(策略研究):規則先寫死再測,沒過就停;結果在 `data/research.json`,網頁「規則驗證」看得到。
-- `journal.py`(我的交易):`python journal.py add --code 2330 --side long --entry 1050 --exit 1062 --qty 1`,記進 `data/journal.json`,
+- `journal.py`(我的交易):`python journal.py add --code 2330 --side long --entry 1050 --exit 1062 --qty 1`,記進 `data/journal.json`(只存本機,不上傳),
   自動算手續費(2.8 折、沒有 20 元下限、小數無條件捨去)與當沖稅,並對照當天雷達有沒有推薦。
 - `.github/workflows/scan.yml`:排程設定,告訴GitHub「每個交易日台北時間18:20自動跑一次」。
 - 跑完會自動把結果存成 `data/latest.json`(最新一次)跟 `data/2026-09-30.json`(當天存檔)兩個檔案,存回你自己的repo裡。

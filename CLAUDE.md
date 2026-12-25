@@ -24,5 +24,5 @@
 - 盤中改 sjquote.py / loop.py 要隔天迴圈重開才生效。
 - repo 是公開的:workflow log 一定要遮身分證與帳號。永豐金鑰在 GitHub Secrets(SJ_API_KEY、SJ_SECRET_KEY)。
 - 手續費 2.8 折、沒有 20 元下限、無條件捨去;當沖稅 0.15%;來回成本約 0.23%。
-- 阿文報交易(做多/做空 代號、時間、買價、賣價、張數)就用 python journal.py add 記,推上 GitHub。他貼「記交易 …」開頭的文字(網頁「記一筆」複製來的)就整段給 python journal.py text "…"。
+- 阿文報交易(做多/做空 代號、時間、買價、賣價、張數)就用 python journal.py add 記。data/journal.json 是真實損益,只留在主資料夾,不進公開 repo;記完跑 sh ../tools/backup.sh 備份到私人 repo。他貼「記交易 …」開頭的文字(網頁「記一筆」複製來的)就整段給 python journal.py text "…"。
 - 測試:python -m pytest -q tests(push 時 tests.yml 也會自動跑)。

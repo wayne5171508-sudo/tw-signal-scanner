@@ -5,4 +5,6 @@ data/bars1m/
 data/k1m_today.json
 data/mkt_state_today.json
 data/ticks_today.json
+# 真實交易紀錄只留在本機，不進公開 repo
+data/journal.json
 *.tmp
