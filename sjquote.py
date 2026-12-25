@@ -548,18 +548,20 @@ def guess_end_label(rows_by_code):
 def to_5m(rows, end_label=True):
     """1 分K 組成 5 分K,格式和回測(daytrade_lab.py 的 Yahoo 5 分K)一樣:
     [{"t": "09:00"(這一根開始時間), "o", "h", "l", "c", "v"}, ...]。13:30 收盤集合競價併進 13:25 那根。"""
-    out = {}
+    out, lag = {}, 1 if end_label else 0
+    rows = [r for r in rows if 9 * 60 <= r[0] - lag <= 13 * 60 + 30]      # 盤前、盤後的資料不併進任何一根
+    # 收盤當下永豐會替沒成交的分鐘補一根「價格=前一筆(開盤前=昨收)、量=0」,隔天的定稿沒有。照收的話那根 5 分K 的開盤價
+    # 會是舊價格(2026-10-29 起受影響)。有成交的根只算真的成交;整根都沒成交才留平盤那根;整天 0 量的(指數)不動。
+    traded = any(r[5] > 0 for r in rows)
     for m, o, h, l, c, v in rows:
-        start = m - (1 if end_label else 0)
-        if start < 9 * 60 or start > 13 * 60 + 30:      # 盤前、盤後的資料不併進任何一根
-            continue
-        start = min(start, 13 * 60 + 29)               # 13:30 收盤集合競價併進 13:25 那根
-        b5 = start // 5 * 5
+        b5 = min(m - lag, 13 * 60 + 29) // 5 * 5       # 13:30 收盤集合競價併進 13:25 那根
         b = out.get(b5)
-        if b is None:
+        if traded and v == 0 and o == h == l == c and (b or not out):
+            continue
+        if b is None or (traded and b["v"] == 0):
             out[b5] = {"t": f"{b5 // 60:02d}:{b5 % 60:02d}", "o": o, "h": h, "l": l, "c": c, "v": v}
         else:
-            b["h"], b["l"], b["c"], b["v"] = max(b["h"], h), min(b["l"], l), c, b["v"] + v
+            b.update(h=max(b["h"], h), l=min(b["l"], l), c=c, v=b["v"] + v)
     return [out[k] for k in sorted(out)]
 
 

@@ -324,6 +324,26 @@ def test_health_flags_missing_scan_and_stale_quotes(tmp_path, monkeypatch):
     assert "review" not in items                     # 盤中還不檢查收盤產出
 
 
+def test_health_flags_wrong_5m_open_and_stale_top_list(tmp_path, monkeypatch):
+    d, day = str(tmp_path), "2026-12-24"
+    monkeypatch.setattr(health, "D", d)
+    monkeypatch.setattr(health, "OUT", os.path.join(d, "health.json"))
+    codes = ["3443", "3017", "3008", "2376"]
+    _write(d, "daily_official.json", {"bars": {c: [{"d": day, "o": 105}] for c in codes}})
+    _write(d, "intraday_latest.json", {"data_as_of": f"{day}T13:30:00+08:00"})
+    os.makedirs(os.path.join(d, "bars5m"))
+
+    def check(n_wrong, top_date):
+        _write(d, "top_universe.json", {"date": top_date})
+        with gzip.open(os.path.join(d, "bars5m", f"{day}.json.gz"), "wt") as f:
+            json.dump({"stocks": {c: {"b": [["09:00", 100 if i < n_wrong else 105, 0, 0, 0, 0]]} for i, c in enumerate(codes)}}, f)
+        return {i["key"]: i for i in health.run(dt.datetime(2026, 12, 24, 16, 0, tzinfo=TPE))["items"]}
+    r = check(3, "2026-12-18")
+    assert not r["open5"]["ok"] and "3443" in r["open5"]["detail"] and not r["top"]["ok"]
+    r = check(1, day)
+    assert r["open5"]["ok"] and r["top"]["ok"]
+
+
 def test_health_detects_duplicate_and_non_adjacent_track(tmp_path, monkeypatch):
     d = str(tmp_path)
     monkeypatch.setattr(health, "D", d)
@@ -1076,6 +1096,7 @@ def test_backfill_writes_sj_days_with_prev_close_and_shares(tmp_path, monkeypatc
     monkeypatch.setattr(sj_backfill, "STATUS_FILE", str(tmp_path / "status.json"))
     monkeypatch.setattr(sj_backfill, "TRIED_FILE", str(tmp_path / "tried.json"))
     monkeypatch.setattr(sj_backfill, "watch_codes", lambda: ["2330"])
+    monkeypatch.setattr(sj_backfill, "official_index_close", lambda now: {})   # 測試不連網
     (tmp_path / "top.json").write_text(json.dumps({"codes": ["2330", "2317"]}))
     days = ["2026-10-27", "2026-10-28", "2026-10-29"]
 
@@ -1156,6 +1177,28 @@ def test_to_5m_drops_rows_outside_session():
     rows = [[539, 1, 1, 1, 1, 9], [541, 1, 1, 1, 1, 1], [810, 2, 2, 2, 2, 1], [816, 9, 9, 9, 9, 9], [870, 9, 9, 9, 9, 9]]
     b = sjquote.to_5m(rows, True)
     assert [x["t"] for x in b] == ["09:00", "13:25"] and sum(x["v"] for x in b) == 2
+
+
+def _flat(m, px):
+    return [m, px, px, px, px, 0]                                  # 永豐在第一筆成交前補的 K 棒:價格 = 昨收、量 = 0
+
+
+def test_to_5m_ignores_filler_before_first_trade():
+    # 仿 3443 在 2026-12-24 的情況(昨收 6030、官方開盤 6180、最低 6140;1 分K 內容是編的):修正前第一根會變成開 6030、低 6030
+    late = [_flat(541, 6030), _flat(542, 6030), [543, 6180, 6250, 6140, 6200, 90], [544, 6200, 6210, 6190, 6210, 50]]
+    assert sjquote.to_5m(late, True) == [{"t": "09:00", "o": 6180, "h": 6250, "l": 6140, "c": 6210, "v": 140}]
+    # 仿 6937 同一天:整個 09:00 那根都沒成交 → 第一根是 09:05
+    whole = [_flat(m, 159) for m in range(541, 546)] + [[546, 162, 162, 161, 161, 8]]
+    assert [(b["t"], b["o"]) for b in sjquote.to_5m(whole, True)] == [("09:05", 162)]
+    # 盤前那筆有量也不能騙過去;盤中沒成交的 0 量棒照留
+    mixed = [[530, 159, 159, 159, 159, 5], _flat(541, 159), [542, 162, 162, 162, 162, 1], _flat(547, 162)]
+    assert [(b["t"], b["o"], b["v"]) for b in sjquote.to_5m(mixed, True)] == [("09:00", 162, 1), ("09:05", 162, 0)]
+    # 盤中某一根的第一分鐘沒成交:開高低要從那根第一筆成交算(仿 2455 在 2026-11-12 的 09:05:補位 385、實際 382)
+    mid = [[541, 385, 385, 385, 385, 9], _flat(546, 385), [547, 382, 383, 382, 383, 5], _flat(548, 383), [549, 384, 384, 381, 381, 1]]
+    assert sjquote.to_5m(mid, True)[1] == {"t": "09:05", "o": 382, "h": 384, "l": 381, "c": 381, "v": 6}
+    # 整天沒有量的(指數)不動
+    idx = [_flat(541, 38000), [542, 38010, 38020, 38005, 38015, 0]]
+    assert [(b["o"], b["h"], b["l"]) for b in sjquote.to_5m(idx, True)] == [(38000, 38020, 38000)]
 
 
 def test_loop_git_timeout_returns_failure_and_timeout_not_swallowed(monkeypatch):

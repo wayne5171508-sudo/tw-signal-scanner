@@ -1,5 +1,6 @@
 """當沖規則回測嚴格版(daytrade_lab.apply_strict):選股不偷看、滑價方向、鎖漲跌停、holds 只會更嚴。"""
 import copy
+import json
 import os
 import sys
 
@@ -113,9 +114,35 @@ def test_trades_unchanged_when_collecting_entries():
 
 
 @pytest.mark.parametrize("bad", [{"error": "x"}, None, "x"])
-def test_top_universe_keeps_old_list_on_bad_payload(monkeypatch, tmp_path, bad):
+def test_top_universe_keeps_old_list_on_bad_payload(monkeypatch, tmp_path, capsys, bad):
     f = tmp_path / "top.json"
+    monkeypatch.setattr(L, "UNIVERSE_FILE", str(tmp_path / "none.json"))
     f.write_text('{"date": "2026-12-22", "codes": ["2330"]}')
     monkeypatch.setattr(L, "TOP_FILE", str(f))
     monkeypatch.setattr(L.requests, "get", lambda *a, **k: type("R", (), {"json": lambda self: bad})())
     assert L.fetch_top_universe("2026-12-23")["codes"] == ["2330"]
+    assert "沿用 2026-12-22 的舊名單" in capsys.readouterr().out             # 停更要看得到
+
+
+def _universe(date="2026-12-24", ok=("twse", "tpex")):
+    codes = [str(1101 + i) for i in range(250)]
+    return {"date": date, "ok": {k: 100 for k in ok}, "stocks": {**{c: 1000 for c in codes}, "9999": 5},
+            "hlc": {c: [1, 1, 10 + i, f"股{c}"] for i, c in enumerate(codes)}}      # 9999 沒有收盤價 → 不排
+
+
+@pytest.mark.parametrize("uni,downloads", [(_universe(), 0), (_universe(date="2026-12-23"), 1), (_universe(ok=("twse",)), 1)])
+def test_top_universe_uses_morning_file_before_download(monkeypatch, tmp_path, uni, downloads):
+    top, u = tmp_path / "top.json", tmp_path / "universe.json"
+    top.write_text('{"date": "2026-12-18", "codes": ["2330"]}')
+    u.write_text(json.dumps(uni))
+    monkeypatch.setattr(L, "TOP_FILE", str(top))
+    monkeypatch.setattr(L, "UNIVERSE_FILE", str(u))
+    calls = []
+    monkeypatch.setattr(L, "download_top", lambda: calls.append(1) or [])
+    got = L.fetch_top_universe("2026-12-24")
+    assert len(calls) == downloads
+    if downloads:
+        assert got["date"] == "2026-12-18"                                   # 不是今天的或只有一邊:不能拿來排
+    else:
+        assert got["date"] == "2026-12-24" and len(got["codes"]) == 200 and got["codes"][0] == "1350"
+        assert got["names"]["1350"] == "股1350" and json.loads(top.read_text()) == got

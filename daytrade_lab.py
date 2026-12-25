@@ -63,7 +63,7 @@ import bias
 import lab
 import team
 from sj_backfill import load_adds
-from intraday import (BIAS_LOG_FILE, DATA_DIR, GROUP_OF, HISTORY_FILE, TAIPEI, TPEX_ALL_URL, TWSE_ALL_URL, UNIVERSE_HEADERS,
+from intraday import (BIAS_LOG_FILE, DATA_DIR, GROUP_OF, HISTORY_FILE, TAIPEI, TPEX_ALL_URL, TWSE_ALL_URL, UNIVERSE_FILE, UNIVERSE_HEADERS,
                       load_json_safe, log_bias_day, write_json_atomic)
 
 OUT_FILE = os.path.join(DATA_DIR, "daytrade.json")
@@ -295,7 +295,8 @@ def merge_archive(data, closes, idx_days, archive):
                 added += 1
             data[code][d] = _unpack(x["b"])
             closes.setdefault(code, {})[x["pd"]] = x["pc"]
-        if day.get("idx") and d not in idx_days:
+        # 大盤也是永豐存檔優先:Yahoo 最後一根不是正式收盤(59 天有 52 天不準),會算錯隔天的大盤漲跌幅
+        if day.get("idx") and (d not in idx_days or "Shioaji" in day.get("source", "")):
             idx_days[d] = _unpack(day["idx"], with_vol=False)
     return added
 
@@ -325,23 +326,42 @@ def rank_top(twse_rows, tpex_rows, n=TOP_N):
     return rows[:n]
 
 
-def fetch_top_universe(today):
-    """每天更新一次 data/top_universe.json;官方來源抓不到就沿用舊名單。"""
-    cur = load_json_safe(TOP_FILE, {}) or {}
-    if cur.get("date") == today and len(cur.get("codes") or []) >= TOP_N * 0.75:
-        return cur
+def top_from_universe(today):
+    """用盤中程式早上抓好的 data/universe.json(前一交易日量、收盤)排前 200 大,不用再連官方網站。不是今天的、或缺上市上櫃一邊就回傳 []。
+    成交值用「量 × 收盤」估:2026-12-24 和官方成交值排的名單 200 檔有 199 檔相同。"""
+    u = load_json_safe(UNIVERSE_FILE, {}) or {}
+    ok, hlc = u.get("ok") or {}, u.get("hlc") or {}
+    if u.get("date") != today or not (ok.get("twse") and ok.get("tpex")):
+        return []
+    rows = [(c, hlc[c][3], v * 1000 * hlc[c][2]) for c, v in (u.get("stocks") or {}).items() if c in hlc]
+    return sorted(rows, key=lambda x: -x[2])[:TOP_N]
+
+
+def download_top():
+    """直接抓官方全市場成交值排名(universe.json 不能用時的備援)。任一邊抓不到就回傳 []。"""
     got = {}
     for key, url in (("twse", TWSE_ALL_URL), ("tpex", TPEX_ALL_URL)):
         try:
-            r = requests.get(url, headers=UNIVERSE_HEADERS, timeout=20)
-            got[key] = r.json()
-        except Exception:  # noqa: BLE001
-            got[key] = None
-    # 官方偶爾回傳錯誤訊息物件而不是清單(2026-12-23 因此整支當掉),當成抓不到
-    if not all(isinstance(got.get(k), list) for k in ("twse", "tpex")):
+            got[key] = requests.get(url, headers=UNIVERSE_HEADERS, timeout=20).json()
+        except Exception as e:  # noqa: BLE001
+            got[key] = e
+        # 官方偶爾回傳錯誤訊息物件而不是清單(2026-12-23 因此整支當掉),當成抓不到
+        if not isinstance(got[key], list):
+            print(f"[警告] {key} 全市場成交值不能用: {type(got[key]).__name__} {str(got[key])[:120]}")
+            return []
+    return rank_top(got["twse"], got["tpex"])
+
+
+def fetch_top_universe(today):
+    """每天更新一次 data/top_universe.json;兩個來源都不行才沿用舊名單,並印警告。"""
+    cur = load_json_safe(TOP_FILE, {}) or {}
+    if cur.get("date") == today and len(cur.get("codes") or []) >= TOP_N * 0.75:
         return cur
-    top = rank_top(got["twse"], got["tpex"])
+    top = top_from_universe(today)
     if len(top) < TOP_N * 0.75:
+        top = download_top()
+    if len(top) < TOP_N * 0.75:
+        print(f"[警告] 前 200 大名單沒更新,沿用 {cur.get('date')} 的舊名單")
         return cur
     out = {"date": today, "basis": "前一交易日成交值", "codes": [c for c, _, _ in top], "names": {c: nm for c, nm, _ in top}}
     write_json_atomic(TOP_FILE, out, indent=1)

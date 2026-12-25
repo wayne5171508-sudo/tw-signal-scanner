@@ -11,6 +11,7 @@
 """
 
 import glob
+import gzip
 import json
 import os
 from datetime import datetime, timedelta
@@ -127,12 +128,25 @@ def run(now=None):
     if trade_date and trade_date >= NEW2_SINCE and ((not market_day_today) or minute >= 15 * 60 + 50):
         bs_ = load("bear_scorecard.json", {}) or {}
         add("bear", "利空回測", bs_.get("latest_bar") == trade_date, f"成績單最新 K 線 {bs_.get('latest_bar')}")
+        top_ = (load("top_universe.json", {}) or {}).get("date")
+        add("top", "前 200 大名單", top_ == trade_date, f"名單日期 {top_}")
         dt_ = load("daytrade.json", {}) or {}
         last5 = (dt_.get("archive") or {}).get("last")
         bars5 = os.path.exists(os.path.join(D, "bars5m", f"{trade_date}.json.gz"))
         rep = os.path.exists(os.path.join(D, "replay", f"{trade_date}.json.gz"))
         add("daytrade", "當沖回測與存檔", last5 == trade_date and bars5 and rep,
             f"5分K存到 {last5},{trade_date} 存檔" + ("有" if bars5 else "沒有") + "、回放" + ("有" if rep else "沒有"))
+        # 5 分K 開盤價對正式日K:2026-10-29 起錯了 40 天都沒人發現。日K 來源自己偶爾也錯一檔,所以 2 檔以內不算
+        try:
+            with gzip.open(os.path.join(D, "bars5m", f"{trade_date}.json.gz"), "rt", encoding="utf-8") as fh:
+                k5 = json.load(fh)["stocks"]
+        except Exception:  # noqa: BLE001  沒有存檔由上一項報
+            k5 = {}
+        o1 = {c: b["o"] for c, bars in (official.get("bars") or {}).items() for b in bars or [] if b.get("d") == trade_date and b.get("o")}
+        both = [c for c in k5 if c in o1]
+        off = [c for c in both if abs(k5[c]["b"][0][1] - o1[c]) > 1e-6]
+        if both:
+            add("open5", "5分K開盤價", len(off) <= 2, f"{len(both)} 檔有 {len(off)} 檔和正式日K不同" + (f":{'、'.join(off[:8])}" if off else ""))
 
     # 7. 盤後掃描:交易日曆上每一天都要有存檔(當天的要等隔天早上才算漏)
     files = {}

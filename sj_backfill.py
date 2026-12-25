@@ -30,6 +30,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import sjquote
+import tradingday
 
 TAIPEI = ZoneInfo("Asia/Taipei")
 DATA_DIR = "data"
@@ -129,13 +130,25 @@ class Archive:
             self.new.setdefault(d, {})[code] = entry
             self.new_dirty = True
             return
-        if self.idx.get(d):
-            day["idx"] = self.idx[d]
+        if len(self.idx.get(d) or []) > len(day.get("idx") or []):   # 已經有的不蓋:永豐的大盤沒有正式收盤
+            day["idx"] = [list(b) for b in self.idx[d]]
         if day.get("source") != SOURCE and not all(x.get("s") == "sj" for x in day["stocks"].values()):
             day["source"] = f"{SOURCE}(部分 Yahoo Finance 5m)"
         elif all(x.get("s") == "sj" for x in day["stocks"].values()):
             day["source"] = SOURCE
         self.dirty.add(d)
+
+    def fix_idx_close(self, closes):
+        """永豐的大盤 1 分K 停在 13:25 左右,沒有 13:30 收盤(2026-10-30 起 40 天,最多差 0.5%),用證交所的收盤校正最後一根。"""
+        for d, c in closes.items():
+            if not os.path.exists(self.path(d)):
+                continue
+            idx = self.get(d).get("idx")
+            if d in self.broken or not idx or abs(idx[-1][4] - c) < 0.005:
+                continue
+            t, o, h, lo, _ = idx[-1]
+            idx[-1] = [t, o, max(h, c), min(lo, c), c]
+            self.dirty.add(d)
 
     def save(self):
         os.makedirs(self.folder, exist_ok=True)
@@ -152,6 +165,19 @@ class Archive:
         self.dirty.clear()
         self.new_dirty = False
         return n
+
+
+def official_index_close(now):
+    """{日期: 加權指數正式收盤}:證交所這個月和上個月。抓不到就少幾天,下次再校正。"""
+    out = {}
+    for ym in tradingday.month_starts(now):
+        try:
+            j = tradingday._fetch_json(tradingday.FMTQIK.format(ym=ym))
+            i = next(k for k, name in enumerate(j["fields"]) if "加權" in name)
+            out.update({tradingday.parse_roc_date(r[0]): float(r[i].replace(",", "")) for r in j["data"]})
+        except Exception as e:  # noqa: BLE001
+            print(f"[警告] {ym} 大盤收盤抓不到: {type(e).__name__}")
+    return out
 
 
 def remaining_mb(api):
@@ -185,7 +211,7 @@ def main(argv=None):
     start = (now - timedelta(days=a.days)).strftime("%Y-%m-%d")
     watch = watch_codes()
     top = [c for c in (_load(TOP_FILE, {}).get("codes") or []) if c not in watch]
-    # 加權指數:決定有哪些交易日,也換掉存檔裡的大盤 5 分K
+    # 加權指數:決定有哪些交易日,也給新的日檔用
     ix = next((k for k in api.Contracts.Indexs.TSE if k.code == "IX0001"), None)
     idx_days = split_days(api.kbars(ix, start=start, end=end)) if ix else {}
     end_label = sjquote.guess_end_label(idx_days) if idx_days else True
@@ -245,6 +271,7 @@ def main(argv=None):
             for x in arch.values():
                 x.save()
             print(f"…{done} 檔({time.time() - t0:.0f} 秒)")
+    arch["watch"].fix_idx_close(official_index_close(now))   # 回測只讀自選股那份的大盤;今天的還沒公布就等下次跑
     for x in arch.values():
         x.save()
     saved = sum(x.saved for x in arch.values())
