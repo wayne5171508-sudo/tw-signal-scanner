@@ -1,5 +1,5 @@
 """用法(在 research/raw 執行): python3 ../fetch_extra.py ex|rev 2014 2021。ex=除權息參考價,rev=月營收。"""
-import urllib.request,json,re,sys,time,os
+import urllib.request,json,re,sys,time
 k,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])
 def g(u):
     for i in range(6):

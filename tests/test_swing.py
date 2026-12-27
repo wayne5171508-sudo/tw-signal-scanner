@@ -3,7 +3,7 @@ import os, sys
 import pytest
 np = pytest.importorskip("numpy"); pd = pytest.importorskip("pandas")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "research"))
-import study, swing  # noqa: E402
+import swing  # noqa: E402
 
 
 def world(n=60, days=500, seed=0, vol=.02):

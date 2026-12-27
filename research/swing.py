@@ -47,7 +47,7 @@ def rank_signals(P,rev,R,i):
     return s,M[0].notna()&M[12].notna()
 def run(P,rev,dis,a,b,picker,cost=True,k=K,reb=None):
     """回傳 每期 Series(以換股日為索引)、每期名單、換手率。每檔期間報酬 = 開盤進到下次換股開盤,續抱不收成本。"""
-    o,c,ref,av=P["o"],P["c"],P["ref"],P["av"]; days=list(c.index); reb=reb or [d for d in rebal_days(days) if a<=d<=b]
+    o,c,ref=P["o"],P["c"],P["ref"]; days=list(c.index); reb=reb or [d for d in rebal_days(days) if a<=d<=b]
     out,names,prev,turn={},{},set(),[]
     pick={R:picker(R,days.index(R)) for R in reb[:-1]}
     for j,R in enumerate(reb[:-1]):
