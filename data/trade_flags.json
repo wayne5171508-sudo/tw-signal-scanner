@@ -1,10 +1,10 @@
 {
- "date": "2026-12-24",
- "fetched_at": "2026-12-24T02:27:45",
- "daytrade_list_date": "2026-12-24",
+ "date": "2026-12-28",
+ "fetched_at": "2026-12-28T00:56:19",
+ "daytrade_list_date": "2026-12-28",
  "status": {
   "twse_daytrade": "ok",
-  "tpex_daytrade": "ok",
+  "tpex_daytrade": "fail",
   "twse_punish": "ok",
   "tpex_punish": "ok",
   "twse_notice": "ok",
@@ -17,16 +17,10 @@
   "2455": {
    "daytrade": true
   },
-  "3374": {
-   "daytrade": true
-  },
   "2408": {
    "daytrade": true
   },
   "2344": {
-   "daytrade": true
-  },
-  "6147": {
    "daytrade": true
   },
   "8021": {
@@ -35,48 +29,13 @@
   "8039": {
    "daytrade": true
   },
-  "8358": {
-   "daytrade": true
-  },
-  "3264": {
-   "daytrade": true
-  },
-  "4979": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-12-23",
-    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達62.97%，當日之前一個營業日當日沖銷成交量占總成交量達75.01%（第十三款)"
-   }
-  },
-  "3105": {
-   "daytrade": true,
-   "notice": {
-    "date": "2026-12-23",
-    "reason": "最近六個營業日(自當日之前一個營業日起)之當日沖銷成交量占總成交量比率達73.31%，當日之前一個營業日當日沖銷成交量占總成交量達76.97%（第十三款)"
-   }
-  },
-  "6173": {
-   "daytrade": true
-  },
   "3016": {
    "daytrade": true
   },
   "1727": {
    "daytrade": true
   },
-  "8042": {
-   "daytrade": true
-  },
   "3027": {
-   "daytrade": true
-  },
-  "4303": {
-   "daytrade": true
-  },
-  "8111": {
-   "daytrade": true
-  },
-  "1815": {
    "daytrade": true
   },
   "2630": {
@@ -92,9 +51,6 @@
    "daytrade": true
   },
   "4919": {
-   "daytrade": true
-  },
-  "6217": {
    "daytrade": true
   },
   "1303": {
@@ -127,22 +83,10 @@
   "3231": {
    "daytrade": true
   },
-  "3707": {
-   "daytrade": true
-  },
-  "5425": {
-   "daytrade": true
-  },
   "2481": {
    "daytrade": true
   },
   "3588": {
-   "daytrade": true
-  },
-  "5347": {
-   "daytrade": true
-  },
-  "6182": {
    "daytrade": true
   },
   "2351": {
@@ -163,12 +107,6 @@
   "3037": {
    "daytrade": true
   },
-  "6488": {
-   "daytrade": true
-  },
-  "3490": {
-   "daytrade": true
-  },
   "2409": {
    "daytrade": true
   },
@@ -176,9 +114,6 @@
    "daytrade": true
   },
   "2327": {
-   "daytrade": true
-  },
-  "3624": {
    "daytrade": true
   },
   "3605": {
@@ -190,9 +125,6 @@
   "2492": {
    "daytrade": true
   },
-  "4991": {
-   "daytrade": true
-  },
   "6278": {
    "daytrade": true
   },
@@ -200,9 +132,6 @@
    "daytrade": true
   },
   "2606": {
-   "daytrade": true
-  },
-  "6140": {
    "daytrade": true
   },
   "1316": {
@@ -216,9 +145,6 @@
   },
   "2365": {
    "daytrade": true
-  },
-  "7781": {
-   "daytrade": false
   },
   "2887": {
    "daytrade": true
@@ -260,5 +186,6 @@
    "daytrade": true
   }
  },
- "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。"
+ "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。",
+ "retry_at": "2026-12-28T09:25:00.617262+08:00"
 }
