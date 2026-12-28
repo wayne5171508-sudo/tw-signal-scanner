@@ -1,17 +1,17 @@
 {
- "as_of": "2026-12-27T16:30:22+08:00",
+ "as_of": "2026-12-28T13:38:17+08:00",
  "window": [
-  "2025-12-12",
-  "2026-12-24"
+  "2025-12-15",
+  "2026-12-28"
  ],
  "trade_days": 250,
  "codes_total": 229,
- "codes_done_now": 0,
- "codes_already": 229,
- "stock_days_now": 0,
- "files_saved": 0,
- "stopped": null,
- "remaining_mb": 523.9,
+ "codes_done_now": 71,
+ "codes_already": 0,
+ "stock_days_now": 71,
+ "files_saved": 2,
+ "stopped": "今天的永豐資料額度只剩 119.4 MB",
+ "remaining_mb": 119.4,
  "limit_mb": 524.3,
- "seconds": 23
+ "seconds": 68
 }
