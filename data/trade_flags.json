@@ -1,191 +1,83 @@
 {
  "date": "2026-12-29",
- "fetched_at": "2026-12-29T02:28:10",
- "daytrade_list_date": "2026-12-29",
+ "fetched_at": "2026-12-29T03:01:03",
+ "daytrade_list_date": "2026-12-28",
  "status": {
-  "twse_daytrade": "ok",
-  "tpex_daytrade": "fail",
+  "twse_daytrade": "fail",
+  "tpex_daytrade": "ok",
   "twse_punish": "ok",
   "tpex_punish": "ok",
   "twse_notice": "ok",
-  "tpex_notice": "ok",
+  "tpex_notice": "fail",
   "twse_accum": "ok",
   "tpex_accum": "ok",
   "twse_change": "ok"
  },
  "flags": {
-  "2455": {
+  "3374": {
    "daytrade": true
   },
-  "2408": {
+  "6147": {
    "daytrade": true
   },
-  "2344": {
+  "8358": {
    "daytrade": true
   },
-  "8021": {
+  "3264": {
    "daytrade": true
   },
-  "8039": {
+  "4979": {
    "daytrade": true
   },
-  "3016": {
+  "3105": {
    "daytrade": true
   },
-  "1727": {
+  "6173": {
    "daytrade": true
   },
-  "3027": {
+  "8042": {
    "daytrade": true
   },
-  "2630": {
+  "4303": {
    "daytrade": true
   },
-  "2883": {
+  "8111": {
    "daytrade": true
   },
-  "2881": {
+  "1815": {
    "daytrade": true
   },
-  "2313": {
+  "6217": {
    "daytrade": true
   },
-  "4919": {
+  "3707": {
    "daytrade": true
   },
-  "1303": {
+  "5425": {
    "daytrade": true
   },
-  "3051": {
+  "5347": {
    "daytrade": true
   },
-  "6937": {
+  "6182": {
    "daytrade": true
   },
-  "2337": {
+  "6488": {
    "daytrade": true
   },
-  "6257": {
+  "3490": {
    "daytrade": true
   },
-  "3090": {
+  "3624": {
    "daytrade": true
   },
-  "2303": {
+  "4991": {
    "daytrade": true
   },
-  "2379": {
-   "daytrade": true
-  },
-  "2609": {
-   "daytrade": true
-  },
-  "3231": {
-   "daytrade": true
-  },
-  "2481": {
-   "daytrade": true
-  },
-  "3588": {
-   "daytrade": true
-  },
-  "2351": {
-   "daytrade": true
-  },
-  "2449": {
-   "daytrade": true
-  },
-  "6239": {
-   "daytrade": true
-  },
-  "8150": {
-   "daytrade": true
-  },
-  "4958": {
-   "daytrade": true
-  },
-  "3037": {
-   "daytrade": true
-  },
-  "2409": {
-   "daytrade": true
-  },
-  "2882": {
-   "daytrade": true
-  },
-  "2327": {
-   "daytrade": true
-  },
-  "3605": {
-   "daytrade": true
-  },
-  "6456": {
-   "daytrade": true
-  },
-  "2492": {
-   "daytrade": true
-  },
-  "6278": {
-   "daytrade": true
-  },
-  "3042": {
-   "daytrade": true
-  },
-  "2606": {
-   "daytrade": true
-  },
-  "1316": {
-   "daytrade": true
-  },
-  "1802": {
-   "daytrade": true
-  },
-  "3706": {
-   "daytrade": true
-  },
-  "2365": {
-   "daytrade": true
-  },
-  "2887": {
-   "daytrade": true
-  },
-  "2049": {
-   "daytrade": true
-  },
-  "4576": {
-   "daytrade": true
-  },
-  "2359": {
-   "daytrade": true
-  },
-  "0050": {
-   "daytrade": true
-  },
-  "009816": {
-   "daytrade": true
-  },
-  "00981A": {
-   "daytrade": true
-  },
-  "00685L": {
-   "daytrade": true
-  },
-  "00631L": {
-   "daytrade": true
-  },
-  "8033": {
-   "daytrade": true
-  },
-  "6505": {
-   "daytrade": true
-  },
-  "2368": {
-   "daytrade": true
-  },
-  "6209": {
+  "6140": {
    "daytrade": true
   }
  },
  "note": "官方交易限制提醒(證交所/櫃買 OpenAPI),實際以券商下單系統為準,不是買賣建議。",
- "retry_at": "2026-12-29T10:57:35.168568+08:00"
+ "retry_at": "2026-12-29T11:30:35.171944+08:00"
 }
