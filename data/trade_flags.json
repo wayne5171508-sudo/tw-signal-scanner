@@ -1,7 +1,7 @@
 {
- "date": "2026-12-29",
- "fetched_at": "2026-12-29T03:32:48",
- "daytrade_list_date": "2026-12-29",
+ "date": "2026-12-30",
+ "fetched_at": "2026-12-30T00:55:59",
+ "daytrade_list_date": "2026-12-30",
  "status": {
   "twse_daytrade": "ok",
   "tpex_daytrade": "ok",
@@ -84,7 +84,8 @@
    "daytrade": true
   },
   "4919": {
-   "daytrade": true
+   "daytrade": true,
+   "no_sell_first": true
   },
   "6217": {
    "daytrade": true
